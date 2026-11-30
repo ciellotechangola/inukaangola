@@ -632,8 +632,8 @@ function DadosLoja({
             <option value="">Por atribuir</option>
             {gerentesDaProvincia.map((g) => (
               <option key={g.id} value={g.id}>
+                {/* O nome já diz «Apoio Inuka Business Nacional» (0037). */}
                 {g.full_name}
-                {g.is_national_admin ? " (nacional)" : ""}
               </option>
             ))}
           </select>

@@ -160,8 +160,8 @@ export default function FichaRevendedorProfissional({
             <Dado rotulo="E-mail" valor={r.email ?? "—"} />
             <Dado rotulo="Loja de apoio" valor={r.loja ?? "—"} />
             <Dado
-              rotulo="Gestor responsável"
-              valor={r.gestor ?? "Administração nacional"}
+              rotulo="Apoio Inuka Business"
+              valor={r.gestor ?? "Apoio Inuka Business Nacional"}
             />
             <Dado rotulo="Condição de grosso" valor={desconto} />
             <Dado rotulo="Mínimo do pedido" valor={`${r.minimo_unidades} unidades`} />

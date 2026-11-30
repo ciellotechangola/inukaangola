@@ -369,7 +369,7 @@ export default async function SellerDashboardPage() {
               <Linha rotulo="Função" valor={ficha.job_title} />
               <Linha rotulo="Categoria" valor={ficha.category} />
               <Linha rotulo="Estado" valor={ficha.is_active ? "Ativo" : "Inativo"} />
-              <Linha rotulo="Gestor responsável" valor={ficha.manager_name} />
+              <Linha rotulo="Apoio Inuka Business" valor={ficha.manager_name} />
               <Linha rotulo="Província de atuação" valor={ficha.provincia_nome} />
               <Linha rotulo="Delegação" valor={ficha.delegacao_nome} />
               <Linha

@@ -47,8 +47,8 @@ export default function PainelRevenda({
     if (!gestor) {
       setErro(
         quem === "provincia"
-          ? "Ainda não há gerente atribuído à sua província. Fale com a administração nacional."
-          : "Ainda não há administração nacional disponível."
+          ? "Ainda não há Apoio Inuka Business na sua província. Fale com o apoio nacional."
+          : "Ainda não há Apoio Inuka Business Nacional disponível."
       );
       return;
     }
@@ -110,7 +110,7 @@ export default function PainelRevenda({
         <div className="mb-6 rounded-xl border border-[#4A2020] bg-[#2A1010] p-4 text-sm text-[#F87171]">
           A sua conta de revendedor está{" "}
           {rev.status === "suspenso" ? "suspensa" : "encerrada"}. Não é possível fazer pedidos
-          novos até a gestão reactivar. Pode continuar a falar com o gerente.
+          novos até a gestão reactivar. Pode continuar a falar com o Apoio Inuka Business.
         </div>
       )}
 
@@ -229,8 +229,8 @@ export default function PainelRevenda({
               Falar com a gestão
             </p>
             <p className="mt-1 max-w-lg text-xs leading-relaxed text-[#8A8A8A]">
-              O gerente da sua província trata do dia-a-dia. A administração nacional decide
-              preços e condições especiais.
+              O Apoio Inuka Business da sua província trata do dia-a-dia. O apoio nacional
+              decide preços e condições especiais.
             </p>
           </div>
           {/* Um «Desconto 10%» aqui seria mentira desde a 0033: o preço do
@@ -251,7 +251,9 @@ export default function PainelRevenda({
             <MessageSquare className="h-3.5 w-3.5" />
             {aAbrir === "provincia"
               ? "A abrir…"
-              : `Gerente ${painel.gestores.provincia ? `· ${painel.gestores.provincia.nome}` : "da província"}`}
+              : painel.gestores.provincia
+                ? `Apoio Inuka Business ${painel.gestores.provincia.nome}`
+                : "Apoio Inuka Business"}
           </button>
 
           <button
@@ -263,7 +265,7 @@ export default function PainelRevenda({
             <MessageSquare className="h-3.5 w-3.5" />
             {aAbrir === "nacional"
               ? "A abrir…"
-              : `Administração nacional${painel.gestores.nacional ? ` · ${painel.gestores.nacional.nome.split(" ")[0]}` : ""}`}
+              : "Apoio Inuka Business Nacional"}
           </button>
         </div>
       </section>

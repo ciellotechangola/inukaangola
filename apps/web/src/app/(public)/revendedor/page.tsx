@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Ser revendedor INUKA · preço de grosso",
   description:
-    "Compre INUKA ao preço de grosso, a partir de 5 unidades, e revenda em Angola. Catálogo directo, gerente dedicado na sua província e apoio da administração nacional.",
+    "Compre INUKA ao preço de grosso, a partir de 4 unidades, e revenda em Angola. Catálogo directo, Apoio Inuka Business dedicado na sua província e apoio nacional.",
 };
 
 /**
@@ -93,8 +93,8 @@ export default async function SerRevendedorPage() {
             />
             <Vantagem
               icone={<Headphones className="h-4 w-4" />}
-              titulo="Gerente da sua província"
-              texto="Fala directamente com o gerente provincial e com a administração nacional, dentro da plataforma, com o histórico do pedido ao lado."
+              titulo="Apoio Inuka Business da sua província"
+              texto="Fala directamente com o Apoio Inuka Business da província e com o apoio nacional, dentro da plataforma, com o histórico do pedido ao lado."
             />
             <Vantagem
               icone={<Truck className="h-4 w-4" />}
@@ -133,7 +133,7 @@ export default async function SerRevendedorPage() {
                 dados. A província decide quem a recebe.
               </Passo>
               <Passo n="2" titulo="A gestão analisa">
-                O gerente da sua província recebe os dados e entra em contacto.
+                O Apoio Inuka Business da sua província recebe os dados e entra em contacto.
               </Passo>
               <Passo n="3" titulo="Recebe o acesso">
                 Conta de revendedor com catálogo de grosso, preços e pedidos.

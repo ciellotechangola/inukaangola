@@ -211,7 +211,7 @@ export default async function ColaboradorDetalhePage({
         podeEditarFoto
         nota={`Taxa de comissão: ${formatarTaxa(taxa.efetiva)} ${
           taxa.origem === "pessoal" ? "(pessoal)" : "(da empresa)"
-        } · Gestor: ${ficha.manager_name ?? "não definido"}`}
+        } · Apoio Inuka Business: ${ficha.manager_name ?? "não definido"}`}
       />
 
       <div className="mb-6 rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
@@ -372,7 +372,7 @@ export default async function ColaboradorDetalhePage({
             <Linha rotulo="Função" valor={ficha.job_title} />
             <Linha rotulo="Categoria" valor={ficha.category} />
             <Linha rotulo="Estado" valor={ficha.is_active ? "Ativo" : "Inativo"} />
-            <Linha rotulo="Gestor responsável" valor={ficha.manager_name} />
+            <Linha rotulo="Apoio Inuka Business" valor={ficha.manager_name} />
             <Linha rotulo="Província de atuação" valor={ficha.provincia_nome} />
             <Linha rotulo="Delegação" valor={ficha.delegacao_nome} />
             <Linha

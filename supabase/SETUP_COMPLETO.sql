@@ -49,6 +49,7 @@
 --    PARTE 34  SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 --    PARTE 35  GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 --    PARTE 36  CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+--    PARTE 37  APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -56,7 +57,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 36 — ESQUEMA
+-- ##  PARTE 1 de 37 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -877,7 +878,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 36 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 37 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1567,7 +1568,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 36 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 37 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3006,7 +3007,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 36 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 37 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3815,7 +3816,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 36 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 37 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5766,7 +5767,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 36 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 37 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7181,7 +7182,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 36 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 37 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8264,7 +8265,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 36 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 37 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -8904,7 +8905,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 36 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 37 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9275,7 +9276,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 36 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 37 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9581,7 +9582,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 36 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 37 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9916,7 +9917,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 36 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 37 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9968,7 +9969,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 36 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 37 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11025,7 +11026,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 36 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 37 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11306,7 +11307,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 36 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 37 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12742,7 +12743,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 36 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 37 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12987,7 +12988,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 36 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 37 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13414,7 +13415,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 36 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 37 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13818,7 +13819,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 36 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 37 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14132,7 +14133,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 36 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 37 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14518,7 +14519,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 36 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 37 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15701,7 +15702,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 36 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 37 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -15914,7 +15915,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 36 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 37 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16456,7 +16457,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 36 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 37 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17486,7 +17487,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 36 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 37 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18614,7 +18615,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 36 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 37 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19452,7 +19453,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 36 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 37 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19559,7 +19560,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 36 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 37 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19652,7 +19653,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 36 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 37 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20042,7 +20043,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 36 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 37 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20288,7 +20289,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 36 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 37 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -20890,7 +20891,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 36 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 37 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21410,7 +21411,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 36 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 37 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -21888,7 +21889,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 36 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 37 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22542,7 +22543,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 36 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 37 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23138,7 +23139,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 36 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 37 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23643,3 +23644,94 @@ END $$;
 -- Quem já tinha uma resposta escrita no pedido não perde nada: o pedido
 -- continua a mostrá-la. A conversa é criada quando alguém a abrir. Nada é
 -- apagado nem reescrito aqui.
+
+
+-- ###########################################################################
+-- ##  PARTE 37 de 37 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ###########################################################################
+
+-- =============================================================================
+--  0037 — APOIO INUKA BUSINESS
+-- =============================================================================
+--  A gestão deixa de se apresentar como «Gestor» ou «Gestor Máximo» e passa a
+--  usar o nome de balcão:
+--
+--      Apoio Inuka Business Luanda
+--      Apoio Inuka Business Uíge
+--      Apoio Inuka Business Nacional      (administração nacional, sem província)
+--
+--  PORQUE É QUE SE MUDA NA BASE E NÃO NA INTERFACE
+--  O nome do gestor não aparece só num componente nosso: está na lista de
+--  contactos do chat, no cabeçalho das conversas já abertas, no «tratado por»
+--  da central de pedidos, na ficha do colaborador e no histórico das vendas.
+--  Mudar o perfil resolve todos esses sítios de uma vez e não toca no desenho,
+--  nas cores nem na navegação.
+--
+--  A província manda sobre o cargo: quem está afecto a Luanda apresenta-se como
+--  «Apoio Inuka Business Luanda» mesmo sendo administração nacional. Só quem não
+--  tem província nenhuma fica «... Nacional».
+--
+--  O QUE NÃO SE TOCA
+--  Só se renomeia quem ainda tem o nome genérico (Gestor, Gerente, Máximo,
+--  Administração, Apoio Inuka). Um gestor registado com nome de pessoa — «Ana
+--  Silva» — fica como está: isso não é um rótulo, é uma pessoa.
+--  Nenhuma conta, conversa, pedido ou mensagem é criada ou apagada.
+--
+--  Idempotente: pode ser executada várias vezes.
+-- =============================================================================
+
+-- ------------------------------- 1. O RÓTULO, NUM SÓ SÍTIO -------------------
+CREATE OR REPLACE FUNCTION public.nome_apoio_inuka(p_provincia_id uuid)
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT 'Apoio Inuka Business ' ||
+         COALESCE(
+           (SELECT pr.nome FROM public.provincias pr WHERE pr.id = p_provincia_id),
+           'Nacional'
+         );
+$$;
+
+COMMENT ON FUNCTION public.nome_apoio_inuka(uuid) IS
+  'Nome de balcão da gestão: «Apoio Inuka Business <Província>», ou «... Nacional» quando não há província.';
+
+GRANT EXECUTE ON FUNCTION public.nome_apoio_inuka(uuid) TO authenticated;
+
+-- ------------------------- 2. RENOMEAR QUEM TEM O RÓTULO ANTIGO --------------
+-- `translate(...)` dobra os acentos para a comparação, sem depender da extensão
+-- `unaccent` (que este projecto não tem instalada).
+WITH genericos AS (
+  SELECT p.id,
+         public.nome_apoio_inuka(p.provincia_id) AS nome
+  FROM public.profiles p
+  WHERE p.role = 'manager'
+    AND translate(
+          lower(btrim(p.full_name)),
+          'áàâãäéèêëíìîïóòôõöúùûüçñ',
+          'aaaaaeeeeiiiiooooouuuucn'
+        ) ~ '^(gestor|gerente|maximo|admin|administracao|apoio inuka)'
+)
+UPDATE public.profiles p
+SET full_name  = g.nome,
+    updated_at = now()
+FROM genericos g
+WHERE p.id = g.id
+  AND p.full_name IS DISTINCT FROM g.nome;
+
+-- ----------------------------- 3. CONTAS NOVAS -------------------------------
+-- A criação de gestores continua a pedir o nome no formulário. Quando se quer
+-- o rótulo automático, basta:
+--
+--   UPDATE public.profiles
+--      SET full_name = public.nome_apoio_inuka(provincia_id)
+--    WHERE id = '<uuid do gestor>';
+--
+-- E, para corrigir todos de uma vez depois de mudar alguém de província:
+--
+--   UPDATE public.profiles
+--      SET full_name = public.nome_apoio_inuka(provincia_id)
+--    WHERE role = 'manager'
+--      AND lower(full_name) LIKE 'apoio inuka business%';

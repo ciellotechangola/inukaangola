@@ -63,7 +63,7 @@ export function GestorResponsavel({
     }
 
     const nome = (data as { gestor_nome?: string | null } | null)?.gestor_nome ?? null;
-    setAviso(nome ? `Gestor responsável: ${nome}.` : "Ficou sem gestor responsável.");
+    setAviso(nome ? `Apoio Inuka Business: ${nome}.` : "Ficou sem apoio atribuído.");
     router.refresh();
   }
 
@@ -73,10 +73,10 @@ export function GestorResponsavel({
     <section className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
       <h2 className="mb-1 flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
         <UserCheck className="h-4 w-4 text-[#C9A962]" />
-        Gestor responsável
+        Apoio Inuka Business
       </h2>
       <p className="mb-3 text-[11px] text-[#6F6F6F]">
-        Quem acompanha esta pessoa. A lista mostra o gestor máximo e os gestores da
+        Quem acompanha esta pessoa. A lista mostra o apoio nacional e o apoio da
         província dela.
       </p>
 
@@ -99,11 +99,15 @@ export function GestorResponsavel({
             disabled={aGuardar}
             className="min-w-0 flex-1 rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-50"
           >
-            <option value="">Sem gestor</option>
+            <option value="">Sem apoio atribuído</option>
             {candidatos.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
-                {c.nacional ? " · gestão nacional" : c.provincia ? ` · ${c.provincia}` : ""}
+                {/* O nome já traz a província desde a 0037; só se acrescenta
+                    quando ainda é o rótulo antigo, para não ficar «Luanda · Luanda». */}
+                {c.provincia && !c.nome.toLowerCase().includes(c.provincia.toLowerCase())
+                  ? ` · ${c.provincia}`
+                  : ""}
                 {c.eu ? " (eu)" : ""}
               </option>
             ))}

@@ -21,7 +21,7 @@ export default async function RevendaConversasPage() {
     <Chat
       voltarHref="/revenda"
       voltarLabel="Área de revenda"
-      vazioTexto="Ainda não tem conversas. Abra uma com o gerente da sua província na área de revenda."
+      vazioTexto="Ainda não tem conversas. Abra uma com o Apoio Inuka Business da sua província na área de revenda."
       pedidoHref="/revenda/pedidos"
     />
   );

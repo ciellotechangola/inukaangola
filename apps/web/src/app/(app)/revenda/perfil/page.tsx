@@ -38,7 +38,7 @@ export default async function PerfilRevendaPage() {
         <h1 className="mt-3 text-2xl font-light text-[#F5F5F5]">A sua ficha está a ser criada</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#A3A3A3]">
           A conta de revendedor existe, mas a ficha comercial ainda não foi emitida pela gestão.
-          Fale com o gerente da sua província — assim que a ficha estiver pronta, o perfil aparece
+          Fale com o Apoio Inuka Business da sua província — assim que a ficha estiver pronta, o perfil aparece
           aqui com o seu histórico e as suas condições de grosso.
         </p>
         <Link

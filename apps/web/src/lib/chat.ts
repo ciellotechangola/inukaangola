@@ -539,7 +539,7 @@ export async function removerMembroGrupo(conversationId: string, userId: string)
 
 /** Etiquetas e formatos partilhados pela interface. */
 export const ETIQUETA_PAPEL: Record<string, string> = {
-  manager: "gestor",
+  manager: "apoio inuka business",
   seller: "colaborador",
   store_seller: "vendedor de loja",
   reseller: "revendedor",

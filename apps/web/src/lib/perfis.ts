@@ -32,7 +32,10 @@ export interface Perfil {
 export const PERFIS: Perfil[] = [
   {
     papel: "manager",
-    etiqueta: "Gestor",
+    // O nome de balcão da gestão: «Apoio Inuka Business Luanda», «... Uíge»,
+    // «... Nacional». Vem da província do perfil (0037) — aqui fica só o rótulo
+    // genérico, para a matriz de perfis não depender de uma pessoa concreta.
+    etiqueta: "Apoio Inuka Business",
     missao: "Responde pela operação inteira: catálogo, preços, equipa e resultados.",
     area: "/gerente",
     cor: "#C9A962",

@@ -113,6 +113,32 @@ Publicadas em `supabase_realtime` (0036): `conversation_members` e
 O selo do pedido no cabeçalho da conversa leva de volta à lista de pedidos de
 quem está a ver (`pedidoHref`).
 
+## Quem é quem: «Apoio Inuka Business»
+
+A gestão deixou de aparecer como «Gestor» ou «Gestor Máximo». O nome que o
+revendedor e o cliente vêem é o da província:
+
+| Província do perfil | Nome apresentado |
+|---|---|
+| Luanda | `Apoio Inuka Business Luanda` |
+| Uíge | `Apoio Inuka Business Uíge` |
+| (sem província) | `Apoio Inuka Business Nacional` |
+
+O nome vive em `profiles.full_name` (migração 0037), não num componente — é o
+mesmo texto na lista de contactos, no cabeçalho da conversa, no «tratado por»
+da central de pedidos e na ficha do colaborador. Para recalcular depois de uma
+mudança de província:
+
+```sql
+UPDATE public.profiles
+   SET full_name = public.nome_apoio_inuka(provincia_id)
+ WHERE role = 'manager'
+   AND lower(full_name) LIKE 'apoio inuka business%';
+```
+
+Contas com nome de pessoa não são tocadas. A regra completa está em
+`supabase/migrations/0037_apoio_inuka_business.sql`.
+
 ## Regras que não mudaram
 
 - Preços, produtos, stock, carrinho e regras de compra: intocados.
