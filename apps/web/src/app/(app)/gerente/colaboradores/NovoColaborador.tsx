@@ -288,7 +288,7 @@ export default function NovoColaborador({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         <UserPlus className="h-4 w-4" />
         Novo colaborador
@@ -358,7 +358,7 @@ export default function NovoColaborador({
             <button
               type="button"
               onClick={() => setCriada(null)}
-              className="rounded-lg border border-[#333] px-2.5 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+              className="rounded-lg border border-[#333] px-2.5 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             >
               Criar outro
             </button>
@@ -408,7 +408,7 @@ export default function NovoColaborador({
                     <select
                       value={novo.provincia_id}
                       onChange={(e) => setNovo({ ...novo, provincia_id: e.target.value })}
-                      className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                      className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                     >
                       <option value="">Sem província (administração nacional)</option>
                       {provincias.map((p) => (
@@ -425,7 +425,7 @@ export default function NovoColaborador({
                 <button
                   type="button"
                   onClick={continuar}
-                  className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                  className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
                 >
                   Continuar para o acesso
                 </button>
@@ -436,7 +436,7 @@ export default function NovoColaborador({
             </>
           ) : (
             <>
-              <p className="mb-3 rounded-lg border border-[#2A2A2A] bg-[#0A0A0A] px-3 py-2 text-[11px] leading-relaxed text-[#A3A3A3]">
+              <p className="mb-3 rounded-lg border border-[#2A2A2A] bg-[#111111] px-3 py-2 text-[11px] leading-relaxed text-[#A3A3A3]">
                 É com estes dois dados que a pessoa entra na plataforma. A conta fica criada e
                 confirmada por si — não é enviado nenhum email nem é preciso a pessoa registar-se.
               </p>
@@ -450,7 +450,7 @@ export default function NovoColaborador({
                     value={novo.phone}
                     onChange={(e) => setNovo({ ...novo, phone: e.target.value })}
                     placeholder="+244 9xx xxx xxx"
-                    className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+                    className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
                   />
                   <span
                     className={`mt-1 block text-[10px] ${
@@ -475,7 +475,7 @@ export default function NovoColaborador({
                     <button
                       type="button"
                       onClick={gerarPalavra}
-                      className="inline-flex items-center gap-1 text-[10px] text-[#C9A962] transition hover:text-[#E3D5A7]"
+                      className="inline-flex items-center gap-1 text-[10px] text-[#D4A017] transition hover:text-[#FFD76A]"
                     >
                       <Wand2 className="h-3 w-3" />
                       Gerar
@@ -488,13 +488,13 @@ export default function NovoColaborador({
                       onChange={(e) => setNovo({ ...novo, password: e.target.value })}
                       autoComplete="new-password"
                       placeholder="Mínimo 6 caracteres"
-                      className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 pr-10 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+                      className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 pr-10 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setVerPalavra((v) => !v)}
                       aria-label={verPalavra ? "Esconder palavra-passe" : "Mostrar palavra-passe"}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#525252] transition hover:text-[#C9A962]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#525252] transition hover:text-[#D4A017]"
                     >
                       {verPalavra ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -511,9 +511,9 @@ export default function NovoColaborador({
                     value={confirmar}
                     onChange={(e) => setConfirmar(e.target.value)}
                     autoComplete="new-password"
-                    className={`w-full rounded-lg border bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:outline-none ${
+                    className={`w-full rounded-lg border bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:outline-none ${
                       confirmar === ""
-                        ? "border-[#404040] focus:border-[#C9A962]"
+                        ? "border-[#404040] focus:border-[#D4A017]"
                         : confirmar === novo.password
                           ? "border-[#2F6B45]"
                           : "border-[#4A2020]"
@@ -532,7 +532,7 @@ export default function NovoColaborador({
                   type="button"
                   onClick={criarConta}
                   disabled={aGuardar}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                 >
                   <KeyRound className="h-4 w-4" />
                   {aGuardar ? "A criar…" : "Criar colaborador"}
@@ -541,7 +541,7 @@ export default function NovoColaborador({
                   type="button"
                   onClick={() => setPasso("dados")}
                   disabled={aGuardar}
-                  className="rounded-lg border border-[#333] px-3 py-2 text-sm text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-50"
+                  className="rounded-lg border border-[#333] px-3 py-2 text-sm text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-50"
                 >
                   Voltar
                 </button>
@@ -561,7 +561,7 @@ export default function NovoColaborador({
               <select
                 value={promover.clienteId}
                 onChange={(e) => setPromover({ ...promover, clienteId: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               >
                 <option value="">Escolher…</option>
                 {clientes.map((c) => (
@@ -588,7 +588,7 @@ export default function NovoColaborador({
               type="button"
               onClick={promoverCliente}
               disabled={aGuardar}
-              className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGuardar ? "A promover…" : "Promover"}
             </button>
@@ -619,8 +619,8 @@ function Separador({
       onClick={onClick}
       className={`rounded-lg border px-3 py-1.5 text-xs transition ${
         ativo
-          ? "border-[#C9A962]/60 bg-[#C9A962]/10 text-[#C9A962]"
-          : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          ? "border-[#D4A017]/60 bg-[#D4A017]/10 text-[#D4A017]"
+          : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       }`}
     >
       {children}
@@ -649,14 +649,14 @@ function Passo({
       aria-current={ativo ? "step" : undefined}
       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition ${
         ativo
-          ? "border-[#C9A962] bg-[#C9A962]/10 text-[#C9A962]"
-          : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          ? "border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
+          : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       }`}
     >
       <span
         className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${
           ativo
-            ? "bg-[#C9A962] text-[#0A0A0A]"
+            ? "bg-[#D4A017] text-[#111111]"
             : concluido
               ? "bg-[#1F4D2E] text-[#4ADE80]"
               : "bg-[#262626] text-[#6F6F6F]"
@@ -694,7 +694,7 @@ function Campo({
         placeholder={placeholder}
         min={tipo === "number" ? 0 : undefined}
         step={tipo === "number" ? "0.1" : undefined}
-        className={`w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none ${
+        className={`w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none ${
           mono ? "font-mono text-xs" : ""
         }`}
       />

@@ -63,7 +63,7 @@ export default async function NovoConteudoPage({
     <main className="mx-auto max-w-3xl px-4 py-10">
       <Link
         href="/gerente/conteudos"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] transition hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] transition hover:text-[#D4A017]"
       >
         ← Conteúdos
       </Link>

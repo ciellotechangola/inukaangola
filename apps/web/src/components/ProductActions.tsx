@@ -157,9 +157,9 @@ export default function ProductActions({
   if (esgotado) {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-[#C9A962]/30 bg-[#141414] p-4">
+        <div className="rounded-xl border border-[#D4A017]/30 bg-[#141414] p-4">
           <p className="flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-            <BellRing className="h-4 w-4 text-[#C9A962]" />
+            <BellRing className="h-4 w-4 text-[#D4A017]" />
             Esgotado de momento
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-[#A3A3A3]">
@@ -176,7 +176,7 @@ export default function ProductActions({
                 <button
                   type="button"
                   onClick={() => setReservaQtd((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2 text-[#A3A3A3] hover:text-[#C9A962]"
+                  className="px-3 py-2 text-[#A3A3A3] hover:text-[#D4A017]"
                   aria-label="Diminuir quantidade da reserva"
                 >
                   −
@@ -192,7 +192,7 @@ export default function ProductActions({
                 <button
                   type="button"
                   onClick={() => setReservaQtd((q) => q + 1)}
-                  className="px-3 py-2 text-[#A3A3A3] hover:text-[#C9A962]"
+                  className="px-3 py-2 text-[#A3A3A3] hover:text-[#D4A017]"
                   aria-label="Aumentar quantidade da reserva"
                 >
                   +
@@ -202,7 +202,7 @@ export default function ProductActions({
 
             <p className="pb-2 text-xs text-[#6F6F6F]">
               Total previsto:{" "}
-              <span className="font-medium text-[#C9A962]">
+              <span className="font-medium text-[#D4A017]">
                 {formatCurrency(price * Math.max(1, reservaQtd || 1))}
               </span>
             </p>
@@ -213,7 +213,7 @@ export default function ProductActions({
             onChange={(e) => setReservaNota(e.target.value)}
             rows={2}
             placeholder="Alguma preferência? (opcional)"
-            className="mt-3 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="mt-3 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
 
           {reservaErr && (
@@ -226,7 +226,7 @@ export default function ProductActions({
           <button
             onClick={handleReservar}
             disabled={aReservar}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-6 py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60 sm:w-auto"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-6 py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60 sm:w-auto"
           >
             <CalendarClock className="h-4 w-4" />
             {aReservar ? "A reservar…" : "Reservar este produto"}
@@ -235,7 +235,7 @@ export default function ProductActions({
           {reservaMsg && (
             <Link
               href="/cliente/reservas"
-              className="mt-3 inline-block text-xs text-[#C9A962] underline-offset-4 hover:underline"
+              className="mt-3 inline-block text-xs text-[#D4A017] underline-offset-4 hover:underline"
             >
               Ver detalhes da reserva
             </Link>
@@ -258,7 +258,7 @@ export default function ProductActions({
         <div className="flex items-center rounded-lg border border-[#404040]">
           <button
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="px-3 py-2 text-[#A3A3A3] hover:text-[#C9A962]"
+            className="px-3 py-2 text-[#A3A3A3] hover:text-[#D4A017]"
             aria-label="Diminuir"
           >
             −
@@ -278,7 +278,7 @@ export default function ProductActions({
           />
           <button
             onClick={() => setQuantity((q) => Math.min(maximo ?? Infinity, q + 1))}
-            className="px-3 py-2 text-[#A3A3A3] hover:text-[#C9A962]"
+            className="px-3 py-2 text-[#A3A3A3] hover:text-[#D4A017]"
             aria-label="Aumentar"
           >
             +
@@ -292,7 +292,7 @@ export default function ProductActions({
       <div className="flex flex-col gap-3 sm:flex-row">
         <button
           onClick={handleAdd}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-8 py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-8 py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A]"
         >
           {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
           {added ? "Adicionado" : "Adicionar ao carrinho"}
@@ -300,7 +300,7 @@ export default function ProductActions({
 
         <button
           onClick={() => setShowDiscount((v) => !v)}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#404040] px-6 py-3 font-medium text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#404040] px-6 py-3 font-medium text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
         >
           <Tag className="h-4 w-4" />
           Pedir desconto
@@ -310,7 +310,7 @@ export default function ProductActions({
       {showDiscount && (
         <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
           <p className="mb-3 text-sm text-[#A3A3A3]">
-            Preço atual: <span className="text-[#C9A962]">{formatCurrency(price)}</span>
+            Preço atual: <span className="text-[#D4A017]">{formatCurrency(price)}</span>
           </p>
 
           {discountErr && (
@@ -326,19 +326,19 @@ export default function ProductActions({
               value={requestedPrice}
               onChange={(e) => setRequestedPrice(e.target.value)}
               placeholder="Valor pretendido (Kz)"
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-2.5 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-2.5 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <textarea
               value={justification}
               onChange={(e) => setJustification(e.target.value)}
               placeholder="Justificação (opcional)"
               rows={2}
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-2.5 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-2.5 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <button
               onClick={handleDiscount}
               disabled={sending}
-              className="w-full rounded-lg bg-[#C9A962] py-2.5 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+              className="w-full rounded-lg bg-[#D4A017] py-2.5 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
             >
               {sending ? "A enviar..." : "Enviar pedido"}
             </button>

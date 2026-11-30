@@ -38,13 +38,13 @@ export default async function ColaboradorPage() {
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:pt-14">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
             INUKA Angola · equipa de vendas
           </p>
 
           <h1 className="mt-4 text-3xl font-light leading-tight tracking-tight text-[#F5F5F5] sm:text-5xl">
             Venda INUKA
-            <span className="block text-[#C9A962]">na sua zona.</span>
+            <span className="block text-[#D4A017]">na sua zona.</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#A3A3A3] sm:text-base">
@@ -82,7 +82,7 @@ export default async function ColaboradorPage() {
                 <a
                   key={t}
                   href={telHref(t)}
-                  className="text-[#C9A962] transition hover:text-[#E3D5A7]"
+                  className="text-[#D4A017] transition hover:text-[#FFD76A]"
                 >
                   {t}
                 </a>
@@ -96,7 +96,7 @@ export default async function ColaboradorPage() {
 
           <p className="mt-4 text-center text-[11px] text-[#525252]">
             Já é cliente INUKA?{" "}
-            <Link href="/login" className="text-[#C9A962] hover:underline">
+            <Link href="/login" className="text-[#D4A017] hover:underline">
               Entre na sua conta
             </Link>{" "}
             — a gestão também pode promover a sua conta a colaborador.
@@ -118,7 +118,7 @@ function Vantagem({
 }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
         {icone}
       </span>
       <div>

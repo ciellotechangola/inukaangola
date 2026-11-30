@@ -12,7 +12,7 @@ export function GraficoEvolucao({
   meses,
   valores,
   formato,
-  cor = "#C9A962",
+  cor = "#D4A017",
   vazio = "Sem dados no período.",
 }: {
   titulo: string;
@@ -96,7 +96,7 @@ export function ProgressoMeta({
       ) : (
         <>
           <div className="mb-3 flex items-end justify-between">
-            <span className="text-2xl font-light text-[#C9A962]">{Number(percentagem).toFixed(0)}%</span>
+            <span className="text-2xl font-light text-[#D4A017]">{Number(percentagem).toFixed(0)}%</span>
             <span className="text-xs text-[#A3A3A3]">
               {new Intl.NumberFormat("pt-AO").format(valor)} / {new Intl.NumberFormat("pt-AO").format(meta)} AOA
             </span>
@@ -104,7 +104,7 @@ export function ProgressoMeta({
           <div className="h-2 w-full overflow-hidden rounded-full bg-[#0F0F0F]">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${pct}%`, backgroundColor: atingiu ? "#4ADE80" : "#C9A962" }}
+              style={{ width: `${pct}%`, backgroundColor: atingiu ? "#4ADE80" : "#D4A017" }}
             />
           </div>
           <p className="mt-2 text-[11px] text-[#525252]">

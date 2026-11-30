@@ -19,11 +19,22 @@ const ARRANQUE: [string, number, number, number][] = [
   ["splash-1290x2796.png", 430, 932, 3], // Pro Max, 17, 18
 ];
 
+/** Endereço público, para as imagens de partilha saírem absolutas. */
+const APP_URL = (() => {
+  const bruto = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  // Em desenvolvimento o `.env.local` aponta para localhost; nesse caso vale o
+  // domínio da marca, senão o `og:image` apontaria para a máquina de quem edita.
+  return bruto.startsWith("http") && !bruto.includes("localhost") ? bruto : "https://inuka.ao";
+})();
+
 export const metadata: Metadata = {
-  title: "INUKA Angola",
-  description: "Plataforma oficial de produtos INUKA em Angola",
+  // As imagens de partilha são relativas: sem `metadataBase` o Next avisa e o
+  // `og:image` sai incompleto em alguns leitores.
+  metadataBase: new URL(APP_URL),
+  title: "INUKA Business · Angola",
+  description: "Plataforma oficial INUKA Business em Angola — perfumes, cosméticos e acessórios.",
   manifest: "/manifest.json",
-  applicationName: "INUKA",
+  applicationName: "INUKA Business",
   // "Adicionar ao ecrã principal" no iPhone: sem `capable` o iOS abre o Safari
   // com barra de endereço em vez de uma app; sem `title` fica o título da
   // página, que é comprido debaixo do ícone.
@@ -40,11 +51,26 @@ export const metadata: Metadata = {
     // O iOS ignora os ícones do manifest — só olha para este.
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+  // Partilha: a mesma arte da aplicação, para a marca ser reconhecível fora do site.
+  openGraph: {
+    type: "website",
+    locale: "pt_AO",
+    siteName: "INUKA Business",
+    title: "INUKA Business",
+    description: "Perfumes, cosméticos e acessórios. Perfumamos momentos, marcamos presenças.",
+    images: [{ url: "/brand/inuka-business-og.png", width: 1200, height: 630, alt: "INUKA Business" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "INUKA Business",
+    description: "Perfumes, cosméticos e acessórios. Perfumamos momentos, marcamos presenças.",
+    images: ["/brand/inuka-business-og.png"],
+  },
   formatDetection: { telephone: false, address: false, email: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#C9A962",
+  themeColor: "#D4A017",
   width: "device-width",
   initialScale: 1,
   // Sem isto, o iPhone desenha a página por baixo do entalhe e da barra de
@@ -77,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         ))}
       </head>
-      <body className="min-h-full flex flex-col bg-[#0A0A0A] text-[#F5F5F5]">
+      <body className="min-h-full flex flex-col bg-[#111111] text-[#F5F5F5]">
         <CartProvider>{children}</CartProvider>
       </body>
     </html>

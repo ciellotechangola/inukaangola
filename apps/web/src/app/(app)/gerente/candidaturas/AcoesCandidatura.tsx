@@ -60,7 +60,7 @@ export default function AcoesCandidatura({
         value={estado}
         disabled={ocupado}
         onChange={(e) => mudar(e.target.value)}
-        className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-50"
+        className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
       >
         {ESTADOS.map((e) => (
           <option key={e.valor} value={e.valor}>

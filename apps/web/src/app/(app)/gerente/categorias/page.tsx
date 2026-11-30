@@ -29,7 +29,7 @@ export default async function CategoriasPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 

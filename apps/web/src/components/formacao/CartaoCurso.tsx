@@ -18,7 +18,7 @@ export function CartaoCurso({
   return (
     <Link
       href={href ?? `/vendedor/formacao/${curso.id}`}
-      className="group w-[220px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#262626] bg-[#141414] transition hover:border-[#C9A962]/45"
+      className="group w-[220px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#262626] bg-[#141414] transition hover:border-[#D4A017]/45"
     >
       <div className="relative aspect-[16/10] w-full bg-gradient-to-br from-[#1A1A1A] to-[#0F0F0F]">
         {curso.cover_url ? (
@@ -47,7 +47,7 @@ export function CartaoCurso({
             {curso.categoria}
           </p>
         )}
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[#F5F5F5] group-hover:text-[#C9A962]">
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[#F5F5F5] group-hover:text-[#D4A017]">
           {curso.title}
         </h3>
 
@@ -67,7 +67,7 @@ export function CartaoCurso({
           <div className="mt-2">
             <div className="h-1 w-full overflow-hidden rounded-full bg-[#262626]">
               <div
-                className={`h-full rounded-full ${concluido ? "bg-[#4ADE80]" : "bg-[#C9A962]"}`}
+                className={`h-full rounded-full ${concluido ? "bg-[#4ADE80]" : "bg-[#D4A017]"}`}
                 style={{ width: `${pct}%` }}
               />
             </div>

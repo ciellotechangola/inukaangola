@@ -129,8 +129,8 @@ export function Interacoes({
                 aria-pressed={ativo}
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] transition ${
                   ativo
-                    ? "border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
-                    : "border-[#2E2E2E] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                    ? "border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
+                    : "border-[#2E2E2E] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -149,7 +149,7 @@ export function Interacoes({
           <button
             type="button"
             onClick={alternarComentarios}
-            className="ml-auto flex items-center gap-1.5 rounded-full border border-[#2E2E2E] px-3 py-1.5 text-[11px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="ml-auto flex items-center gap-1.5 rounded-full border border-[#2E2E2E] px-3 py-1.5 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             aria-expanded={aberto}
           >
             <MessageCircle className="h-3.5 w-3.5" />
@@ -193,13 +193,13 @@ export function Interacoes({
               rows={2}
               maxLength={2000}
               placeholder="Escrever um comentário…"
-              className="min-h-[44px] flex-1 resize-y rounded-lg border border-[#2A2A2A] bg-[#111] px-3 py-2 text-[11px] text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#C9A962]"
+              className="min-h-[44px] flex-1 resize-y rounded-lg border border-[#2A2A2A] bg-[#111] px-3 py-2 text-[11px] text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#D4A017]"
             />
             <button
               type="button"
               onClick={() => void enviar()}
               disabled={!texto.trim() || aEnviar}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 text-[11px] font-semibold text-[#0A0A0A] disabled:opacity-40"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 text-[11px] font-semibold text-[#111111] disabled:opacity-40"
             >
               {aEnviar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               Enviar

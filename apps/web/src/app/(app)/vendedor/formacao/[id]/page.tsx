@@ -27,21 +27,21 @@ export default async function CursoPage({ params }: { params: Promise<{ id: stri
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Link
         href="/vendedor/formacao"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#8A8A8A] transition hover:text-[#C9A962]"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#8A8A8A] transition hover:text-[#D4A017]"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Formação INUKA
       </Link>
 
       <div className="overflow-hidden rounded-2xl border border-[#262626] bg-[#141414]">
         {curso.cover_url && (
-          <div className="aspect-[21/9] w-full bg-[#0A0A0A]">
+          <div className="aspect-[21/9] w-full bg-[#111111]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={curso.cover_url} alt={curso.title} className="h-full w-full object-cover" />
           </div>
         )}
         <div className="p-5 sm:p-6">
           <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider text-[#6F6F6F]">
-            {curso.categoria && <span className="text-[#C9A962]">{curso.categoria}</span>}
+            {curso.categoria && <span className="text-[#D4A017]">{curso.categoria}</span>}
             <span>· {rotuloNivel(curso.level)}</span>
             {Number(curso.duration_min) > 0 && (
               <span className="flex items-center gap-1">

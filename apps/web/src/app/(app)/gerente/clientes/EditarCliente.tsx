@@ -120,7 +120,7 @@ export default function EditarCliente({
           setAberto(true);
           setErro("");
         }}
-        className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+        className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       >
         <Pencil className="h-3 w-3" />
         editar
@@ -180,7 +180,7 @@ export default function EditarCliente({
                   <select
                     value={form.provincia_id}
                     onChange={(e) => setForm({ ...form, provincia_id: e.target.value })}
-                    className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                    className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                   >
                     <option value="">Sem província</option>
                     {provincias.map((p) => (
@@ -197,7 +197,7 @@ export default function EditarCliente({
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                  className="h-3.5 w-3.5 accent-[#C9A962]"
+                  className="h-3.5 w-3.5 accent-[#D4A017]"
                 />
                 Conta ativa (pode entrar)
               </label>
@@ -226,7 +226,7 @@ export default function EditarCliente({
                   type="button"
                   onClick={guardar}
                   disabled={ocupado}
-                  className="rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                  className="rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                 >
                   {ocupado ? "A guardar…" : "Guardar"}
                 </button>
@@ -262,7 +262,7 @@ function Campo({
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+        className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
       />
     </label>
   );

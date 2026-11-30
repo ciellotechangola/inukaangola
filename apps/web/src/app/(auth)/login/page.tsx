@@ -101,7 +101,7 @@ function LoginForm() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+244 9xx xxx xxx"
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
               required
             />
           </div>
@@ -112,14 +112,14 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
               required
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#C9A962] py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+            className="w-full rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {loading ? "A entrar..." : "Entrar"}
           </button>
@@ -127,7 +127,7 @@ function LoginForm() {
 
         <p className="mt-6 text-center text-sm text-[#A3A3A3]">
           Ainda não tem conta?{" "}
-          <Link href="/registo" className="text-[#C9A962] hover:underline">
+          <Link href="/registo" className="text-[#D4A017] hover:underline">
             Criar conta
           </Link>
         </p>

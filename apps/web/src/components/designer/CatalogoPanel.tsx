@@ -190,7 +190,7 @@ export function CatalogoPanel({
               text: `${promo ? "Promoção · " : ""}${dinheiro(precoEfetivo(p))}`,
               fontSize: Math.max(20, Math.round(largura * 0.032)),
               fontWeight: 500,
-              color: "#C9A962",
+              color: "#D4A017",
               w: Math.round(largura * 0.84),
               h: Math.round(tamanho * 1.8),
               x: Math.round(largura * 0.08),
@@ -227,7 +227,7 @@ export function CatalogoPanel({
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Nome ou referência"
-            className="w-full rounded-lg border border-[#2A2A2A] bg-[#111] py-2 pl-8 pr-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#C9A962]"
+            className="w-full rounded-lg border border-[#2A2A2A] bg-[#111] py-2 pl-8 pr-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#D4A017]"
           />
         </div>
 
@@ -235,7 +235,7 @@ export function CatalogoPanel({
           <select
             value={categoria}
             onChange={(e) => setCategoria(e.target.value)}
-            className="rounded-lg border border-[#2A2A2A] bg-[#111] px-2 py-2 text-[11px] text-[#E5E5E5] outline-none focus:border-[#C9A962]"
+            className="rounded-lg border border-[#2A2A2A] bg-[#111] px-2 py-2 text-[11px] text-[#E5E5E5] outline-none focus:border-[#D4A017]"
             aria-label="Filtrar por categoria"
           >
             <option value="">Todas as categorias</option>
@@ -249,7 +249,7 @@ export function CatalogoPanel({
           <select
             value={provincia}
             onChange={(e) => setProvincia(e.target.value)}
-            className="rounded-lg border border-[#2A2A2A] bg-[#111] px-2 py-2 text-[11px] text-[#E5E5E5] outline-none focus:border-[#C9A962]"
+            className="rounded-lg border border-[#2A2A2A] bg-[#111] px-2 py-2 text-[11px] text-[#E5E5E5] outline-none focus:border-[#D4A017]"
             aria-label="Filtrar por província"
           >
             <option value="">Todas as províncias</option>
@@ -266,12 +266,12 @@ export function CatalogoPanel({
             type="checkbox"
             checked={incluirPreco}
             onChange={(e) => setIncluirPreco(e.target.checked)}
-            className="h-3.5 w-3.5 accent-[#C9A962]"
+            className="h-3.5 w-3.5 accent-[#D4A017]"
           />
           Inserir também o preço
         </label>
 
-        {aviso && <p className="mt-2 text-[11px] text-[#C9A962]">{aviso}</p>}
+        {aviso && <p className="mt-2 text-[11px] text-[#D4A017]">{aviso}</p>}
         {erro && <p className="mt-2 text-[11px] text-[#F87171]">Catálogo indisponível: {erro}</p>}
       </Seccao>
 
@@ -298,9 +298,9 @@ export function CatalogoPanel({
                   onClick={() => void inserir(p)}
                   disabled={aInserir !== null}
                   title={`Usar imagem de ${p.name}`}
-                  className="group overflow-hidden rounded-lg border border-[#2A2A2A] bg-[#111] text-left transition hover:border-[#C9A962] disabled:opacity-60"
+                  className="group overflow-hidden rounded-lg border border-[#2A2A2A] bg-[#111] text-left transition hover:border-[#D4A017] disabled:opacity-60"
                 >
-                  <div className="relative aspect-square w-full bg-[#0A0A0A]">
+                  <div className="relative aspect-square w-full bg-[#111111]">
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={url} alt={p.name} className="h-full w-full object-cover" />
@@ -311,12 +311,12 @@ export function CatalogoPanel({
                     )}
                     {aInserir === p.id && (
                       <div className="absolute inset-0 grid place-items-center bg-black/60">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#C9A962]" />
+                        <Loader2 className="h-4 w-4 animate-spin text-[#D4A017]" />
                       </div>
                     )}
                   </div>
                   <div className="p-1.5">
-                    <p className="truncate text-[10px] text-[#D4D4D4] group-hover:text-[#C9A962]">
+                    <p className="truncate text-[10px] text-[#D4D4D4] group-hover:text-[#D4A017]">
                       {p.name}
                     </p>
                     <p className="truncate text-[9px] text-[#5F5F5F]">

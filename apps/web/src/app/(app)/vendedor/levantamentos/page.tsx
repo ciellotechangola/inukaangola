@@ -20,7 +20,7 @@ export default async function SellerWithdrawalsPage() {
     <main className="mx-auto max-w-4xl px-4 py-10">
       <Link
         href="/vendedor"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]"
       >
         ← Área do colaborador
       </Link>

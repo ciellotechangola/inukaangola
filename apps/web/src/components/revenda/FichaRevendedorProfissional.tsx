@@ -72,7 +72,7 @@ export default function FichaRevendedorProfissional({
       {voltar && (
         <Link
           href={voltar.href}
-          className="inline-block text-sm text-[#A3A3A3] transition hover:text-[#C9A962]"
+          className="inline-block text-sm text-[#A3A3A3] transition hover:text-[#D4A017]"
         >
           ← {voltar.label}
         </Link>
@@ -80,24 +80,24 @@ export default function FichaRevendedorProfissional({
 
       {/* ------------------------------------------------------- IDENTIDADE */}
       <section className="overflow-hidden rounded-2xl border border-[#262626] bg-[#141414]">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[#C9A962]/60 to-transparent" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[#D4A017]/60 to-transparent" />
         <div className="p-6 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="flex min-w-0 items-center gap-4">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#C9A962]/40 bg-[#0A0A0A] text-sm font-medium text-[#C9A962]">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#D4A017]/40 bg-[#111111] text-sm font-medium text-[#D4A017]">
                 {iniciais(r.nome)}
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   {r.tipo === "empresa" ? (
-                    <Building2 className="h-4 w-4 text-[#C9A962]" />
+                    <Building2 className="h-4 w-4 text-[#D4A017]" />
                   ) : (
-                    <User className="h-4 w-4 text-[#C9A962]" />
+                    <User className="h-4 w-4 text-[#D4A017]" />
                   )}
                   <h1 className="truncate text-xl font-light text-[#F5F5F5] sm:text-2xl">
                     {r.nome}
                   </h1>
-                  <span className="rounded-full border border-[#C9A962]/30 bg-[#C9A962]/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#E3D5A7]">
+                  <span className="rounded-full border border-[#D4A017]/30 bg-[#D4A017]/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#FFD76A]">
                     {ROTULO_TIPO[r.tipo] ?? r.tipo}
                   </span>
                   <span
@@ -136,7 +136,7 @@ export default function FichaRevendedorProfissional({
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={`tel:${r.telefone}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962]/40 px-3 py-2 text-xs text-[#C9A962] transition hover:bg-[#C9A962]/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/40 px-3 py-2 text-xs text-[#D4A017] transition hover:bg-[#D4A017]/10"
               >
                 <Phone className="h-3.5 w-3.5" />
                 {r.telefone}
@@ -144,7 +144,7 @@ export default function FichaRevendedorProfissional({
               {r.email && (
                 <a
                   href={`mailto:${r.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/40 hover:text-[#C9A962]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/40 hover:text-[#D4A017]"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   E-mail
@@ -205,8 +205,8 @@ export default function FichaRevendedorProfissional({
 
       {/* ------------------------------------------------- MÊS E HISTÓRICO */}
       <section className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-[#C9A962]/25 bg-[#C9A962]/[0.04] p-5">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-[#C9A962]">
+        <div className="rounded-xl border border-[#D4A017]/25 bg-[#D4A017]/[0.04] p-5">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[#D4A017]">
             Mês corrente
           </p>
           <p className="mt-3 text-2xl font-light text-[#F5F5F5]">
@@ -215,7 +215,7 @@ export default function FichaRevendedorProfissional({
           <p className="mt-1 text-xs text-[#8A8A8A]">
             {ficha.mes.pedidos} pedido(s) · {ficha.mes.unidades} unidades
           </p>
-          <div className="mt-4 border-t border-[#C9A962]/15 pt-3 text-[11px] leading-relaxed text-[#6F6F6F]">
+          <div className="mt-4 border-t border-[#D4A017]/15 pt-3 text-[11px] leading-relaxed text-[#6F6F6F]">
             {modo === "gestao"
               ? "Valores de grosso, sem IVA. O preço final de venda ao público é decisão do revendedor."
               : "É o que já comprou este mês. O preço de venda ao público é decisão sua."}
@@ -242,12 +242,12 @@ export default function FichaRevendedorProfissional({
                       title={`${mesCurto(h.mes)}: ${formatCurrency(h.valor)}`}
                       style={{ height: `${altura}%` }}
                       className={`w-full rounded-t transition ${
-                        corrente ? "bg-[#C9A962]" : "bg-[#C9A962]/30"
+                        corrente ? "bg-[#D4A017]" : "bg-[#D4A017]/30"
                       }`}
                     />
                   </div>
                   <span
-                    className={`text-[9px] ${corrente ? "text-[#C9A962]" : "text-[#525252]"}`}
+                    className={`text-[9px] ${corrente ? "text-[#D4A017]" : "text-[#525252]"}`}
                   >
                     {mesCurto(h.mes)}
                   </span>
@@ -262,7 +262,7 @@ export default function FichaRevendedorProfissional({
       <section className="overflow-hidden rounded-xl border border-[#262626]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1F1F] bg-[#141414] px-4 py-3">
           <h2 className="flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-            <ShoppingBag className="h-4 w-4 text-[#C9A962]" />
+            <ShoppingBag className="h-4 w-4 text-[#D4A017]" />
             Histórico de pedidos
           </h2>
           <p className="text-[11px] text-[#6F6F6F]">
@@ -289,7 +289,7 @@ export default function FichaRevendedorProfissional({
                         {ESTADOS[estado].rotulo}
                       </span>
                       <span className="text-[#8A8A8A]">{p.unidades} un.</span>
-                      <span className="text-[#C9A962]">{formatCurrency(p.valor)}</span>
+                      <span className="text-[#D4A017]">{formatCurrency(p.valor)}</span>
                       <span className="text-[#525252]">{dataCurta(p.created_at)}</span>
                       <span className="ml-auto text-[10px] text-[#525252] group-open:hidden">
                         ver itens
@@ -308,7 +308,7 @@ export default function FichaRevendedorProfissional({
                               {i.sku && <span className="font-mono text-[9px] text-[#525252]">{i.sku}</span>}
                               <span>× {i.quantidade}</span>
                               <span className="text-[#6F6F6F]">{formatCurrency(i.preco)}/un.</span>
-                              <span className="ml-auto text-[#C9A962]">{formatCurrency(i.subtotal)}</span>
+                              <span className="ml-auto text-[#D4A017]">{formatCurrency(i.subtotal)}</span>
                             </li>
                           ))}
                         </ul>
@@ -319,7 +319,7 @@ export default function FichaRevendedorProfissional({
                         </p>
                       )}
                       {p.resposta && (
-                        <p className="rounded-lg border-l-2 border-[#C9A962]/50 bg-[#0F0F0F] p-2.5 text-[11px] leading-relaxed text-[#C9A962]">
+                        <p className="rounded-lg border-l-2 border-[#D4A017]/50 bg-[#0F0F0F] p-2.5 text-[11px] leading-relaxed text-[#D4A017]">
                           <span className="mb-0.5 block text-[9px] uppercase tracking-[0.12em] text-[#525252]">
                             Resposta da gestão
                           </span>
@@ -356,7 +356,7 @@ export default function FichaRevendedorProfissional({
             </p>
           )}
           {ficha.candidatura.resposta && (
-            <p className="mt-2 whitespace-pre-line rounded-lg border-l-2 border-[#C9A962]/50 bg-[#0F0F0F] p-3 text-xs leading-relaxed text-[#C9A962]">
+            <p className="mt-2 whitespace-pre-line rounded-lg border-l-2 border-[#D4A017]/50 bg-[#0F0F0F] p-3 text-xs leading-relaxed text-[#D4A017]">
               {ficha.candidatura.resposta}
             </p>
           )}
@@ -397,7 +397,7 @@ function Kpi({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
     </div>

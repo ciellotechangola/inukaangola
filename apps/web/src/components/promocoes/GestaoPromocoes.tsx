@@ -18,7 +18,7 @@ import {
 } from "@/lib/promocoes";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
 interface Provincia {
@@ -60,7 +60,7 @@ const VAZIO: Formulario = {
 /** Cor do selo por estado da campanha. */
 const COR_ESTADO: Record<string, string> = {
   activa: "border-[#1F4D2E] bg-[#0E2417] text-[#22C55E]",
-  agendada: "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]",
+  agendada: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
   terminada: "border-[#333333] bg-[#151515] text-[#8A8A8A]",
   desligada: "border-[#4A2020] bg-[#2A1010] text-[#F87171]",
 };
@@ -221,7 +221,7 @@ export default function GestaoPromocoes() {
         {!form && (
           <button
             onClick={abrirNova}
-            className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+            className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
           >
             Nova promoção
           </button>
@@ -241,7 +241,7 @@ export default function GestaoPromocoes() {
 
       {form && (
         <div className="mb-8 rounded-xl border border-[#262626] bg-[#121212] p-5">
-          <h2 className="mb-4 text-sm uppercase tracking-wider text-[#C9A962]">
+          <h2 className="mb-4 text-sm uppercase tracking-wider text-[#D4A017]">
             {form.id ? "Editar promoção" : "Nova promoção"}
           </h2>
 
@@ -333,7 +333,7 @@ export default function GestaoPromocoes() {
                         : provincias.map((p) => p.id),
                   })
                 }
-                className="text-[11px] text-[#C9A962] hover:underline"
+                className="text-[11px] text-[#D4A017] hover:underline"
               >
                 {form.provincias.length === provincias.length ? "Limpar" : "Todas"}
               </button>
@@ -351,7 +351,7 @@ export default function GestaoPromocoes() {
                     type="checkbox"
                     checked={form.provincias.includes(p.id)}
                     onChange={() => setForm({ ...form, provincias: alternar(form.provincias, p.id) })}
-                    className="accent-[#C9A962]"
+                    className="accent-[#D4A017]"
                   />
                   {p.nome}
                 </label>
@@ -388,7 +388,7 @@ export default function GestaoPromocoes() {
                     type="checkbox"
                     checked={form.produtos.includes(p.id)}
                     onChange={() => setForm({ ...form, produtos: alternar(form.produtos, p.id) })}
-                    className="accent-[#C9A962]"
+                    className="accent-[#D4A017]"
                   />
                   <span className="truncate">{p.name}</span>
                   {p.sku && <span className="ml-auto shrink-0 text-[10px] text-[#525252]">{p.sku}</span>}
@@ -405,7 +405,7 @@ export default function GestaoPromocoes() {
               type="checkbox"
               checked={form.ativo}
               onChange={(e) => setForm({ ...form, ativo: e.target.checked })}
-              className="accent-[#C9A962]"
+              className="accent-[#D4A017]"
             />
             Activa (desmarque para guardar sem publicar)
           </label>
@@ -414,13 +414,13 @@ export default function GestaoPromocoes() {
             <button
               onClick={gravar}
               disabled={aGravar}
-              className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGravar ? "A gravar…" : form.id ? "Guardar alterações" : "Criar promoção"}
             </button>
             <button
               onClick={() => setForm(null)}
-              className="rounded-lg border border-[#404040] px-4 py-2 text-sm text-[#D4D4D4] transition hover:border-[#C9A962]"
+              className="rounded-lg border border-[#404040] px-4 py-2 text-sm text-[#D4D4D4] transition hover:border-[#D4A017]"
             >
               Cancelar
             </button>
@@ -455,7 +455,7 @@ export default function GestaoPromocoes() {
                       >
                         {ROTULO_ESTADO[estado]}
                       </span>
-                      <span className="rounded-full border border-[#333333] px-2 py-0.5 text-[10px] text-[#C9A962]">
+                      <span className="rounded-full border border-[#333333] px-2 py-0.5 text-[10px] text-[#D4A017]">
                         {etiquetaValor(p, formatCurrency)}
                       </span>
                     </div>
@@ -472,7 +472,7 @@ export default function GestaoPromocoes() {
                   <div className="flex shrink-0 gap-2">
                     <button
                       onClick={() => abrirEdicao(p)}
-                      className="rounded-lg border border-[#404040] px-3 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#C9A962]"
+                      className="rounded-lg border border-[#404040] px-3 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#D4A017]"
                     >
                       Editar
                     </button>

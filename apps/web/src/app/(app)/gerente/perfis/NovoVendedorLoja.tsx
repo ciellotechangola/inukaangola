@@ -81,7 +81,7 @@ export default function NovoVendedorLoja({
   }
 
   const campo =
-    "w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+    "w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
   return (
     <>
@@ -111,7 +111,7 @@ export default function NovoVendedorLoja({
                 <p className="mb-3 flex items-center gap-2 text-sm text-[#4ADE80]">
                   <Check className="h-4 w-4" /> Conta criada.
                 </p>
-                <dl className="space-y-2 rounded-lg border border-[#262626] bg-[#0A0A0A] p-3 text-sm">
+                <dl className="space-y-2 rounded-lg border border-[#262626] bg-[#111111] p-3 text-sm">
                   <div className="flex justify-between gap-3">
                     <dt className="text-[#8A8A8A]">Nome</dt>
                     <dd className="text-right text-[#F5F5F5]">{criada.nome}</dd>
@@ -133,14 +133,14 @@ export default function NovoVendedorLoja({
                       );
                       setCopiado(true);
                     }}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#404040] px-3 py-2 text-sm text-[#E5E5E5] hover:border-[#C9A962]"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#404040] px-3 py-2 text-sm text-[#E5E5E5] hover:border-[#D4A017]"
                   >
                     <Copy className="h-4 w-4" />
                     {copiado ? "Copiado" : "Copiar acesso"}
                   </button>
                   <button
                     onClick={fechar}
-                    className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A]"
+                    className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111]"
                   >
                     Fechar
                   </button>
@@ -173,7 +173,7 @@ export default function NovoVendedorLoja({
                 />
 
                 {provinciaFixa ? (
-                  <p className="rounded-lg border border-[#262626] bg-[#0A0A0A] px-3 py-2 text-xs text-[#8A8A8A]">
+                  <p className="rounded-lg border border-[#262626] bg-[#111111] px-3 py-2 text-xs text-[#8A8A8A]">
                     A conta fica na sua província.
                   </p>
                 ) : (

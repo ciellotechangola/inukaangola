@@ -59,7 +59,7 @@ export default async function FeedPublicoPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:pt-14">
       <header className="mb-8">
-        <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           <Sparkles className="h-3 w-3" />
           INUKA Angola · aberto a todos
         </p>
@@ -75,7 +75,7 @@ export default async function FeedPublicoPage() {
           {casa ? (
             <Link
               href={casa}
-              className="inline-flex items-center gap-2 rounded-full bg-[#C9A962] px-5 py-2.5 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
             >
               A minha área
               <ArrowRight className="h-4 w-4" />
@@ -84,14 +84,14 @@ export default async function FeedPublicoPage() {
             <>
               <Link
                 href="/login?next=/feed"
-                className="inline-flex items-center gap-2 rounded-full bg-[#C9A962] px-5 py-2.5 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 <LogIn className="h-4 w-4" />
                 Iniciar sessão
               </Link>
               <Link
                 href="/registo"
-                className="inline-flex items-center gap-2 rounded-full border border-[#C9A962]/50 px-5 py-2.5 text-sm text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D4A017]/50 px-5 py-2.5 text-sm text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
               >
                 <UserPlus className="h-4 w-4" />
                 Criar conta de cliente
@@ -100,7 +100,7 @@ export default async function FeedPublicoPage() {
           )}
           <Link
             href="/catalogo"
-            className="inline-flex items-center gap-1.5 text-sm text-[#A3A3A3] transition hover:text-[#C9A962]"
+            className="inline-flex items-center gap-1.5 text-sm text-[#A3A3A3] transition hover:text-[#D4A017]"
           >
             Ver o catálogo
             <ArrowRight className="h-3.5 w-3.5" />

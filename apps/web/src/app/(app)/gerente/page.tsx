@@ -96,8 +96,8 @@ export default async function ManagerDashboardPage() {
         <h1 className="mb-2 text-3xl font-light text-[#F5F5F5]">Painel de gestão</h1>
         <p className="mb-4 text-[#A3A3A3]">Indicadores calculados a partir dos dados reais.</p>
 
-        <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#C9A962]/30 bg-[#C9A962]/5 px-4 py-1.5 text-xs text-[#C9A962]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C9A962]" />
+        <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#D4A017]/30 bg-[#D4A017]/5 px-4 py-1.5 text-xs text-[#D4A017]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D4A017]" />
           {nacional
             ? "A ver: Nacional (todas as províncias)"
             : `A ver: Província do ${nomeProvincia ?? "—"}`}
@@ -110,7 +110,7 @@ export default async function ManagerDashboardPage() {
         )}
 
         {activoError ? (
-          <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#C9A962]">
+          <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#D4A017]">
             O activo ainda não está calculado. Cole{" "}
             <code className="font-mono text-xs">supabase/PATCH_ACTIVO_PROVINCIA.sql</code> no SQL
             Editor do Supabase e recarregue a página.
@@ -173,7 +173,7 @@ export default async function ManagerDashboardPage() {
               </div>
               <Link
                 href="/gerente/colaboradores"
-                className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
               >
                 Pesquisar colaboradores →
               </Link>
@@ -249,7 +249,7 @@ export default async function ManagerDashboardPage() {
                       rotulo: "Vendido",
                       alinhar: "direita",
                       celula: (p) => (
-                        <span className="text-[#C9A962]">{formatCurrency(numero(p.vendas_valor))}</span>
+                        <span className="text-[#D4A017]">{formatCurrency(numero(p.vendas_valor))}</span>
                       ),
                     },
                     {
@@ -272,18 +272,18 @@ export default async function ManagerDashboardPage() {
                     {rede.ranking.slice(0, 6).map((r, i) => (
                       <li key={r.id} className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C9A962]/30 bg-[#0A0A0A]">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D4A017]/30 bg-[#111111]">
                             {r.avatar_url ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={r.avatar_url} alt={r.nome} className="h-full w-full object-cover" />
                             ) : (
-                              <span className="text-[9px] text-[#C9A962]">{iniciais(r.nome)}</span>
+                              <span className="text-[9px] text-[#D4A017]">{iniciais(r.nome)}</span>
                             )}
                           </span>
                           <div className="min-w-0">
                             <p className="truncate text-[#F5F5F5]">
                               <span className="mr-2 text-[#525252]">{i + 1}.</span>
-                              <Link href={`/gerente/colaboradores/${r.id}`} className="hover:text-[#C9A962]">
+                              <Link href={`/gerente/colaboradores/${r.id}`} className="hover:text-[#D4A017]">
                                 {r.nome}
                               </Link>
                             </p>
@@ -293,7 +293,7 @@ export default async function ManagerDashboardPage() {
                             </p>
                           </div>
                         </div>
-                        <span className="shrink-0 text-xs text-[#C9A962]">
+                        <span className="shrink-0 text-xs text-[#D4A017]">
                           {formatCurrency(numero(r.vendas_valor))}
                         </span>
                       </li>
@@ -317,7 +317,7 @@ export default async function ManagerDashboardPage() {
               </div>
               <Link
                 href="/gerente/rede"
-                className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
               >
                 Rede e solicitações →
               </Link>
@@ -358,7 +358,7 @@ export default async function ManagerDashboardPage() {
                     celula: (r) => (
                       <Link
                         href={`/gerente/rede/${r.id}`}
-                        className="text-[#F5F5F5] hover:text-[#C9A962]"
+                        className="text-[#F5F5F5] hover:text-[#D4A017]"
                       >
                         {r.nome}
                       </Link>
@@ -380,7 +380,7 @@ export default async function ManagerDashboardPage() {
                     rotulo: "Valor no mês",
                     alinhar: "direita",
                     celula: (r) => (
-                      <span className={r.valor > 0 ? "text-[#C9A962]" : "text-[#525252]"}>
+                      <span className={r.valor > 0 ? "text-[#D4A017]" : "text-[#525252]"}>
                         {formatCurrency(r.valor)}
                       </span>
                     ),
@@ -468,7 +468,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
       <p className="mb-1 text-xs uppercase tracking-wide text-[#525252]">{label}</p>
-      <p className="text-xl font-medium text-[#C9A962]">{value}</p>
+      <p className="text-xl font-medium text-[#D4A017]">{value}</p>
     </div>
   );
 }
@@ -477,7 +477,7 @@ function Action({ href, title }: { href: string; title: string }) {
   return (
     <Link
       href={href}
-      className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5 text-sm font-medium text-[#F5F5F5] transition hover:border-[#C9A962]/40 hover:text-[#C9A962]"
+      className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5 text-sm font-medium text-[#F5F5F5] transition hover:border-[#D4A017]/40 hover:text-[#D4A017]"
     >
       {title}
     </Link>

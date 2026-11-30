@@ -780,7 +780,7 @@ export default function ManagerProductsPage() {
   }
 
   const campo =
-    "rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+    "rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
   // Só se oferece «apagar do histórico» quando há histórico para apagar.
   const temHistorico =
@@ -793,7 +793,7 @@ export default function ManagerProductsPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -830,7 +830,7 @@ export default function ManagerProductsPage() {
               setForm(formVazio());
               setShowForm(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
           >
             <Plus className="h-4 w-4" />
             Novo produto
@@ -840,7 +840,7 @@ export default function ManagerProductsPage() {
 
       {error && <div className="mb-4 rounded-lg bg-red-950/50 p-3 text-sm text-red-200">{error}</div>}
       {faltaPatchProvincial(error) && (
-        <div className="mb-4 rounded-lg border border-[#C9A962]/40 bg-[#C9A962]/10 p-3 text-sm text-[#E3D5A7]">
+        <div className="mb-4 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 p-3 text-sm text-[#FFD76A]">
           {AVISO_PATCH_PROVINCIAL}
         </div>
       )}
@@ -970,7 +970,7 @@ export default function ManagerProductsPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={`Pré-visualização ${i + 1}`} className="h-full w-full object-contain p-1" />
-                  <span className="absolute bottom-0 left-0 right-0 bg-[#0A0A0A]/80 text-center text-[9px] uppercase tracking-wider text-[#C9A962]">
+                  <span className="absolute bottom-0 left-0 right-0 bg-[#111111]/80 text-center text-[9px] uppercase tracking-wider text-[#D4A017]">
                     {i === 0 ? "capa" : `foto ${i + 1}`}
                   </span>
                   <button
@@ -981,7 +981,7 @@ export default function ManagerProductsPage() {
                       setFicheiros((prev) => prev.filter((_, k) => k !== i));
                     }}
                     aria-label="Tirar esta fotografia"
-                    className="absolute right-1 top-1 rounded-full bg-[#0A0A0A]/85 p-0.5 text-[#C9C9C9] hover:text-red-300"
+                    className="absolute right-1 top-1 rounded-full bg-[#111111]/85 p-0.5 text-[#C9C9C9] hover:text-red-300"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -999,7 +999,7 @@ export default function ManagerProductsPage() {
               <button
                 type="button"
                 onClick={() => inputFicheiro.current?.click()}
-                className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#404040] text-[#8A8A8A] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#404040] text-[#8A8A8A] transition hover:border-[#D4A017] hover:text-[#D4A017]"
               >
                 <ImagePlus className="h-5 w-5" />
                 <span className="text-[10px]">Juntar fotos</span>
@@ -1034,7 +1034,7 @@ export default function ManagerProductsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#C9A962] px-6 py-2.5 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+              className="rounded-lg bg-[#D4A017] px-6 py-2.5 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
             >
               {saving ? "A guardar..." : editando ? "Guardar alterações" : "Guardar produto"}
             </button>
@@ -1042,7 +1042,7 @@ export default function ManagerProductsPage() {
               <button
                 type="button"
                 onClick={fecharFormulario}
-                className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#E5E5E5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
               >
                 Cancelar
               </button>
@@ -1102,19 +1102,19 @@ export default function ManagerProductsPage() {
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#232323] pt-2 md:hidden">
                       <button
                         onClick={() => abrirEdicao(p)}
-                        className="text-xs text-[#C9A962] hover:underline"
+                        className="text-xs text-[#D4A017] hover:underline"
                       >
                         Editar
                       </button>
                       <button
                         onClick={() => abrirModal(p)}
-                        className="text-xs text-[#C9A962] hover:underline"
+                        className="text-xs text-[#D4A017] hover:underline"
                       >
                         Fotos
                       </button>
                       <button
                         onClick={() => handleStock(p.id, qty)}
-                        className="text-xs text-[#C9A962] hover:underline"
+                        className="text-xs text-[#D4A017] hover:underline"
                       >
                         Stock
                       </button>
@@ -1140,7 +1140,7 @@ export default function ManagerProductsPage() {
               rotulo: "Preço",
               alinhar: "direita",
               celula: (p) => (
-                <span className="text-[#C9A962]">
+                <span className="text-[#D4A017]">
                   {formatCurrency(Number(p.promotional_price ?? p.official_price))}
                 </span>
               ),
@@ -1177,19 +1177,19 @@ export default function ManagerProductsPage() {
                   <>
                     <button
                       onClick={() => abrirEdicao(p)}
-                      className="mr-3 text-xs text-[#C9A962] hover:underline"
+                      className="mr-3 text-xs text-[#D4A017] hover:underline"
                     >
                       Editar
                     </button>
                     <button
                       onClick={() => abrirModal(p)}
-                      className="mr-3 text-xs text-[#C9A962] hover:underline"
+                      className="mr-3 text-xs text-[#D4A017] hover:underline"
                     >
                       Fotos
                     </button>
                     <button
                       onClick={() => handleStock(p.id, qty)}
-                      className="mr-3 text-xs text-[#C9A962] hover:underline"
+                      className="mr-3 text-xs text-[#D4A017] hover:underline"
                     >
                       Stock
                     </button>
@@ -1292,7 +1292,7 @@ export default function ManagerProductsPage() {
                 «{aEliminar.produto.name}» vai sair do catálogo definitivamente.
               </p>
 
-              <div className="mb-3 rounded-lg border border-[#262626] bg-[#0A0A0A] p-3 text-sm">
+              <div className="mb-3 rounded-lg border border-[#262626] bg-[#111111] p-3 text-sm">
                 <p className="mb-2 text-[11px] uppercase tracking-wide text-[#525252]">
                   Vai afectar
                 </p>
@@ -1417,7 +1417,7 @@ export default function ManagerProductsPage() {
                     <div
                       key={img.id}
                       className={`foto-painel relative overflow-hidden rounded-lg border ${
-                        img.is_primary ? "border-[#C9A962]" : "border-[#333]"
+                        img.is_primary ? "border-[#D4A017]" : "border-[#333]"
                       }`}
                     >
                       <div className="aspect-square">
@@ -1431,7 +1431,7 @@ export default function ManagerProductsPage() {
                         )}
                       </div>
                       {img.is_primary && (
-                        <span className="absolute left-1 top-1 rounded bg-[#C9A962] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0A0A0A]">
+                        <span className="absolute left-1 top-1 rounded bg-[#D4A017] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#111111]">
                           capa
                         </span>
                       )}
@@ -1441,7 +1441,7 @@ export default function ManagerProductsPage() {
                         ) : (
                           <button
                             onClick={() => capaDoAlvo(img)}
-                            className="text-[10px] text-[#C9A962] hover:underline"
+                            className="text-[10px] text-[#D4A017] hover:underline"
                           >
                             capa
                           </button>
@@ -1481,7 +1481,7 @@ export default function ManagerProductsPage() {
                             setAlvoFicheiros((prev) => prev.filter((_, k) => k !== i));
                           }}
                           aria-label="Tirar"
-                          className="absolute right-0.5 top-0.5 rounded-full bg-[#0A0A0A]/85 p-0.5 text-[#C9C9C9] hover:text-red-300"
+                          className="absolute right-0.5 top-0.5 rounded-full bg-[#111111]/85 p-0.5 text-[#C9C9C9] hover:text-red-300"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -1501,7 +1501,7 @@ export default function ManagerProductsPage() {
                 <button
                   type="button"
                   onClick={() => document.getElementById("fotos-produto")?.click()}
-                  className="mb-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#404040] px-3 py-2 text-sm text-[#E5E5E5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                  className="mb-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#404040] px-3 py-2 text-sm text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
                 >
                   <Upload className="h-4 w-4" />
                   {alvoFicheiros.length > 0 ? "Escolher mais" : "Carregar do computador"}
@@ -1521,7 +1521,7 @@ export default function ManagerProductsPage() {
                   disabled={
                     aGuardarImagem || (alvoFicheiros.length === 0 && !alvoUrl.trim())
                   }
-                  className="flex-1 rounded-lg bg-[#C9A962] px-4 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                  className="flex-1 rounded-lg bg-[#D4A017] px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                 >
                   {aGuardarImagem ? "A guardar…" : "Acrescentar fotografias"}
                 </button>
@@ -1559,7 +1559,7 @@ function LinhaImpacto({
   return (
     <li className="flex justify-between gap-3">
       <span>{n === 1 ? singular : plural}</span>
-      <span className="font-mono text-[#E3D5A7]">{n}</span>
+      <span className="font-mono text-[#FFD76A]">{n}</span>
     </li>
   );
 }

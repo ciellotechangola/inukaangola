@@ -119,7 +119,7 @@ export function corEstado(estado: EstadoConteudo | string): string {
     case "suspenso":
       return "border-[#4A2020] bg-[#2A1010] text-[#F87171]";
     case "agendado":
-      return "border-[#4A3F1A] bg-[#2A2410] text-[#E3D5A7]";
+      return "border-[#4A3F1A] bg-[#2A2410] text-[#FFD76A]";
     case "arquivado":
       return "border-[#2A2A2A] bg-[#141414] text-[#6F6F6F]";
     default:

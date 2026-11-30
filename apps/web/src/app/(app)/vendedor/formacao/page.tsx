@@ -67,13 +67,13 @@ export default async function FormacaoPage() {
         <nav className="flex gap-2 text-xs">
           <Link
             href="/vendedor/comunicados"
-            className="rounded-lg border border-[#333] px-3 py-1.5 text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="rounded-lg border border-[#333] px-3 py-1.5 text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             Feed Inuka
           </Link>
           <Link
             href="/vendedor/formacao"
-            className="rounded-lg border border-[#C9A962] px-3 py-1.5 text-[#C9A962]"
+            className="rounded-lg border border-[#D4A017] px-3 py-1.5 text-[#D4A017]"
           >
             Formação
           </Link>
@@ -85,7 +85,7 @@ export default async function FormacaoPage() {
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <Mini rotulo="Cursos disponíveis" valor={cursos.length} />
-        <Mini rotulo="Em andamento" valor={emCurso.length} cor="#E3D5A7" />
+        <Mini rotulo="Em andamento" valor={emCurso.length} cor="#FFD76A" />
         <Mini rotulo="Concluídos" valor={concluidos.length} cor="#4ADE80" />
       </div>
 
@@ -156,7 +156,7 @@ export default async function FormacaoPage() {
 
       {cursos.length > 0 && (
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-4">
-          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A962]" />
+          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A017]" />
           <p className="text-xs leading-relaxed text-[#8A8A8A]">
             O progresso é individual e fica guardado na sua conta: pode começar no telemóvel e
             continuar no computador.
@@ -171,7 +171,7 @@ function Mini({ rotulo, valor, cor }: { rotulo: string; valor: number; cor?: str
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-lg font-medium" style={{ color: cor ?? "#C9A962" }}>
+      <p className="text-lg font-medium" style={{ color: cor ?? "#D4A017" }}>
         {valor}
       </p>
     </div>

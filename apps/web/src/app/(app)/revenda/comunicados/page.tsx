@@ -40,7 +40,7 @@ export default async function RevendaComunicadosPage() {
       </p>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-light text-[#F5F5F5]">Feed Inuka</h1>
-        <span className="rounded-full border border-[#C9A962]/30 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#C9A962]">
+        <span className="rounded-full border border-[#D4A017]/30 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#D4A017]">
           O mesmo feed da equipa
         </span>
       </div>
@@ -51,7 +51,7 @@ export default async function RevendaComunicadosPage() {
       </p>
 
       {semMigracao && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0030 (<code>PATCH_REVENDEDORES_FEED.sql</code>) — até lá o feed
           fica vazio.
         </div>

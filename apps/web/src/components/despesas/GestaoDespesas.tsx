@@ -31,7 +31,7 @@ const PATCH = "supabase/PATCH_DESPESAS_INVESTIMENTO.sql";
 const PATCH_ACTIVO = "supabase/PATCH_ACTIVO_PROVINCIA.sql";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
 type Filtro = "todas" | EstadoDespesa;
@@ -369,7 +369,7 @@ export default function GestaoDespesas() {
             setNovoAberto(!novoAberto);
             setErro("");
           }}
-          className="rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+          className="rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A]"
         >
           {novoAberto ? "FECHAR" : "REGISTAR DESPESA"}
         </button>
@@ -393,7 +393,7 @@ export default function GestaoDespesas() {
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">Por pagar</p>
-          <p className="text-lg font-medium text-[#C9A962]">
+          <p className="text-lg font-medium text-[#D4A017]">
             {formatCurrency(resumo.pendente_valor)}
           </p>
           <p className="mt-0.5 text-[11px] text-[#525252]">
@@ -413,7 +413,7 @@ export default function GestaoDespesas() {
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">
             Investimento pago
           </p>
-          <p className="text-lg font-medium text-[#E3D5A7]">
+          <p className="text-lg font-medium text-[#FFD76A]">
             {formatCurrency(resumo.investimento_total)}
           </p>
           <p className="mt-0.5 text-[11px] text-[#525252]">fica para a empresa</p>
@@ -431,8 +431,8 @@ export default function GestaoDespesas() {
 
       {/* ---------- Registar ---------- */}
       {novoAberto && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#121212] p-5">
-          <h2 className="mb-4 text-sm uppercase tracking-wider text-[#C9A962]">Nova despesa</h2>
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#121212] p-5">
+          <h2 className="mb-4 text-sm uppercase tracking-wider text-[#D4A017]">Nova despesa</h2>
 
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {TIPOS_DESPESA.map((t) => (
@@ -442,8 +442,8 @@ export default function GestaoDespesas() {
                 aria-pressed={tipo === t}
                 className={`rounded-xl border p-4 text-left transition ${
                   tipo === t
-                    ? "border-[#C9A962] bg-[#241E0E]"
-                    : "border-[#333333] bg-[#161616] hover:border-[#C9A962]/50"
+                    ? "border-[#D4A017] bg-[#241E0E]"
+                    : "border-[#333333] bg-[#161616] hover:border-[#D4A017]/50"
                 }`}
               >
                 <p className="text-sm font-medium text-[#F5F5F5]">{ROTULO_TIPO[t]}</p>
@@ -554,7 +554,7 @@ export default function GestaoDespesas() {
             <button
               onClick={registar}
               disabled={aGravar}
-              className="rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGravar ? "A registar…" : "REGISTAR"}
             </button>
@@ -579,8 +579,8 @@ export default function GestaoDespesas() {
             onClick={() => setFiltro(f.chave)}
             className={`rounded-full border px-3 py-1 text-[11px] transition ${
               filtro === f.chave
-                ? "border-[#C9A962] bg-[#241E0E] text-[#C9A962]"
-                : "border-[#333333] text-[#8A8A8A] hover:border-[#C9A962]/40 hover:text-[#D4D4D4]"
+                ? "border-[#D4A017] bg-[#241E0E] text-[#D4A017]"
+                : "border-[#333333] text-[#8A8A8A] hover:border-[#D4A017]/40 hover:text-[#D4D4D4]"
             }`}
           >
             {f.rotulo}
@@ -637,7 +637,7 @@ export default function GestaoDespesas() {
                     )}
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-medium text-[#C9A962]">{formatCurrency(d.valor)}</p>
+                    <p className="text-lg font-medium text-[#D4A017]">{formatCurrency(d.valor)}</p>
                     {d.estado === "pendente" && falta !== d.valor && (
                       <p className="text-[11px] text-[#8A8A8A]">
                         faltam {formatCurrency(falta)}
@@ -651,7 +651,7 @@ export default function GestaoDespesas() {
                   <div className="mt-3">
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
                       <div
-                        className="h-full rounded-full bg-[#C9A962] transition-all"
+                        className="h-full rounded-full bg-[#D4A017] transition-all"
                         style={{ width: `${progressoDespesa(d)}%` }}
                       />
                     </div>
@@ -668,7 +668,7 @@ export default function GestaoDespesas() {
                     <button
                       onClick={() => abrirPagar(d)}
                       disabled={ocupado}
-                      className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                      className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                     >
                       Pagar {formatCurrency(falta)}
                     </button>
@@ -694,7 +694,7 @@ export default function GestaoDespesas() {
 
                 {/* Painel de pagamento */}
                 {emPagar && (
-                  <div className="mt-3 rounded-lg border border-[#C9A962]/30 bg-[#161616] p-3">
+                  <div className="mt-3 rounded-lg border border-[#D4A017]/30 bg-[#161616] p-3">
                     <label
                       className={ROTULO}
                       htmlFor={`quem-${d.id}`}
@@ -738,7 +738,7 @@ export default function GestaoDespesas() {
                       <button
                         onClick={() => pagar(d)}
                         disabled={ocupado}
-                        className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                        className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                       >
                         {ocupado ? "…" : "Confirmar pagamento"}
                       </button>

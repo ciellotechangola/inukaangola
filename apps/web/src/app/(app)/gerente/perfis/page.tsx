@@ -22,7 +22,7 @@ interface Membro {
 const ORDEM: Papel[] = ["manager", "seller", "store_seller", "customer"];
 
 const COR_PAPEL: Record<string, string> = {
-  manager: "border-[#C9A962]/40 bg-[#C9A962]/10 text-[#C9A962]",
+  manager: "border-[#D4A017]/40 bg-[#D4A017]/10 text-[#D4A017]",
   seller: "border-[#7BA7D9]/40 bg-[#7BA7D9]/10 text-[#9CC2EA]",
   store_seller: "border-[#5FBF8F]/40 bg-[#5FBF8F]/10 text-[#7FD6AB]",
   customer: "border-[#3A3A3A] bg-[#1A1A1A] text-[#C9C9C9]",
@@ -53,7 +53,7 @@ export default async function PerfisPage() {
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="mb-2 flex items-center gap-2 text-3xl font-light text-[#F5F5F5]">
-            <ShieldCheck className="h-7 w-7 text-[#C9A962]" />
+            <ShieldCheck className="h-7 w-7 text-[#D4A017]" />
             Perfis e permissões
           </h1>
           <p className="max-w-2xl text-[#A3A3A3]">

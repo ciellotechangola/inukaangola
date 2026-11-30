@@ -64,7 +64,7 @@ export default function MetaProvincia({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+        className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       >
         <Target className="h-3.5 w-3.5" />
         Meta da província
@@ -118,7 +118,7 @@ export default function MetaProvincia({
           type="button"
           onClick={guardar}
           disabled={estado === "a-guardar"}
-          className="rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+          className="rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           {estado === "a-guardar" ? "A guardar…" : "Guardar"}
         </button>
@@ -148,4 +148,4 @@ export default function MetaProvincia({
 }
 
 const campo =
-  "rounded-lg border border-[#333] bg-[#0A0A0A] px-2.5 py-2 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "rounded-lg border border-[#333] bg-[#111111] px-2.5 py-2 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";

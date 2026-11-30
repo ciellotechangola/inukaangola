@@ -38,7 +38,7 @@ export const PERFIS: Perfil[] = [
     etiqueta: "Apoio Inuka Business",
     missao: "Responde pela operação inteira: catálogo, preços, equipa e resultados.",
     area: "/gerente",
-    cor: "#C9A962",
+    cor: "#D4A017",
     regalias: [
       "Acesso total a todas as áreas, incluindo definições e designer",
       "Vê todas as províncias e todos os colaboradores",

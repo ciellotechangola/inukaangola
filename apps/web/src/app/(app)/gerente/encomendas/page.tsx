@@ -102,7 +102,7 @@ export default function ManagerOrdersPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
       <h1 className="mb-6 text-3xl font-light text-[#F5F5F5]">Encomendas</h1>
@@ -115,7 +115,7 @@ export default function ManagerOrdersPage() {
           onClick={() => setFilter("all")}
           className={`rounded-full px-4 py-1.5 text-sm ${
             filter === "all"
-              ? "border border-[#C9A962] bg-[#C9A962]/10 text-[#C9A962]"
+              ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
               : "border border-[#404040] text-[#A3A3A3]"
           }`}
         >
@@ -127,7 +127,7 @@ export default function ManagerOrdersPage() {
             onClick={() => setFilter(s.value)}
             className={`rounded-full px-4 py-1.5 text-sm ${
               filter === s.value
-                ? "border border-[#C9A962] bg-[#C9A962]/10 text-[#C9A962]"
+                ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
                 : "border border-[#404040] text-[#A3A3A3]"
             }`}
           >
@@ -162,14 +162,14 @@ export default function ManagerOrdersPage() {
                 </p>
               </div>
 
-              <span className="text-sm text-[#C9A962]">
+              <span className="text-sm text-[#D4A017]">
                 {formatCurrency(Number(order.total_amount))}
               </span>
 
               <select
                 value={order.status}
                 onChange={(e) => changeStatus(order.id, e.target.value as OrderStatus)}
-                className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               >
                 {STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>

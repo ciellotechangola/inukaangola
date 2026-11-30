@@ -199,7 +199,7 @@ export default function NovoRevendedor({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         <Plus className="h-3.5 w-3.5" />
         Novo revendedor
@@ -251,7 +251,7 @@ export default function NovoRevendedor({
           {criada.revendedorId && (
             <Link
               href={`/gerente/rede/${criada.revendedorId}`}
-              className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+              className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
             >
               Abrir ficha
             </Link>
@@ -259,7 +259,7 @@ export default function NovoRevendedor({
           <button
             type="button"
             onClick={fechar}
-            className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             Criar outro
           </button>
@@ -308,11 +308,11 @@ export default function NovoRevendedor({
             onClick={() => setTipo(op.valor)}
             className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition ${
               tipo === op.valor
-                ? "border-[#C9A962]/70 bg-[#C9A962]/10 text-[#E3D5A7]"
-                : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/40"
+                ? "border-[#D4A017]/70 bg-[#D4A017]/10 text-[#FFD76A]"
+                : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/40"
             }`}
           >
-            <span className={tipo === op.valor ? "text-[#C9A962]" : "text-[#6F6F6F]"}>
+            <span className={tipo === op.valor ? "text-[#D4A017]" : "text-[#6F6F6F]"}>
               {op.icone}
             </span>
             <span className="min-w-0">
@@ -334,7 +334,7 @@ export default function NovoRevendedor({
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder={tipo === "empresa" ? "Ex.: Kianda Comércio, Lda." : "Ex.: Ana Manuel"}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -347,7 +347,7 @@ export default function NovoRevendedor({
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             placeholder="+244 9xx xxx xxx"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <span
             className={`mt-0.5 block text-[10px] ${
@@ -372,7 +372,7 @@ export default function NovoRevendedor({
             value={nif}
             onChange={(e) => setNif(e.target.value)}
             placeholder="Opcional"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -385,7 +385,7 @@ export default function NovoRevendedor({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Opcional"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -397,7 +397,7 @@ export default function NovoRevendedor({
             value={provincia}
             onChange={(e) => setProvincia(e.target.value)}
             disabled={!!provinciaFixa}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-60"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-60"
           >
             <option value="">Sem província</option>
             {provincias.map((p) => (
@@ -418,7 +418,7 @@ export default function NovoRevendedor({
             max={90}
             value={desconto}
             onChange={(e) => setDesconto(e.target.value)}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
           <span className="mt-0.5 block text-[10px] text-[#525252]">Vazio = desconto da empresa.</span>
         </label>
@@ -432,7 +432,7 @@ export default function NovoRevendedor({
             min={4}
             value={minimo}
             onChange={(e) => setMinimo(e.target.value)}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -442,7 +442,7 @@ export default function NovoRevendedor({
             <button
               type="button"
               onClick={gerarPalavra}
-              className="inline-flex items-center gap-1 text-[10px] normal-case text-[#C9A962] hover:text-[#E3D5A7]"
+              className="inline-flex items-center gap-1 text-[10px] normal-case text-[#D4A017] hover:text-[#FFD76A]"
             >
               <Wand2 className="h-3 w-3" />
               Gerar
@@ -455,13 +455,13 @@ export default function NovoRevendedor({
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
               placeholder="Mínimo 6 caracteres"
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 pr-9 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 pr-9 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setVer((v) => !v)}
               aria-label={ver ? "Esconder" : "Mostrar"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#C9A962]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#D4A017]"
             >
               {ver ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </button>
@@ -480,9 +480,9 @@ export default function NovoRevendedor({
             value={confirmar}
             onChange={(e) => setConfirmar(e.target.value)}
             autoComplete="new-password"
-            className={`w-full rounded-lg border bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:outline-none ${
+            className={`w-full rounded-lg border bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:outline-none ${
               confirmar === ""
-                ? "border-[#404040] focus:border-[#C9A962]"
+                ? "border-[#404040] focus:border-[#D4A017]"
                 : confirmar === password
                   ? "border-[#2F6B45]"
                   : "border-[#4A2020]"
@@ -496,7 +496,7 @@ export default function NovoRevendedor({
           type="button"
           onClick={criar}
           disabled={aGuardar}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {aGuardar ? "A criar…" : "Criar conta e ficha"}
@@ -505,7 +505,7 @@ export default function NovoRevendedor({
           type="button"
           onClick={fechar}
           disabled={aGuardar}
-          className="rounded-lg border border-[#333] px-4 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-50"
+          className="rounded-lg border border-[#333] px-4 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-50"
         >
           Cancelar
         </button>

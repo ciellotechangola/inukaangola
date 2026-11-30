@@ -37,7 +37,7 @@ const ESTADO: Record<string, string> = {
 };
 
 const campo =
-  "rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
 export default function GestaoProvincias({
   provincias,
@@ -207,7 +207,7 @@ export default function GestaoProvincias({
           <button
             type="submit"
             disabled={aGravar}
-            className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+            className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             Guardar delegação
           </button>
@@ -216,7 +216,7 @@ export default function GestaoProvincias({
 
       <section className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
         <h2 className="mb-1 flex items-center gap-2 text-lg font-medium text-[#F5F5F5]">
-          <ArrowRightLeft className="h-4 w-4 text-[#C9A962]" /> Transferir stock
+          <ArrowRightLeft className="h-4 w-4 text-[#D4A017]" /> Transferir stock
         </h2>
         <p className="mb-4 text-xs text-[#6F6F6F]">
           A transferência só move quantidades depois de aprovada pela administração nacional.
@@ -262,7 +262,7 @@ export default function GestaoProvincias({
           <button
             type="submit"
             disabled={aGravar}
-            className="rounded-lg border border-[#C9A962] px-4 py-2 text-sm font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A] disabled:opacity-60"
+            className="rounded-lg border border-[#D4A017] px-4 py-2 text-sm font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111] disabled:opacity-60"
           >
             Pedir transferência
           </button>
@@ -303,7 +303,7 @@ export default function GestaoProvincias({
                       <span
                         className={
                           t.status === "pending"
-                            ? "text-[#C9A962]"
+                            ? "text-[#D4A017]"
                             : t.status === "approved"
                               ? "text-[#16A34A]"
                               : "text-[#DC2626]"

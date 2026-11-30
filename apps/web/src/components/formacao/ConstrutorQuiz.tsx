@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { lerQuiz, QUIZ_VAZIO, type PerguntaQuiz } from "@/lib/quiz";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-2.5 py-1.5 text-xs text-[#F5F5F5] outline-none focus:border-[#C9A962]";
+  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-2.5 py-1.5 text-xs text-[#F5F5F5] outline-none focus:border-[#D4A017]";
 
 /**
  * Construtor de perguntas de uma aula do tipo `quiz`.
@@ -66,7 +66,7 @@ export function ConstrutorQuiz({
         <button
           type="button"
           onClick={() => atualizar([...perguntas, { ...QUIZ_VAZIO, opcoes: ["", "", ""] }])}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2 py-1 text-[10px] text-[#C9A962] hover:border-[#C9A962]/50"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2 py-1 text-[10px] text-[#D4A017] hover:border-[#D4A017]/50"
         >
           <Plus className="h-3 w-3" /> Pergunta
         </button>
@@ -82,7 +82,7 @@ export function ConstrutorQuiz({
       {perguntas.map((p, i) => (
         <div key={i} className="rounded-lg border border-[#2A2A2A] bg-[#131313] p-2.5">
           <div className="mb-2 flex items-start gap-2">
-            <span className="mt-1.5 text-[10px] text-[#C9A962]">{i + 1}.</span>
+            <span className="mt-1.5 text-[10px] text-[#D4A017]">{i + 1}.</span>
             <input
               value={p.pergunta}
               onChange={(e) => mudarPergunta(i, { pergunta: e.target.value })}
@@ -108,7 +108,7 @@ export function ConstrutorQuiz({
                   checked={p.correta === j}
                   onChange={() => mudarPergunta(i, { correta: j })}
                   aria-label={`Marcar opção ${j + 1} como correta`}
-                  className="shrink-0 accent-[#C9A962]"
+                  className="shrink-0 accent-[#D4A017]"
                 />
                 <input
                   value={o}
@@ -131,7 +131,7 @@ export function ConstrutorQuiz({
               <button
                 type="button"
                 onClick={() => acrescentarOpcao(i)}
-                className="text-[10px] text-[#8A8A8A] hover:text-[#C9A962]"
+                className="text-[10px] text-[#8A8A8A] hover:text-[#D4A017]"
               >
                 + opção
               </button>

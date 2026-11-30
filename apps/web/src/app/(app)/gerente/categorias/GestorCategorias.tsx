@@ -129,13 +129,13 @@ export default function GestorCategorias({ categorias }: { categorias: Categoria
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder="Ex.: Perfumaria Árabe"
-            className="mt-1 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
         <button
           onClick={criar}
           disabled={ocupado}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Criar
@@ -168,12 +168,12 @@ export default function GestorCategorias({ categorias }: { categorias: Categoria
                       <input
                         value={editarNome}
                         onChange={(e) => setEditarNome(e.target.value)}
-                        className="w-40 rounded-lg border border-[#404040] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                        className="w-40 rounded-lg border border-[#404040] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                       />
                       <button
                         onClick={() => renomear(c.id)}
                         aria-label="Guardar"
-                        className="rounded border border-[#C9A962] p-1 text-[#C9A962]"
+                        className="rounded border border-[#D4A017] p-1 text-[#D4A017]"
                       >
                         <Check className="h-3 w-3" />
                       </button>
@@ -209,14 +209,14 @@ export default function GestorCategorias({ categorias }: { categorias: Categoria
                         setEditarId(c.id);
                         setEditarNome(c.name);
                       }}
-                      className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                      className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#D4A017] hover:text-[#D4A017]"
                     >
                       Renomear
                     </button>
                     <button
                       onClick={() => alternarActiva(c)}
                       disabled={ocupado}
-                      className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#C9A962] hover:text-[#C9A962] disabled:opacity-50"
+                      className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:opacity-50"
                     >
                       {c.is_active ? "Desactivar" : "Activar"}
                     </button>

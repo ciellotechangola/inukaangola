@@ -59,7 +59,7 @@ export function Quiz({
           return (
             <li key={i}>
               <p className="mb-2 text-sm text-[#F5F5F5]">
-                <span className="mr-1.5 text-[#C9A962]">{i + 1}.</span>
+                <span className="mr-1.5 text-[#D4A017]">{i + 1}.</span>
                 {p.pergunta}
               </p>
               <div className="space-y-1.5">
@@ -77,7 +77,7 @@ export function Quiz({
                           : errada
                             ? "border-[#4D1F1F] bg-[#2A1414] text-[#F0B9B9]"
                             : ativa
-                              ? "border-[#C9A962]/60 bg-[#1A1710] text-[#F5F5F5]"
+                              ? "border-[#D4A017]/60 bg-[#1A1710] text-[#F5F5F5]"
                               : "border-[#2A2A2A] text-[#B4B4B4] hover:border-[#3A3A3A]"
                       }`}
                     >
@@ -87,7 +87,7 @@ export function Quiz({
                         checked={ativa}
                         disabled={corrigido}
                         onChange={() => setEscolhas((e) => ({ ...e, [i]: j }))}
-                        className="mt-0.5 accent-[#C9A962]"
+                        className="mt-0.5 accent-[#D4A017]"
                       />
                       <span>{o}</span>
                       {certa && <CheckCircle2 className="ml-auto h-3.5 w-3.5 shrink-0" />}
@@ -110,7 +110,7 @@ export function Quiz({
             type="button"
             onClick={corrigir}
             disabled={!completo}
-            className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-semibold text-[#0A0A0A] disabled:opacity-40"
+            className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] disabled:opacity-40"
           >
             {completo ? "Verificar respostas" : `Responda a todas (${respondidas}/${perguntas.length})`}
           </button>
@@ -125,7 +125,7 @@ export function Quiz({
             <button
               type="button"
               onClick={repetir}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2.5 py-1 text-[11px] text-[#A3A3A3] hover:text-[#C9A962]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#333] px-2.5 py-1 text-[11px] text-[#A3A3A3] hover:text-[#D4A017]"
             >
               <RotateCcw className="h-3 w-3" /> Repetir
             </button>

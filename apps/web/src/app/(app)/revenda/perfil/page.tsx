@@ -32,7 +32,7 @@ export default async function PerfilRevendaPage() {
   if (!id) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           INUKA Angola · grosso e revenda
         </p>
         <h1 className="mt-3 text-2xl font-light text-[#F5F5F5]">A sua ficha está a ser criada</h1>
@@ -43,7 +43,7 @@ export default async function PerfilRevendaPage() {
         </p>
         <Link
           href="/revenda"
-          className="mt-6 inline-block rounded-lg border border-[#C9A962]/40 px-5 py-2.5 text-sm text-[#C9A962] transition hover:bg-[#C9A962]/10"
+          className="mt-6 inline-block rounded-lg border border-[#D4A017]/40 px-5 py-2.5 text-sm text-[#D4A017] transition hover:bg-[#D4A017]/10"
         >
           Voltar à área de revenda
         </Link>
@@ -63,7 +63,7 @@ export default async function PerfilRevendaPage() {
         </p>
         <Link
           href="/revenda"
-          className="mt-6 inline-block rounded-lg border border-[#C9A962]/40 px-5 py-2.5 text-sm text-[#C9A962] transition hover:bg-[#C9A962]/10"
+          className="mt-6 inline-block rounded-lg border border-[#D4A017]/40 px-5 py-2.5 text-sm text-[#D4A017] transition hover:bg-[#D4A017]/10"
         >
           Voltar à área de revenda
         </Link>

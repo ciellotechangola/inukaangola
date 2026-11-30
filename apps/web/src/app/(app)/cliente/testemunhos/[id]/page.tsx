@@ -114,14 +114,14 @@ export default async function TestemunhoPage({ params }: { params: Promise<{ id:
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Link
         href="/cliente/testemunhos"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#8A8A8A] transition hover:text-[#C9A962]"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#8A8A8A] transition hover:text-[#D4A017]"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Testemunhos de Clientes
       </Link>
 
       <article className="overflow-hidden rounded-2xl border border-[#262626] bg-[#141414]">
         {conteudo.image_url && (
-          <div className="bg-[#0A0A0A]">
+          <div className="bg-[#111111]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={conteudo.image_url}
@@ -145,7 +145,7 @@ export default async function TestemunhoPage({ params }: { params: Promise<{ id:
           </div>
 
           <h1 className="text-2xl font-light text-[#F5F5F5] sm:text-3xl">{conteudo.title}</h1>
-          {conteudo.subtitle && <p className="mt-1 text-sm text-[#C9A962]">{conteudo.subtitle}</p>}
+          {conteudo.subtitle && <p className="mt-1 text-sm text-[#D4A017]">{conteudo.subtitle}</p>}
 
           {conteudo.body && (
             <p className="mt-4 whitespace-pre-wrap text-base italic leading-relaxed text-[#C4C4C4]">
@@ -169,9 +169,9 @@ export default async function TestemunhoPage({ params }: { params: Promise<{ id:
                   <Link
                     key={p.id}
                     href={`/produto/${p.id}`}
-                    className="group rounded-lg border border-[#262626] bg-[#0F0F0F] p-2 transition hover:border-[#C9A962]/50"
+                    className="group rounded-lg border border-[#262626] bg-[#0F0F0F] p-2 transition hover:border-[#D4A017]/50"
                   >
-                    <div className="mb-2 aspect-square overflow-hidden rounded bg-[#0A0A0A]">
+                    <div className="mb-2 aspect-square overflow-hidden rounded bg-[#111111]">
                       {p.imagem ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -186,10 +186,10 @@ export default async function TestemunhoPage({ params }: { params: Promise<{ id:
                         </div>
                       )}
                     </div>
-                    <p className="line-clamp-2 text-xs text-[#D4D4D4] group-hover:text-[#C9A962]">
+                    <p className="line-clamp-2 text-xs text-[#D4D4D4] group-hover:text-[#D4A017]">
                       {p.name}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#C9A962]">{formatCurrency(Number(p.preco))}</p>
+                    <p className="mt-0.5 text-xs text-[#D4A017]">{formatCurrency(Number(p.preco))}</p>
                   </Link>
                 ))}
               </div>
@@ -199,7 +199,7 @@ export default async function TestemunhoPage({ params }: { params: Promise<{ id:
           {conteudo.cta_label && conteudo.cta_href && (
             <Link
               href={conteudo.cta_href}
-              className="mt-6 inline-flex items-center rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+              className="mt-6 inline-flex items-center rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
             >
               {conteudo.cta_label}
             </Link>

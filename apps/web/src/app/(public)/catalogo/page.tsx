@@ -185,7 +185,7 @@ export default async function CatalogPage({
               className={`block rounded-md px-2 py-1.5 text-sm transition ${
                 cat
                   ? "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
-                  : "bg-[#C9A962]/10 text-[#C9A962]"
+                  : "bg-[#D4A017]/10 text-[#D4A017]"
               }`}
             >
               Todas
@@ -197,7 +197,7 @@ export default async function CatalogPage({
                 href={hrefCom({ cat: c.slug })}
                 className={`block rounded-md px-2 py-1.5 text-sm transition ${
                   cat === c.slug
-                    ? "bg-[#C9A962]/10 text-[#C9A962]"
+                    ? "bg-[#D4A017]/10 text-[#D4A017]"
                     : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
                 }`}
               >
@@ -224,7 +224,7 @@ export default async function CatalogPage({
                   })}
                   className={`block rounded-md px-2 py-1.5 text-sm transition ${
                     ativo
-                      ? "bg-[#C9A962]/10 text-[#C9A962]"
+                      ? "bg-[#D4A017]/10 text-[#D4A017]"
                       : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
                   }`}
                 >
@@ -244,13 +244,13 @@ export default async function CatalogPage({
           href={hrefCom({ promo: soPromocao ? undefined : "1" })}
           className={`inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition ${
             soPromocao
-              ? "bg-[#C9A962]/10 text-[#C9A962]"
+              ? "bg-[#D4A017]/10 text-[#D4A017]"
               : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
           }`}
         >
           <span
             className={`h-3.5 w-3.5 rounded border ${
-              soPromocao ? "border-[#C9A962] bg-[#C9A962]" : "border-[#4A4A4A]"
+              soPromocao ? "border-[#D4A017] bg-[#D4A017]" : "border-[#4A4A4A]"
             }`}
           />
           Só com desconto
@@ -260,7 +260,7 @@ export default async function CatalogPage({
       {temFiltro && (
         <Link
           href="/catalogo"
-          className="inline-block text-xs text-[#C9A962] underline-offset-4 hover:underline"
+          className="inline-block text-xs text-[#D4A017] underline-offset-4 hover:underline"
         >
           Limpar filtros
         </Link>
@@ -271,13 +271,13 @@ export default async function CatalogPage({
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
       <nav className="mb-4 flex items-center gap-2 text-xs text-[#6F6F6F] sm:mb-5">
-        <Link href="/" className="transition hover:text-[#C9A962]">
+        <Link href="/" className="transition hover:text-[#D4A017]">
           Início
         </Link>
         <span>/</span>
         {categoriaAtual ? (
           <>
-            <Link href="/catalogo" className="transition hover:text-[#C9A962]">
+            <Link href="/catalogo" className="transition hover:text-[#D4A017]">
               Catálogo
             </Link>
             <span>/</span>
@@ -325,8 +325,8 @@ export default async function CatalogPage({
               href={hrefCom({ ordem: o.chave === "relevancia" ? undefined : o.chave })}
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition ${
                 ordem === o.chave
-                  ? "border-[#C9A962] text-[#C9A962]"
-                  : "border-[#333] text-[#8A8A8A] hover:border-[#C9A962]/60 hover:text-[#C9A962]"
+                  ? "border-[#D4A017] text-[#D4A017]"
+                  : "border-[#333] text-[#8A8A8A] hover:border-[#D4A017]/60 hover:text-[#D4A017]"
               }`}
             >
               {o.etiqueta}
@@ -350,10 +350,10 @@ export default async function CatalogPage({
         <aside className="mb-4 sm:mb-6 lg:mb-0">
           <details className="rounded-xl border border-[#262626] bg-[#121212] px-3.5 py-3 lg:hidden">
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#E5E5E5]">
-              <SlidersHorizontal className="h-4 w-4 text-[#C9A962]" />
+              <SlidersHorizontal className="h-4 w-4 text-[#D4A017]" />
               Filtros
               {temFiltro && (
-                <span className="ml-auto rounded-full bg-[#C9A962]/15 px-2 py-0.5 text-[10px] font-medium text-[#C9A962]">
+                <span className="ml-auto rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] font-medium text-[#D4A017]">
                   activos
                 </span>
               )}
@@ -379,7 +379,7 @@ export default async function CatalogPage({
               {temFiltro && (
                 <Link
                   href="/catalogo"
-                  className="mt-6 inline-block rounded-lg border border-[#C9A962] px-5 py-2 text-sm font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                  className="mt-6 inline-block rounded-lg border border-[#D4A017] px-5 py-2 text-sm font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
                 >
                   Limpar filtros
                 </Link>

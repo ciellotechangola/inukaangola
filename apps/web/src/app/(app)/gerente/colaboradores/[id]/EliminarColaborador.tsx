@@ -129,7 +129,7 @@ export default function EliminarColaborador({
 
           <label className="mb-3 block">
             <span className="mb-1 block text-[11px] text-[#8A8A8A]">
-              Escreva a referência <span className="font-mono text-[#C9A962]">{referencia ?? "—"}</span> para
+              Escreva a referência <span className="font-mono text-[#D4A017]">{referencia ?? "—"}</span> para
               confirmar
             </span>
             <input
@@ -137,7 +137,7 @@ export default function EliminarColaborador({
               onChange={(e) => setConfirmar(e.target.value)}
               placeholder={referencia ?? "sem referência"}
               autoComplete="off"
-              className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 font-mono text-sm uppercase tracking-wider text-[#F5F5F5] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#525252] focus:border-[#DC2626] focus:outline-none"
+              className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 font-mono text-sm uppercase tracking-wider text-[#F5F5F5] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#525252] focus:border-[#DC2626] focus:outline-none"
             />
           </label>
 
@@ -148,7 +148,7 @@ export default function EliminarColaborador({
               onChange={(e) => setMotivo(e.target.value)}
               rows={2}
               placeholder="Ex.: pediu demissão e a conta foi encerrada a 10/11."
-              className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#DC2626] focus:outline-none"
+              className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#DC2626] focus:outline-none"
             />
           </label>
 

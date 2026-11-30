@@ -386,7 +386,7 @@ export default function GestaoColaborador({
           type="button"
           onClick={pagar}
           disabled={aGuardar || comissaoPendente <= 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
         >
           <Banknote className="h-3.5 w-3.5" />
           {comissaoPendente > 0
@@ -443,7 +443,7 @@ export default function GestaoColaborador({
             type="button"
             onClick={guardarDados}
             disabled={aGuardar}
-            className="mt-3 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+            className="mt-3 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {aGuardar ? "A guardar…" : "Guardar ficha"}
           </button>
@@ -461,7 +461,7 @@ export default function GestaoColaborador({
               type="button"
               onClick={guardarMeta}
               disabled={aGuardar}
-              className="rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGuardar ? "A guardar…" : "Guardar meta"}
             </button>
@@ -482,7 +482,7 @@ export default function GestaoColaborador({
               value={provinciaId ?? ""}
               onChange={(e) => mudarProvincia(e.target.value)}
               disabled={aGuardar || !podeEscolherProvincia}
-              className="w-full max-w-xs rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-50"
+              className="w-full max-w-xs rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
             >
               <option value="">Sem província (administração nacional)</option>
               {provincias.map((p) => (
@@ -505,13 +505,13 @@ export default function GestaoColaborador({
                 value={refEdit}
                 onChange={(e) => setRefEdit(e.target.value.toUpperCase())}
                 placeholder="INK-UIG-00001"
-                className="w-48 rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 font-mono text-xs tracking-wider text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="w-48 rounded-lg border border-[#333] bg-[#111111] px-3 py-2 font-mono text-xs tracking-wider text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={corrigirReferencia}
                 disabled={aGuardar || refEdit.trim().toUpperCase() === (referencia ?? "")}
-                className="rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-40"
+                className="rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-40"
               >
                 Corrigir referência
               </button>
@@ -529,7 +529,7 @@ export default function GestaoColaborador({
                 type="button"
                 onClick={alternarEstado}
                 disabled={aGuardar}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-50"
               >
                 <Power className="h-3.5 w-3.5" />
                 {inicial.is_active ? "Desativar acesso" : "Reativar acesso"}
@@ -585,8 +585,8 @@ function Botao({
       onClick={onClick}
       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition ${
         ativo
-          ? "border-[#C9A962]/60 bg-[#C9A962]/10 text-[#C9A962]"
-          : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          ? "border-[#D4A017]/60 bg-[#D4A017]/10 text-[#D4A017]"
+          : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       }`}
     >
       {icone}
@@ -633,7 +633,7 @@ function Campo({
         onChange={(e) => onChange(e.target.value)}
         min={tipo === "number" ? 0 : undefined}
         step={tipo === "number" ? "0.1" : undefined}
-        className={`w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none ${
+        className={`w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none ${
           mono ? "font-mono text-xs" : ""
         }`}
       />

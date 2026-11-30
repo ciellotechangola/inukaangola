@@ -1094,13 +1094,13 @@ function ChatInner({
       <div className="mb-2 flex items-center justify-between gap-3 px-1">
         <Link
           href={voltarHref}
-          className="inline-flex items-center gap-1.5 py-1 text-[13px] text-[#A3A3A3] transition hover:text-[#C9A962]"
+          className="inline-flex items-center gap-1.5 py-1 text-[13px] text-[#A3A3A3] transition hover:text-[#D4A017]"
         >
           <ArrowLeft className="h-4 w-4" />
           {voltarLabel}
         </Link>
         {totalNaoLidas > 0 && (
-          <span className="rounded-full bg-[#C9A962] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0A]">
+          <span className="rounded-full bg-[#D4A017] px-2.5 py-0.5 text-[11px] font-semibold text-[#111111]">
             {totalNaoLidas} por ler
           </span>
         )}
@@ -1136,7 +1136,7 @@ function ChatInner({
                 onClick={() => abrirModal("direct")}
                 title="Nova conversa"
                 aria-label="Nova conversa"
-                className="rounded-lg p-2 text-[#A3A3A3] transition hover:bg-[#262626] hover:text-[#C9A962]"
+                className="rounded-lg p-2 text-[#A3A3A3] transition hover:bg-[#262626] hover:text-[#D4A017]"
               >
                 <MessageSquarePlus className="h-4 w-4" />
               </button>
@@ -1145,7 +1145,7 @@ function ChatInner({
                   onClick={() => abrirModal("group")}
                   title="Novo grupo"
                   aria-label="Novo grupo"
-                  className="rounded-lg p-2 text-[#A3A3A3] transition hover:bg-[#262626] hover:text-[#C9A962]"
+                  className="rounded-lg p-2 text-[#A3A3A3] transition hover:bg-[#262626] hover:text-[#D4A017]"
                 >
                   <Users className="h-4 w-4" />
                 </button>
@@ -1194,7 +1194,7 @@ function ChatInner({
                   aria-pressed={filtro === valor}
                   className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                     filtro === valor
-                      ? "bg-[#C9A962] text-[#0A0A0A]"
+                      ? "bg-[#D4A017] text-[#111111]"
                       : "bg-[#1A1A1A] text-[#A3A3A3] hover:text-[#F5F5F5]"
                   }`}
                 >
@@ -1214,7 +1214,7 @@ function ChatInner({
                 </p>
                 <button
                   onClick={() => abrirModal("direct")}
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-3 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-3 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
                 >
                   <MessageSquarePlus className="h-4 w-4" />
                   Nova conversa
@@ -1232,14 +1232,14 @@ function ChatInner({
                     onClick={() => setActiveId(c.id)}
                     aria-current={seleccionada ? "true" : undefined}
                     className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-left transition ${
-                      seleccionada ? "bg-[#C9A962]/12" : "hover:bg-[#161616]"
+                      seleccionada ? "bg-[#D4A017]/12" : "hover:bg-[#161616]"
                     }`}
                   >
                     <span
                       className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${
                         c.type === "group"
-                          ? "bg-[#262626] text-[#C9A962]"
-                          : "bg-[#C9A962]/15 text-[#C9A962]"
+                          ? "bg-[#262626] text-[#D4A017]"
+                          : "bg-[#D4A017]/15 text-[#D4A017]"
                       }`}
                     >
                       {c.type === "group" ? <Users className="h-4 w-4" /> : iniciais(nome)}
@@ -1259,7 +1259,7 @@ function ChatInner({
                           {previa(c.ultima)}
                         </span>
                         {c.naoLidas > 0 && (
-                          <span className="ml-auto shrink-0 rounded-full bg-[#C9A962] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0A0A]">
+                          <span className="ml-auto shrink-0 rounded-full bg-[#D4A017] px-1.5 py-0.5 text-[10px] font-bold text-[#111111]">
                             {c.naoLidas > 99 ? "99+" : c.naoLidas}
                           </span>
                         )}
@@ -1274,7 +1274,7 @@ function ChatInner({
 
         {/* ---------------- Conversa ---------------- */}
         <section
-          className={`${activeId ? "flex" : "hidden md:flex"} min-h-0 flex-col bg-[#0A0A0A]`}
+          className={`${activeId ? "flex" : "hidden md:flex"} min-h-0 flex-col bg-[#111111]`}
         >
           {!activa ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
@@ -1286,7 +1286,7 @@ function ChatInner({
               </p>
               <button
                 onClick={() => abrirModal("direct")}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-3.5 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-3.5 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 <MessageSquarePlus className="h-4 w-4" />
                 Nova conversa
@@ -1302,7 +1302,7 @@ function ChatInner({
                 >
                   <ArrowLeft className="h-5 w-5" />
                 </button>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#C9A962]/15 text-[12px] font-semibold text-[#C9A962]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#D4A017]/15 text-[12px] font-semibold text-[#D4A017]">
                   {activa.type === "group" ? <Users className="h-4 w-4" /> : iniciais(titulo)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1328,7 +1328,7 @@ function ChatInner({
                               ? "/revenda/pedidos"
                               : "/cliente/encomendas")
                           }
-                          className="inline-flex items-center gap-1 align-middle text-[#C9A962] hover:underline"
+                          className="inline-flex items-center gap-1 align-middle text-[#D4A017] hover:underline"
                         >
                           <ClipboardList className="h-3 w-3" />
                           {activa.pedidoNumero}
@@ -1344,7 +1344,7 @@ function ChatInner({
                         onClick={() => abrirModal("members")}
                         title="Membros do grupo"
                         aria-label="Membros do grupo"
-                        className="shrink-0 rounded-lg p-2 text-[#8A8A8A] transition hover:bg-[#262626] hover:text-[#C9A962]"
+                        className="shrink-0 rounded-lg p-2 text-[#8A8A8A] transition hover:bg-[#262626] hover:text-[#D4A017]"
                       >
                         <UserPlus className="h-4 w-4" />
                       </button>
@@ -1419,7 +1419,7 @@ function ChatInner({
                             <span
                               className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${
                                 fechaBloco
-                                  ? "bg-[#262626] text-[#C9A962]"
+                                  ? "bg-[#262626] text-[#D4A017]"
                                   : "invisible bg-transparent"
                               }`}
                               aria-hidden={!fechaBloco}
@@ -1433,14 +1433,14 @@ function ChatInner({
                               minha
                                 ? m.falhou
                                   ? "bg-red-900/70 text-red-50"
-                                  : "bg-[#C9A962] text-[#0A0A0A]"
+                                  : "bg-[#D4A017] text-[#111111]"
                                 : "bg-[#1F1F1F] text-[#EDEDED]"
                             } ${m.pendente ? "opacity-70" : ""} rounded-2xl ${
                               fechaBloco ? (minha ? "rounded-br-md" : "rounded-bl-md") : ""
                             }`}
                           >
                             {mostraAutor && (
-                              <p className="mb-0.5 text-[11.5px] font-semibold text-[#C9A962]">
+                              <p className="mb-0.5 text-[11.5px] font-semibold text-[#D4A017]">
                                 {autor?.full_name ?? "Participante"}
                               </p>
                             )}
@@ -1461,7 +1461,7 @@ function ChatInner({
 
                             <p
                               className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${
-                                minha ? "text-[#0A0A0A]/55" : "text-[#8A8A8A]"
+                                minha ? "text-[#111111]/55" : "text-[#8A8A8A]"
                               }`}
                             >
                               {m.falhou ? "não enviada" : horaCurta(m.created_at)}
@@ -1493,7 +1493,7 @@ function ChatInner({
                                   aria-label="Apagar mensagem"
                                   className={`rounded p-0.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 ${
                                     minha
-                                      ? "text-[#0A0A0A]/35 hover:text-[#0A0A0A]"
+                                      ? "text-[#111111]/35 hover:text-[#111111]"
                                       : "text-[#6F6F6F] hover:text-red-400"
                                   }`}
                                 >
@@ -1517,7 +1517,7 @@ function ChatInner({
                   </p>
                   <button
                     onClick={entrar}
-                    className="inline-flex h-11 items-center rounded-xl bg-[#C9A962] px-5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                    className="inline-flex h-11 items-center rounded-xl bg-[#D4A017] px-5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
                   >
                     Entrar na conversa
                   </button>
@@ -1534,7 +1534,7 @@ function ChatInner({
                           className="h-12 w-12 shrink-0 rounded-lg object-cover"
                         />
                       ) : (
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#262626] text-[#C9A962]">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#262626] text-[#D4A017]">
                           {anexo.ficheiro.type.startsWith("audio/") ? (
                             <Mic className="h-5 w-5" />
                           ) : (
@@ -1588,12 +1588,12 @@ function ChatInner({
                         onClick={() => ficheiroRef.current?.click()}
                         title="Anexar ficheiro ou imagem"
                         aria-label="Anexar ficheiro ou imagem"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#A3A3A3] transition hover:bg-[#232323] hover:text-[#C9A962]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#A3A3A3] transition hover:bg-[#232323] hover:text-[#D4A017]"
                       >
                         <Paperclip className="h-5 w-5" />
                       </button>
 
-                      <div className="min-w-0 flex-1 rounded-2xl border border-[#2A2A2A] bg-[#161616] px-3.5 py-1 transition focus-within:border-[#C9A962]/60">
+                      <div className="min-w-0 flex-1 rounded-2xl border border-[#2A2A2A] bg-[#161616] px-3.5 py-1 transition focus-within:border-[#D4A017]/60">
                         <textarea
                           ref={rascunhoRef}
                           value={rascunho}
@@ -1621,7 +1621,7 @@ function ChatInner({
                           disabled={aEnviar}
                           aria-label="Enviar"
                           title="Enviar (Enter)"
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#C9A962] text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-40"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4A017] text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
                         >
                           <Send className="h-5 w-5" />
                         </button>
@@ -1630,7 +1630,7 @@ function ChatInner({
                           onClick={alternarGravacao}
                           title="Gravar mensagem de voz"
                           aria-label="Gravar mensagem de voz"
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#A3A3A3] transition hover:bg-[#232323] hover:text-[#C9A962]"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#A3A3A3] transition hover:bg-[#232323] hover:text-[#D4A017]"
                         >
                           <Mic className="h-5 w-5" />
                         </button>
@@ -1697,7 +1697,7 @@ function ChatInner({
             {modal === "direct" ? (
               <div className="flex min-h-0 flex-1 flex-col">
                 <div className="shrink-0 px-4 pb-3 pt-3.5">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[#2A2A2A] bg-[#0F0F0F] px-3.5 py-2.5 transition focus-within:border-[#C9A962]/60">
+                  <div className="flex items-center gap-2.5 rounded-xl border border-[#2A2A2A] bg-[#0F0F0F] px-3.5 py-2.5 transition focus-within:border-[#D4A017]/60">
                     <Search className="h-4 w-4 shrink-0 text-[#6F6F6F]" />
                     <input
                       value={pesquisa}
@@ -1733,7 +1733,7 @@ function ChatInner({
                         onClick={() => escolherContacto(c.id)}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-[#1E1E1E] disabled:opacity-50"
                       >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9A962]/15 text-xs font-semibold text-[#C9A962]">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4A017]/15 text-xs font-semibold text-[#D4A017]">
                           {iniciais(c.full_name)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -1754,7 +1754,7 @@ function ChatInner({
                     value={grupoNome}
                     onChange={(e) => setGrupoNome(e.target.value)}
                     placeholder="Nome do grupo (ex.: Equipa comercial)"
-                    className="w-full rounded-xl border border-[#2A2A2A] bg-[#0F0F0F] px-3.5 py-3 text-sm text-[#F5F5F5] placeholder:text-[#6F6F6F] focus:border-[#C9A962]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-[#2A2A2A] bg-[#0F0F0F] px-3.5 py-3 text-sm text-[#F5F5F5] placeholder:text-[#6F6F6F] focus:border-[#D4A017]/60 focus:outline-none"
                   />
                   <p className="mt-2 px-1 text-[11px] leading-relaxed text-[#7A7A7A]">
                     Grupos são para colaboradores, lojas e revendedores. Os clientes falam em
@@ -1778,7 +1778,7 @@ function ChatInner({
                               : [...new Set([...prev, ...revs])]
                           );
                         }}
-                        className="rounded-full border border-[#C9A962]/40 px-2.5 py-1 text-[11px] text-[#C9A962] transition hover:bg-[#C9A962]/10"
+                        className="rounded-full border border-[#D4A017]/40 px-2.5 py-1 text-[11px] text-[#D4A017] transition hover:bg-[#D4A017]/10"
                       >
                         {contactos
                           .filter((c) => c.role === "reseller")
@@ -1810,7 +1810,7 @@ function ChatInner({
                                 e.target.checked ? [...prev, c.id] : prev.filter((m) => m !== c.id)
                               )
                             }
-                            className="h-4 w-4 shrink-0 accent-[#C9A962]"
+                            className="h-4 w-4 shrink-0 accent-[#D4A017]"
                           />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm text-[#F5F5F5]">{c.full_name}</span>
@@ -1826,7 +1826,7 @@ function ChatInner({
                   <button
                     onClick={submeterGrupo}
                     disabled={ocupado}
-                    className="h-11 w-full rounded-xl bg-[#C9A962] text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+                    className="h-11 w-full rounded-xl bg-[#D4A017] text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                   >
                     {ocupado
                       ? "A criar…"
@@ -1846,7 +1846,7 @@ function ChatInner({
                       </p>
                       {activa.membros.map((m) => (
                         <div key={m.id} className="flex items-center gap-3 rounded-xl px-3 py-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9A962]/15 text-xs font-semibold text-[#C9A962]">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4A017]/15 text-xs font-semibold text-[#D4A017]">
                             {iniciais(m.full_name)}
                           </span>
                           <span className="min-w-0 flex-1">
@@ -1898,7 +1898,7 @@ function ChatInner({
                                 <button
                                   onClick={() => alternarMembroDoGrupo(c.id, false)}
                                   disabled={aMexerMembros === c.id}
-                                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#C9A962]/15 px-3 py-2 text-[11px] font-medium text-[#C9A962] transition hover:bg-[#C9A962]/25 disabled:opacity-50"
+                                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#D4A017]/15 px-3 py-2 text-[11px] font-medium text-[#D4A017] transition hover:bg-[#D4A017]/25 disabled:opacity-50"
                                 >
                                   <UserPlus className="h-3.5 w-3.5" />
                                   Juntar
@@ -1911,7 +1911,7 @@ function ChatInner({
                     <div className="shrink-0 border-t border-[#232323] px-4 pb-4 pt-3">
                       <button
                         onClick={() => setModal(null)}
-                        className="h-11 w-full rounded-xl border border-[#3A3A3A] text-sm text-[#EDEDED] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                        className="h-11 w-full rounded-xl border border-[#3A3A3A] text-sm text-[#EDEDED] transition hover:border-[#D4A017] hover:text-[#D4A017]"
                       >
                         Fechar
                       </button>

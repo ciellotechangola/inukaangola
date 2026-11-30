@@ -20,7 +20,7 @@ function Contador({ valor, pequeno = false }: { valor: number; pequeno?: boolean
   if (valor <= 0) return null;
   return (
     <span
-      className={`absolute flex items-center justify-center rounded-full bg-[#C9A962] font-semibold text-[#0A0A0A] ${
+      className={`absolute flex items-center justify-center rounded-full bg-[#D4A017] font-semibold text-[#111111] ${
         pequeno
           ? "right-1 top-1 h-4 min-w-4 px-1 text-[10px]"
           : "-right-2 -top-2 h-5 min-w-5 px-1 text-[11px]"
@@ -237,11 +237,18 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#0A0A0A]/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#111111]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-3">
-          <Image src="/logo-inuka.png" alt="INUKA" width={80} height={40} className="h-8 w-auto" />
-          <span className="hidden font-light tracking-wide text-[#C9A962] sm:inline">Angola</span>
+          <Image
+            src="/brand/inuka-business-emblema.png"
+            alt="INUKA Business"
+            width={80}
+            height={80}
+            className="h-10 w-10 object-contain"
+            priority
+          />
+          <span className="hidden font-light tracking-wide text-[#D4A017] sm:inline">Angola</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -251,13 +258,13 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] transition hover:text-[#C9A962] ${
+                className={`inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] transition hover:text-[#D4A017] ${
                   link.desde === "lg" ? "hidden lg:inline-flex" : link.desde === "md" ? "hidden md:inline-flex" : ""
                 }`}
               >
                 {link.label}
                 {n > 0 && (
-                  <span className="rounded-full bg-[#C9A962] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#0A0A0A]">
+                  <span className="rounded-full bg-[#D4A017] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#111111]">
                     {n > 99 ? "99+" : n}
                   </span>
                 )}
@@ -272,7 +279,7 @@ export default function Header() {
           {profile && (
             <Link
               href={conversasHref}
-              className="relative text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label={
                 contadores.mensagens > 0
                   ? `Mensagens, ${contadores.mensagens} por ler`
@@ -286,7 +293,7 @@ export default function Header() {
           {profile && pedidosHref && (
             <Link
               href={pedidosHref}
-              className="relative text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label={
                 contadores.pedidos > 0
                   ? `Pedidos, ${contadores.pedidos} novidades`
@@ -300,12 +307,12 @@ export default function Header() {
           {temCarrinho && (
             <Link
               href="/carrinho"
-              className="relative text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label="Carrinho"
             >
               <ShoppingBag className="h-5 w-5" />
               {ready && count > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C9A962] px-1 text-[11px] font-semibold text-[#0A0A0A]">
+                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D4A017] px-1 text-[11px] font-semibold text-[#111111]">
                   {count}
                 </span>
               )}
@@ -316,7 +323,7 @@ export default function Header() {
             <div className="flex items-center gap-3">
               <Link
                 href={dashboardLink}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#404040] px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#404040] px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
               >
                 <User className="h-4 w-4" />
                 {profile.full_name.split(" ")[0]}
@@ -332,7 +339,7 @@ export default function Header() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
             >
               <User className="h-4 w-4" />
               {loading ? "..." : "Iniciar sessão"}
@@ -346,7 +353,7 @@ export default function Header() {
           {profile && (
             <Link
               href={conversasHref}
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label={
                 contadores.mensagens > 0
                   ? `Mensagens, ${contadores.mensagens} por ler`
@@ -360,7 +367,7 @@ export default function Header() {
           {profile && pedidosHref && (
             <Link
               href={pedidosHref}
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label={
                 contadores.pedidos > 0
                   ? `Pedidos, ${contadores.pedidos} novidades`
@@ -377,12 +384,12 @@ export default function Header() {
           {temCarrinho && (
             <Link
               href="/carrinho"
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
               aria-label={ready && count > 0 ? `Carrinho, ${count} artigos` : "Carrinho"}
             >
               <ShoppingBag className="h-5 w-5" />
               {ready && count > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9A962] px-1 text-[10px] font-semibold text-[#0A0A0A]">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4A017] px-1 text-[10px] font-semibold text-[#111111]">
                   {count}
                 </span>
               )}
@@ -405,7 +412,7 @@ export default function Header() {
       {profile && (
         <div className="border-t border-[#1C1C1C] bg-[#0D0D0D]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-1.5 text-[11px] uppercase tracking-[0.12em]">
-            <span className="text-[#C9A962]">INUKA Angola</span>
+            <span className="text-[#D4A017]">INUKA Angola</span>
             <span className="text-[#333]">·</span>
             <span className="text-[#E5E5E5]">{provincia?.nome ?? "Nacional"}</span>
             {/* No telemóvel a barra fica só com o essencial: três linhas de
@@ -432,12 +439,12 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-2 text-[#A3A3A3] transition hover:text-[#C9A962]"
+                  className="flex items-center gap-2 text-[#A3A3A3] transition hover:text-[#D4A017]"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
                   {n > 0 && (
-                    <span className="rounded-full bg-[#C9A962] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#0A0A0A]">
+                    <span className="rounded-full bg-[#D4A017] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#111111]">
                       {n > 99 ? "99+" : n}
                     </span>
                   )}
@@ -447,7 +454,7 @@ export default function Header() {
             {temCarrinho && (
               <Link
                 href="/carrinho"
-                className="text-[#A3A3A3] transition hover:text-[#C9A962]"
+                className="text-[#A3A3A3] transition hover:text-[#D4A017]"
                 onClick={() => setMobileOpen(false)}
               >
                 Carrinho {ready && count > 0 ? `(${count})` : ""}
@@ -455,7 +462,7 @@ export default function Header() {
             )}
             <Link
               href={dashboardLink}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2.5 font-semibold text-[#0A0A0A]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2.5 font-semibold text-[#111111]"
               onClick={() => setMobileOpen(false)}
             >
               <User className="h-4 w-4" />

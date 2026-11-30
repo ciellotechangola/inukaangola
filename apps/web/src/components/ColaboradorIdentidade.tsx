@@ -44,7 +44,7 @@ export default function ColaboradorIdentidade({
   podeEditarFoto?: boolean;
 }) {
   return (
-    <section className="mb-8 overflow-hidden rounded-2xl border border-[#C9A962]/30 bg-gradient-to-br from-[#1A1A1A] to-[#101010]">
+    <section className="mb-8 overflow-hidden rounded-2xl border border-[#D4A017]/30 bg-gradient-to-br from-[#1A1A1A] to-[#101010]">
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {userId ? (
@@ -55,12 +55,12 @@ export default function ColaboradorIdentidade({
               podeEditar={podeEditarFoto}
             />
           ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C9A962]/40 bg-[#0A0A0A]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D4A017]/40 bg-[#111111]">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt={nome} className="h-full w-full object-cover" />
               ) : (
-                <span className="text-lg font-medium tracking-wide text-[#C9A962]">
+                <span className="text-lg font-medium tracking-wide text-[#D4A017]">
                   {iniciais(nome)}
                 </span>
               )}
@@ -76,7 +76,7 @@ export default function ColaboradorIdentidade({
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A3A3A3]">
               {referencia && (
                 <span className="inline-flex items-center gap-2">
-                  <span className="font-mono tracking-wider text-[#C9A962]">{referencia}</span>
+                  <span className="font-mono tracking-wider text-[#D4A017]">{referencia}</span>
                   <CopiarReferencia valor={referencia} />
                 </span>
               )}

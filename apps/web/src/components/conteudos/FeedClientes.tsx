@@ -51,8 +51,8 @@ export function FeedClientes({
             aria-pressed={filtro === f.valor}
             className={`rounded-full px-3.5 py-1.5 text-[11px] transition ${
               filtro === f.valor
-                ? "border border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
-                : "border border-[#2E2E2E] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                ? "border border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
+                : "border border-[#2E2E2E] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             }`}
           >
             {f.etiqueta}

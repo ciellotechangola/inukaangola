@@ -47,7 +47,7 @@ export default async function LojasPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -61,7 +61,7 @@ export default async function LojasPage() {
       </div>
 
       {emFalta ? (
-        <div className="rounded-xl border border-[#4A3F1F] bg-[#241E0E] p-4 text-sm text-[#C9A962]">
+        <div className="rounded-xl border border-[#4A3F1F] bg-[#241E0E] p-4 text-sm text-[#D4A017]">
           As lojas ainda não estão criadas na base de dados. Cole{" "}
           <code className="font-mono text-xs">supabase/PATCH_LOJAS.sql</code> no SQL Editor do
           Supabase e recarregue a página.
@@ -92,7 +92,7 @@ function Kpi({ rotulo, valor, nota }: { rotulo: string; valor: string; nota?: st
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
       <p className="mb-1 text-xs uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-xl font-medium text-[#C9A962]">{valor}</p>
+      <p className="text-xl font-medium text-[#D4A017]">{valor}</p>
       {nota && <p className="mt-1 text-[11px] text-[#6F6F6F]">{nota}</p>}
     </div>
   );

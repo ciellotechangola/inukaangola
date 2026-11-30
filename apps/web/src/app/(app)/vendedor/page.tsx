@@ -116,7 +116,7 @@ export default async function SellerDashboardPage() {
         acoes={
           <Link
             href="/vendedor/vendas/registar"
-            className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+            className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A]"
           >
             Registar venda
           </Link>
@@ -148,13 +148,13 @@ export default async function SellerDashboardPage() {
       )}
 
       {/* Retirar dinheiro: o saldo é a primeira coisa que o colaborador quer ver. */}
-      <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#1A1A1A] p-5">
+      <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#1A1A1A] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F6F6F]">
               Retirar dinheiro
             </p>
-            <p className="mt-1 text-2xl font-light text-[#E3D5A7]">
+            <p className="mt-1 text-2xl font-light text-[#FFD76A]">
               {formatCurrency(resumo.disponivel)}
             </p>
             <p className="mt-1 text-[11px] text-[#8A8A8A]">
@@ -167,7 +167,7 @@ export default async function SellerDashboardPage() {
             {!resumo.habilitado && (
               <div className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-[#262626]">
                 <div
-                  className="h-full rounded-full bg-[#C9A962]"
+                  className="h-full rounded-full bg-[#D4A017]"
                   style={{ width: `${progressoVendas(resumo)}%` }}
                 />
               </div>
@@ -175,7 +175,7 @@ export default async function SellerDashboardPage() {
           </div>
           <Link
             href="/vendedor/levantamentos"
-            className="rounded-lg bg-[#C9A962] px-6 py-2.5 text-xs font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+            className="rounded-lg bg-[#D4A017] px-6 py-2.5 text-xs font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A]"
           >
             RETIRAR DINHEIRO
           </Link>
@@ -191,7 +191,7 @@ export default async function SellerDashboardPage() {
                 a.tipo === "meta_atingida"
                   ? "border-[#1F4D2E] bg-[#0F2A18] text-[#4ADE80]"
                   : a.tipo === "meta_perto"
-                    ? "border-[#4A3F1A] bg-[#2A2410] text-[#E3D5A7]"
+                    ? "border-[#4A3F1A] bg-[#2A2410] text-[#FFD76A]"
                     : "border-[#333] bg-[#161616] text-[#A3A3A3]"
               }`}
             >
@@ -254,7 +254,7 @@ export default async function SellerDashboardPage() {
             meses={series.meses}
             valores={series.comissoes.map(numero)}
             formato={(n) => formatCurrency(n)}
-            cor="#E3D5A7"
+            cor="#FFD76A"
           />
         </div>
         <ProgressoMeta
@@ -401,7 +401,7 @@ function Cartao({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>{valor}</p>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>{valor}</p>
       {detalhe && <p className="mt-0.5 text-[11px] text-[#525252]">{detalhe}</p>}
     </div>
   );
@@ -422,7 +422,7 @@ function Lista({
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
       <div className="mb-4 flex items-baseline justify-between">
         <h2 className="text-sm font-medium text-[#F5F5F5]">{titulo}</h2>
-        <Link href={href} className="text-[11px] text-[#6F6F6F] transition hover:text-[#C9A962]">
+        <Link href={href} className="text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017]">
           ver tudo
         </Link>
       </div>
@@ -443,7 +443,7 @@ function Lista({
                 </p>
                 <p className="text-[11px] text-[#525252]">{item.secundario}</p>
               </div>
-              <span className="shrink-0 text-xs text-[#C9A962]">{item.valor}</span>
+              <span className="shrink-0 text-xs text-[#D4A017]">{item.valor}</span>
             </li>
           ))}
         </ul>
@@ -456,9 +456,9 @@ function Acao({ href, titulo, descricao }: { href: string; titulo: string; descr
   return (
     <Link
       href={href}
-      className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5 transition hover:border-[#C9A962]/40"
+      className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5 transition hover:border-[#D4A017]/40"
     >
-      <h3 className="mb-1 text-sm font-medium text-[#C9A962]">{titulo}</h3>
+      <h3 className="mb-1 text-sm font-medium text-[#D4A017]">{titulo}</h3>
       <p className="text-xs text-[#A3A3A3]">{descricao}</p>
     </Link>
   );

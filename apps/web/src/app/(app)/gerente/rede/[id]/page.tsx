@@ -35,7 +35,7 @@ export default async function FichaRevendedorPage({
     if (/Sem acesso|não encontrado|PGRST202/i.test(error.message)) notFound();
     return (
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <Link href="/gerente/rede" className="text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+        <Link href="/gerente/rede" className="text-sm text-[#A3A3A3] hover:text-[#D4A017]">
           ← Rede de vendedores
         </Link>
         <p className="mt-6 rounded-xl border border-[#4A2020] bg-[#2A1010] p-4 text-sm text-[#F87171]">

@@ -34,7 +34,7 @@ export default function CopiarReferencia({ valor }: { valor: string }) {
       onClick={copiar}
       title="Copiar referência"
       aria-label="Copiar referência"
-      className="inline-flex items-center gap-1 rounded-md border border-[#333] px-2 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+      className="inline-flex items-center gap-1 rounded-md border border-[#333] px-2 py-1 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
     >
       {copiado ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
       {copiado ? "Copiado" : "Copiar"}

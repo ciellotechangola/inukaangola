@@ -51,7 +51,7 @@ export interface TotaisCliente {
 }
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
 const BOTAO_ACCAO =
   "inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4D4D4] transition";
@@ -206,7 +206,7 @@ export function CarteiraClientes({
     <main className="mx-auto max-w-4xl px-4 py-10">
       <Link
         href="/vendedor"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]"
       >
         ← Área do colaborador
       </Link>
@@ -219,7 +219,7 @@ export function CarteiraClientes({
             {reservados.length > 0 && (
               <>
                 {" · "}
-                <span className="text-[#C9A962]">
+                <span className="text-[#D4A017]">
                   {reservados.length} por activar
                 </span>
               </>
@@ -241,7 +241,7 @@ export function CarteiraClientes({
               setErro("");
               setAviso("");
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
           >
             <UserPlus className="h-4 w-4" /> Reservar cliente
           </button>
@@ -252,7 +252,7 @@ export function CarteiraClientes({
               setErro("");
               setAviso("");
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-4 py-2 text-sm text-[#D4D4D4] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-4 py-2 text-sm text-[#D4D4D4] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             <Plus className="h-4 w-4" /> Já tem conta
           </button>
@@ -271,8 +271,8 @@ export function CarteiraClientes({
       )}
 
       {criado && (
-        <div className="mb-4 rounded-xl border border-[#C9A962]/40 bg-[#1A1710] p-4">
-          <p className="text-xs uppercase tracking-wider text-[#C9A962]">
+        <div className="mb-4 rounded-xl border border-[#D4A017]/40 bg-[#1A1710] p-4">
+          <p className="text-xs uppercase tracking-wider text-[#D4A017]">
             {criado.reservado ? "Cliente reservado" : "Cliente associado"}
           </p>
           {criado.reservado ? (
@@ -337,7 +337,7 @@ export function CarteiraClientes({
             <p className="max-w-md text-[11px] text-[#6F6F6F]">
               Não cria conta nenhuma. Fica registado com a província da sua delegação; o acesso é
               aberto pelo próprio cliente, com este número. Para registar uma compra, use{" "}
-              <Link href="/vendedor/vendas/registar" className="text-[#C9A962] hover:underline">
+              <Link href="/vendedor/vendas/registar" className="text-[#D4A017] hover:underline">
                 Registar venda
               </Link>{" "}
               — os produtos e o valor aparecem aqui sozinhos.
@@ -345,7 +345,7 @@ export function CarteiraClientes({
             <button
               type="submit"
               disabled={aGuardar || nome.trim().length < 3 || !telefone.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] disabled:opacity-40"
             >
               {aGuardar ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -377,7 +377,7 @@ export function CarteiraClientes({
             <button
               type="submit"
               disabled={aGuardar || !telefoneExistente.trim()}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-semibold text-[#C9A962] disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-semibold text-[#D4A017] disabled:opacity-40"
             >
               {aGuardar ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -429,7 +429,7 @@ export function CarteiraClientes({
                 key={linha.id}
                 className={`rounded-xl border p-4 transition ${
                   reservado
-                    ? "border-[#3A3324] bg-[#151310] hover:border-[#C9A962]/40"
+                    ? "border-[#3A3324] bg-[#151310] hover:border-[#D4A017]/40"
                     : "border-[#262626] bg-[#141414] hover:border-[#333]"
                 }`}
               >
@@ -438,7 +438,7 @@ export function CarteiraClientes({
                     <p className="flex flex-wrap items-center gap-2 text-[#F5F5F5]">
                       {linha.nome}
                       {reservado && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C9A962]/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#C9A962]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#D4A017]/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#D4A017]">
                           <Clock className="h-2.5 w-2.5" /> por activar
                         </span>
                       )}
@@ -459,7 +459,7 @@ export function CarteiraClientes({
                       <ul className="mt-2 space-y-0.5 border-l border-[#3A3324] pl-2">
                         {linha.produtos.map((produto, i) => (
                           <li key={`${produto.nome}-${i}`} className="text-[11px] text-[#8A8A8A]">
-                            <span className="text-[#C9A962]">{produto.quantidade}×</span>{" "}
+                            <span className="text-[#D4A017]">{produto.quantidade}×</span>{" "}
                             {produto.nome}
                           </li>
                         ))}
@@ -471,7 +471,7 @@ export function CarteiraClientes({
                     {reservado ? (
                       linha.comprasPendentes > 0 ? (
                         <>
-                          <p className="text-sm text-[#C9A962]">
+                          <p className="text-sm text-[#D4A017]">
                             {formatCurrency(linha.valorPendente)}
                           </p>
                           <p className="text-[10px] text-[#5F5F5F]">
@@ -484,7 +484,7 @@ export function CarteiraClientes({
                       )
                     ) : (
                       <>
-                        <p className="text-sm text-[#C9A962]">{formatCurrency(t?.total ?? 0)}</p>
+                        <p className="text-sm text-[#D4A017]">{formatCurrency(t?.total ?? 0)}</p>
                         <p className="text-[10px] text-[#5F5F5F]">
                           {t?.compras
                             ? `${t.compras} ${t.compras === 1 ? "compra" : "compras"}`
@@ -498,7 +498,7 @@ export function CarteiraClientes({
 
                 <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#242424] pt-3">
                   {tel && (
-                    <a href={`tel:${tel}`} className={`${BOTAO_ACCAO} hover:border-[#C9A962]/50 hover:text-[#C9A962]`}>
+                    <a href={`tel:${tel}`} className={`${BOTAO_ACCAO} hover:border-[#D4A017]/50 hover:text-[#D4A017]`}>
                       <Phone className="h-3 w-3" /> Ligar
                     </a>
                   )}
@@ -516,7 +516,7 @@ export function CarteiraClientes({
                     <button
                       type="button"
                       onClick={() => void conversar(linha.customerId as string)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962]/50 px-2.5 py-1.5 text-[11px] text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/50 px-2.5 py-1.5 text-[11px] text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
                     >
                       <ChevronDown className="h-3 w-3 -rotate-90" /> Conversar na INUKA
                     </button>

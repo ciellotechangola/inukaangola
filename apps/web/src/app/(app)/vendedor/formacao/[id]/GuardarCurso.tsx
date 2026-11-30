@@ -47,8 +47,8 @@ export function GuardarCurso({
         aria-pressed={guardado}
         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] transition disabled:opacity-60 ${
           guardado
-            ? "border-[#C9A962]/60 bg-[#1A1710] text-[#C9A962]"
-            : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            ? "border-[#D4A017]/60 bg-[#1A1710] text-[#D4A017]"
+            : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
         }`}
       >
         {aProcessar ? (

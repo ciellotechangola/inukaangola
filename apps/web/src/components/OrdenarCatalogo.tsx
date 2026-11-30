@@ -32,7 +32,7 @@ export default function OrdenarCatalogo({
 
   return (
     <div className="flex items-center gap-2 sm:hidden">
-      <ArrowUpDown className="h-4 w-4 shrink-0 text-[#C9A962]" />
+      <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4A017]" />
       <span className="shrink-0 text-[11px] uppercase tracking-wider text-[#5A5A5A]">Ordenar</span>
       <div className="relative min-w-0 flex-1">
         <select
@@ -44,7 +44,7 @@ export default function OrdenarCatalogo({
             if (escolhida) router.push(escolhida.href, { scroll: false });
           }}
           aria-label="Ordenar produtos"
-          className="w-full appearance-none rounded-lg border border-[#333] bg-[#121212] py-2 pl-3 pr-9 text-sm text-[#E5E5E5] focus:border-[#C9A962] focus:outline-none"
+          className="w-full appearance-none rounded-lg border border-[#333] bg-[#121212] py-2 pl-3 pr-9 text-sm text-[#E5E5E5] focus:border-[#D4A017] focus:outline-none"
         >
           {opcoes.map((o) => (
             <option key={o.chave} value={o.chave} className="bg-[#121212]">

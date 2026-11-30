@@ -159,7 +159,7 @@ export function ExportDialog({
                   onClick={() => setFormato(f.key)}
                   className={`rounded-lg border px-2 py-2.5 text-xs font-semibold transition ${
                     formato === f.key
-                      ? "border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
+                      ? "border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
                       : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#444]"
                   }`}
                 >
@@ -185,7 +185,7 @@ export function ExportDialog({
                   disabled={e.valor > escalaMaxima}
                   className={`rounded-lg border px-2 py-2 text-xs transition disabled:opacity-30 ${
                     escala === e.valor
-                      ? "border-[#C9A962] text-[#C9A962]"
+                      ? "border-[#D4A017] text-[#D4A017]"
                       : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#444]"
                   }`}
                 >
@@ -205,7 +205,7 @@ export function ExportDialog({
                 type="checkbox"
                 checked={todas}
                 onChange={(e) => setTodas(e.target.checked)}
-                className="h-4 w-4 accent-[#C9A962]"
+                className="h-4 w-4 accent-[#D4A017]"
               />
               <span className="text-xs text-[#E5E5E5]">
                 Exportar as {numPaginas} páginas
@@ -224,7 +224,7 @@ export function ExportDialog({
             type="button"
             onClick={() => onExportar({ formato, escala: Math.min(escala, escalaMaxima), todas })}
             disabled={aExportar}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {aExportar ? (
               <>
@@ -261,7 +261,7 @@ export function ConflitoBanner({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-[#4A3A1D] bg-[#241D0E] px-4 py-2.5">
-      <p className="min-w-0 flex-1 text-xs text-[#E3D5A7]">
+      <p className="min-w-0 flex-1 text-xs text-[#FFD76A]">
         Este projeto foi alterado noutro dispositivo. O que está a ver já não é a versão mais
         recente do servidor.
       </p>
@@ -269,14 +269,14 @@ export function ConflitoBanner({
         <button
           type="button"
           onClick={onRecarregar}
-          className="rounded border border-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#C9A962] hover:bg-[#C9A962]/10"
+          className="rounded border border-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#D4A017] hover:bg-[#D4A017]/10"
         >
           Usar versão do servidor
         </button>
         <button
           type="button"
           onClick={onDuplicar}
-          className="rounded border border-[#4A4A4A] px-3 py-1.5 text-[11px] text-[#E5E5E5] hover:border-[#C9A962]"
+          className="rounded border border-[#4A4A4A] px-3 py-1.5 text-[11px] text-[#E5E5E5] hover:border-[#D4A017]"
         >
           Guardar como cópia
         </button>
@@ -372,7 +372,7 @@ export function HistoricoDialog({
               onChange={(e) => setEtiqueta(e.target.value)}
               placeholder="Etiqueta (opcional)"
               maxLength={60}
-              className="min-w-0 flex-1 rounded-lg border border-[#2A2A2A] bg-[#141414] px-3 py-2 text-xs text-[#E5E5E5] outline-none focus:border-[#C9A962]"
+              className="min-w-0 flex-1 rounded-lg border border-[#2A2A2A] bg-[#141414] px-3 py-2 text-xs text-[#E5E5E5] outline-none focus:border-[#D4A017]"
             />
             <button
               type="button"
@@ -381,7 +381,7 @@ export function HistoricoDialog({
                 onSnapshot(etiqueta.trim());
                 setEtiqueta("");
               }}
-              className="shrink-0 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+              className="shrink-0 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               Guardar versão
             </button>
@@ -405,7 +405,7 @@ export function HistoricoDialog({
           <ul className="divide-y divide-[#1A1A1A]">
             {versoes.map((v) => (
               <li key={v.id} className="flex items-center gap-3 px-4 py-3">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded border border-[#242424] bg-[#0A0A0A]">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded border border-[#242424] bg-[#111111]">
                   {v.thumbnail ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={v.thumbnail} alt="" className="h-full w-full object-cover" />
@@ -429,7 +429,7 @@ export function HistoricoDialog({
                         onRestaurar(v.id);
                         setConfirmar(null);
                       }}
-                      className="rounded bg-[#C9A962] px-2 py-1 text-[11px] font-semibold text-[#0A0A0A] disabled:opacity-50"
+                      className="rounded bg-[#D4A017] px-2 py-1 text-[11px] font-semibold text-[#111111] disabled:opacity-50"
                     >
                       Confirmar
                     </button>
@@ -446,7 +446,7 @@ export function HistoricoDialog({
                     type="button"
                     disabled={aProcessar}
                     onClick={() => setConfirmar(v.id)}
-                    className="shrink-0 rounded border border-[#2A2A2A] px-2.5 py-1.5 text-[11px] text-[#E5E5E5] transition hover:border-[#C9A962] hover:text-[#C9A962] disabled:opacity-40"
+                    className="shrink-0 rounded border border-[#2A2A2A] px-2.5 py-1.5 text-[11px] text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:opacity-40"
                   >
                     Restaurar
                   </button>

@@ -66,7 +66,7 @@ export default function DadosPessoais({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       >
         <Pencil className="h-3 w-3" />
         Editar contactos
@@ -125,7 +125,7 @@ export default function DadosPessoais({
         type="button"
         onClick={guardar}
         disabled={guardando}
-        className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+        className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
       >
         {guardando ? "A guardar…" : "Guardar"}
       </button>
@@ -134,4 +134,4 @@ export default function DadosPessoais({
 }
 
 const campo =
-  "w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";

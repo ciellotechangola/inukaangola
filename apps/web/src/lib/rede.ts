@@ -346,7 +346,7 @@ export const ROTULO_ESTADO_REVENDEDOR: Record<string, string> = {
 
 export const COR_ESTADO_REVENDEDOR: Record<string, string> = {
   activo: "bg-green-950/60 text-green-200",
-  suspenso: "bg-[#2A2410] text-[#E3D5A7]",
+  suspenso: "bg-[#2A2410] text-[#FFD76A]",
   encerrado: "bg-red-950/60 text-red-200",
 };
 

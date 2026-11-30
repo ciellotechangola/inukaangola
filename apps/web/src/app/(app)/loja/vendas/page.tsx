@@ -114,7 +114,7 @@ export default async function VendasPage() {
                 className="flex flex-wrap items-center justify-between gap-3 bg-[#121212] px-4 py-3"
               >
                 <div>
-                  <p className="font-mono text-xs text-[#C9A962]">{v.reference}</p>
+                  <p className="font-mono text-xs text-[#D4A017]">{v.reference}</p>
                   <p className="text-[11px] text-[#6F6F6F]">
                     {new Date(v.created_at).toLocaleString("pt-PT", {
                       day: "2-digit",

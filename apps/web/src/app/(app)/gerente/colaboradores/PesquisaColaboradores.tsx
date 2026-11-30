@@ -89,7 +89,7 @@ export default function PesquisaColaboradores({
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Referência, nome, BI ou telefone…"
-              className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#333] bg-[#111111] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
           </div>
 
@@ -151,7 +151,7 @@ export default function PesquisaColaboradores({
           </span>
           <span>Vendido: {formatCurrency(totais.vendas)}</span>
           <span>Comissões: {formatCurrency(totais.comissao)}</span>
-          <span className={totais.pendente > 0 ? "text-[#E3D5A7]" : ""}>
+          <span className={totais.pendente > 0 ? "text-[#FFD76A]" : ""}>
             Por pagar: {formatCurrency(totais.pendente)}
           </span>
           {filtrosAtivos && (
@@ -164,7 +164,7 @@ export default function PesquisaColaboradores({
                 setEstado("");
                 setOrdem("nome");
               }}
-              className="text-[#6F6F6F] underline-offset-2 transition hover:text-[#C9A962] hover:underline"
+              className="text-[#6F6F6F] underline-offset-2 transition hover:text-[#D4A017] hover:underline"
             >
               limpar filtros
             </button>
@@ -203,22 +203,22 @@ export default function PesquisaColaboradores({
               titulo: true,
               celula: (l) => (
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C9A962]/30 bg-[#0A0A0A]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D4A017]/30 bg-[#111111]">
                     {l.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={l.avatar_url} alt={l.nome} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-[10px] text-[#C9A962]">{iniciais(l.nome)}</span>
+                      <span className="text-[10px] text-[#D4A017]">{iniciais(l.nome)}</span>
                     )}
                   </span>
                   <div className="min-w-0">
                     <Link
                       href={`/gerente/colaboradores/${l.id}`}
-                      className="text-[#F5F5F5] hover:text-[#C9A962]"
+                      className="text-[#F5F5F5] hover:text-[#D4A017]"
                     >
                       {l.nome}
                     </Link>
-                    <p className="font-mono text-[10px] tracking-wider text-[#C9A962]">
+                    <p className="font-mono text-[10px] tracking-wider text-[#D4A017]">
                       {l.referencia ?? "sem referência"}
                     </p>
                     <p className="text-[10px] text-[#525252]">{l.phone ?? "sem telefone"}</p>
@@ -262,7 +262,7 @@ export default function PesquisaColaboradores({
               rotulo: "Vendido",
               alinhar: "direita",
               celula: (l) => (
-                <span className="text-[#C9A962]">
+                <span className="text-[#D4A017]">
                   {formatCurrency(numero(l.vendas_valor))}
                   <p className="text-[10px] text-[#525252]">{l.vendas_count} vendas</p>
                 </span>
@@ -276,7 +276,7 @@ export default function PesquisaColaboradores({
                 <span className="text-[#A3A3A3]">
                   {formatCurrency(numero(l.comissao_total))}
                   {numero(l.comissao_pendente) > 0 && (
-                    <p className="text-[10px] text-[#E3D5A7]">
+                    <p className="text-[10px] text-[#FFD76A]">
                       {formatCurrency(numero(l.comissao_pendente))} por pagar
                     </p>
                   )}
@@ -316,7 +316,7 @@ export default function PesquisaColaboradores({
               celula: (l) => (
                 <Link
                   href={`/gerente/colaboradores/${l.id}`}
-                  className="text-[11px] text-[#6F6F6F] transition hover:text-[#C9A962]"
+                  className="text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017]"
                 >
                   abrir →
                 </Link>
@@ -330,4 +330,4 @@ export default function PesquisaColaboradores({
 }
 
 const select =
-  "rounded-lg border border-[#333] bg-[#0A0A0A] px-2.5 py-2 text-xs text-[#E5E5E5] focus:border-[#C9A962] focus:outline-none";
+  "rounded-lg border border-[#333] bg-[#111111] px-2.5 py-2 text-xs text-[#E5E5E5] focus:border-[#D4A017] focus:outline-none";

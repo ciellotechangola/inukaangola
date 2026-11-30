@@ -128,7 +128,7 @@ export function DesignerGallery({
         <button
           type="button"
           onClick={() => setCriarAberto(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
         >
           <Plus className="h-4 w-4" /> Criar design
         </button>
@@ -154,11 +154,11 @@ export function DesignerGallery({
                 setFormato(f.key);
                 setCriarAberto(true);
               }}
-              className="group flex flex-col items-center gap-2 rounded-xl border border-[#232323] bg-[#101010] p-3 transition hover:border-[#C9A962]"
+              className="group flex flex-col items-center gap-2 rounded-xl border border-[#232323] bg-[#101010] p-3 transition hover:border-[#D4A017]"
             >
               <div className="flex h-14 items-center justify-center">
                 <div
-                  className="rounded border border-[#3A3A3A] bg-[#1A1A1A] transition group-hover:border-[#C9A962]/60"
+                  className="rounded border border-[#3A3A3A] bg-[#1A1A1A] transition group-hover:border-[#D4A017]/60"
                   style={{
                     width: f.ratio >= 1 ? 48 : Math.round(48 * f.ratio),
                     height: f.ratio >= 1 ? Math.round(48 / f.ratio) : 48,
@@ -175,7 +175,7 @@ export function DesignerGallery({
       {/* Modelos */}
       <section className="mt-10">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#C9A962]" />
+          <Sparkles className="h-4 w-4 text-[#D4A017]" />
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#6F6F6F]">
             Modelos
           </h2>
@@ -189,7 +189,7 @@ export function DesignerGallery({
               disabled={aCriar}
               className="group text-left disabled:opacity-60"
             >
-              <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#101010] transition group-hover:border-[#C9A962]">
+              <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#101010] transition group-hover:border-[#D4A017]">
                 <PageThumb
                   pagina={tpl.pages[0]}
                   largura={tpl.width}
@@ -198,7 +198,7 @@ export function DesignerGallery({
                   className="!w-full"
                 />
               </div>
-              <p className="mt-2 truncate text-xs font-medium text-[#E5E5E5] group-hover:text-[#C9A962]">
+              <p className="mt-2 truncate text-xs font-medium text-[#E5E5E5] group-hover:text-[#D4A017]">
                 {tpl.title}
               </p>
               <p className="truncate text-[10px] text-[#5F5F5F]">
@@ -230,7 +230,7 @@ export function DesignerGallery({
             {projetos.map((p) => (
               <div key={p.id} className="group relative">
                 <Link href={`/designer/${p.id}`} className="block">
-                  <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#101010] transition group-hover:border-[#C9A962]">
+                  <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#101010] transition group-hover:border-[#D4A017]">
                     {p.thumbnail ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -247,7 +247,7 @@ export function DesignerGallery({
                       </div>
                     )}
                   </div>
-                  <p className="mt-2 truncate text-xs font-medium text-[#E5E5E5] group-hover:text-[#C9A962]">
+                  <p className="mt-2 truncate text-xs font-medium text-[#E5E5E5] group-hover:text-[#D4A017]">
                     {p.title}
                   </p>
                   <p className="text-[10px] text-[#5F5F5F]">
@@ -260,7 +260,7 @@ export function DesignerGallery({
                     type="button"
                     onClick={() => void duplicar(p.id)}
                     disabled={ocupado === p.id}
-                    className="rounded-lg bg-black/70 p-1.5 text-[#E5E5E5] backdrop-blur hover:text-[#C9A962]"
+                    className="rounded-lg bg-black/70 p-1.5 text-[#E5E5E5] backdrop-blur hover:text-[#D4A017]"
                     aria-label={`Duplicar ${p.title}`}
                   >
                     {ocupado === p.id ? (
@@ -316,7 +316,7 @@ export function DesignerGallery({
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   placeholder="Ex.: Promoção de setembro"
-                  className="mt-1.5 w-full rounded-lg border border-[#2A2A2A] bg-[#131313] px-3 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#C9A962]"
+                  className="mt-1.5 w-full rounded-lg border border-[#2A2A2A] bg-[#131313] px-3 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D4A017]"
                 />
               </label>
 
@@ -332,7 +332,7 @@ export function DesignerGallery({
                       onClick={() => setFormato(f.key)}
                       className={`rounded-lg border px-2 py-2 text-[11px] transition ${
                         formato === f.key
-                          ? "border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
+                          ? "border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
                           : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#444]"
                       }`}
                     >
@@ -347,7 +347,7 @@ export function DesignerGallery({
                 type="button"
                 onClick={() => void criar()}
                 disabled={aCriar}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
               >
                 {aCriar ? (
                   <>

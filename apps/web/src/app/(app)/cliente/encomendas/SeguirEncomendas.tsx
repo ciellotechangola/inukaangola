@@ -62,7 +62,7 @@ export default function SeguirEncomendas({ clienteId }: { clienteId: string }) {
   return (
     <p
       role="status"
-      className="mb-4 rounded-lg border border-[#C9A962]/40 bg-[#C9A962]/10 px-4 py-2 text-sm text-[#C9A962]"
+      className="mb-4 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 px-4 py-2 text-sm text-[#D4A017]"
     >
       O estado da sua encomenda mudou — actualizado agora.
     </p>

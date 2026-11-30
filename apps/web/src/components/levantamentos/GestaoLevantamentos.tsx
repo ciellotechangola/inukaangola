@@ -19,7 +19,7 @@ import {
 const PATCH = "supabase/PATCH_DESPESAS_INVESTIMENTO.sql";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
 type Filtro = "todos" | EstadoLevantamento;
 
@@ -159,14 +159,14 @@ export default function GestaoLevantamentos() {
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">
             À espera de decisão
           </p>
-          <p className="text-lg font-medium text-[#C9A962]">{formatCurrency(totais.pendente)}</p>
+          <p className="text-lg font-medium text-[#D4A017]">{formatCurrency(totais.pendente)}</p>
           <p className="mt-0.5 text-[11px] text-[#525252]">
             {totais.contagem} pedido{totais.contagem === 1 ? "" : "s"}
           </p>
         </div>
         <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">Em curso</p>
-          <p className="text-lg font-medium text-[#E3D5A7]">{formatCurrency(totais.emCurso)}</p>
+          <p className="text-lg font-medium text-[#FFD76A]">{formatCurrency(totais.emCurso)}</p>
           <p className="mt-0.5 text-[11px] text-[#525252]">aprovado ou em processamento</p>
         </div>
         <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
@@ -183,8 +183,8 @@ export default function GestaoLevantamentos() {
             onClick={() => setFiltro(f.chave)}
             className={`rounded-full border px-3 py-1 text-[11px] transition ${
               filtro === f.chave
-                ? "border-[#C9A962] bg-[#241E0E] text-[#C9A962]"
-                : "border-[#333333] text-[#8A8A8A] hover:border-[#C9A962]/40 hover:text-[#D4D4D4]"
+                ? "border-[#D4A017] bg-[#241E0E] text-[#D4A017]"
+                : "border-[#333333] text-[#8A8A8A] hover:border-[#D4A017]/40 hover:text-[#D4D4D4]"
             }`}
           >
             {f.rotulo}
@@ -217,7 +217,7 @@ export default function GestaoLevantamentos() {
                       >
                         {ROTULO_ESTADO[p.estado]}
                       </span>
-                      <span className="rounded-full border border-[#333333] px-2 py-0.5 text-[10px] text-[#C9A962]">
+                      <span className="rounded-full border border-[#333333] px-2 py-0.5 text-[10px] text-[#D4A017]">
                         {ROTULO_METODO[p.metodo]}
                       </span>
                     </div>
@@ -233,15 +233,15 @@ export default function GestaoLevantamentos() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-medium text-[#C9A962]">{formatCurrency(p.valor)}</p>
+                    <p className="text-lg font-medium text-[#D4A017]">{formatCurrency(p.valor)}</p>
                   </div>
                 </div>
 
                 {/* O destino do dinheiro. Numa despesa da empresa não há
                     coordenadas para pagar: há uma despesa para fechar. */}
                 {p.metodo === "empresa" ? (
-                  <div className="mt-3 rounded-lg border border-[#C9A962]/30 bg-[#241E0E] p-3">
-                    <p className="mb-1 text-[10px] uppercase tracking-wide text-[#C9A962]">
+                  <div className="mt-3 rounded-lg border border-[#D4A017]/30 bg-[#241E0E] p-3">
+                    <p className="mb-1 text-[10px] uppercase tracking-wide text-[#D4A017]">
                       Aplicado numa despesa da empresa
                     </p>
                     {p.despesa_ref ? (
@@ -298,7 +298,7 @@ export default function GestaoLevantamentos() {
                           key={a}
                           onClick={() => decidir(p, a)}
                           disabled={ocupado}
-                          className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                          className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                         >
                           {ocupado ? "…" : ROTULO_ACCAO[a]}
                         </button>

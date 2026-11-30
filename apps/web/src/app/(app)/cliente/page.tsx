@@ -90,7 +90,7 @@ export default async function PerfilClientePage() {
       {/* ------------------------------------------------------- identidade */}
       <section className="overflow-hidden rounded-2xl border border-[#262626] bg-gradient-to-br from-[#161410] via-[#121212] to-[#0E0E0E]">
         <div className="flex items-start gap-4 p-5 sm:p-6">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#E3D5A7] to-[#8A6F2E] text-lg font-bold text-[#0A0A0A]">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFD76A] to-[#8A6F2E] text-lg font-bold text-[#111111]">
             {iniciais(profile.full_name)}
           </span>
 
@@ -106,7 +106,7 @@ export default async function PerfilClientePage() {
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px]">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#C9A962]/40 bg-[#1D1A12] px-2 py-0.5 text-[#C9A962]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#D4A017]/40 bg-[#1D1A12] px-2 py-0.5 text-[#D4A017]">
                 <BadgeCheck className="h-3 w-3" /> Cliente INUKA
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#2E2E2E] px-2 py-0.5 text-[#A3A3A3]">
@@ -127,7 +127,7 @@ export default async function PerfilClientePage() {
             Minha referência
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
-            <p className="font-mono text-xl tracking-[0.12em] text-[#E3D5A7]">
+            <p className="font-mono text-xl tracking-[0.12em] text-[#FFD76A]">
               {profile.referencia ?? "—"}
             </p>
             {profile.referencia && <CopiarReferencia valor={profile.referencia} />}
@@ -147,7 +147,7 @@ export default async function PerfilClientePage() {
 
         {colaborador ? (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#C9A962]/30 bg-[#0A0A0A] text-xs text-[#C9A962]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D4A017]/30 bg-[#111111] text-xs text-[#D4A017]">
               {iniciais(colaborador.full_name)}
             </span>
             <div className="min-w-0 flex-1">
@@ -160,14 +160,14 @@ export default async function PerfilClientePage() {
               {colaborador.phone && (
                 <a
                   href={`tel:${colaborador.phone.replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-[11px] text-[#C9A962] transition hover:border-[#C9A962]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-[11px] text-[#D4A017] transition hover:border-[#D4A017]"
                 >
                   <Phone className="h-3.5 w-3.5" /> Ligar
                 </a>
               )}
               <Link
                 href="/cliente/conversas"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-[11px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
               >
                 <MessageSquare className="h-3.5 w-3.5" /> Mensagens
               </Link>
@@ -184,7 +184,7 @@ export default async function PerfilClientePage() {
             </p>
             <Link
               href="/referencia"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C9A962]/40 px-3 py-2 text-[11px] text-[#C9A962] transition hover:bg-[#C9A962]/10"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#D4A017]/40 px-3 py-2 text-[11px] text-[#D4A017] transition hover:bg-[#D4A017]/10"
             >
               <MessageSquare className="h-3.5 w-3.5" /> Falar com a equipa
             </Link>
@@ -278,16 +278,16 @@ function Atalho({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-xl border border-[#262626] bg-[#1A1A1A] px-4 py-3.5 transition hover:border-[#C9A962]/50"
+      className="group flex items-center gap-3 rounded-xl border border-[#262626] bg-[#1A1A1A] px-4 py-3.5 transition hover:border-[#D4A017]/50"
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#0F0F0F] text-[#C9A962]">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#0F0F0F] text-[#D4A017]">
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-[#F5F5F5]">{titulo}</span>
         <span className="block truncate text-[11px] text-[#6F6F6F]">{detalhe}</span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-[#3A3A3A] transition group-hover:text-[#C9A962]" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-[#3A3A3A] transition group-hover:text-[#D4A017]" />
     </Link>
   );
 }

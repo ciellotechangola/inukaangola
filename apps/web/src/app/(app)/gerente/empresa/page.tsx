@@ -92,7 +92,7 @@ export default async function EmpresaPage({
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       {erroActivo && (
-        <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#C9A962]">
+        <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#D4A017]">
           O activo ainda não está calculado. Cole{" "}
           <code className="font-mono text-xs">supabase/PATCH_SALDO_CONTABILISTICO.sql</code> no SQL
           Editor do Supabase e recarregue a página.
@@ -100,7 +100,7 @@ export default async function EmpresaPage({
       )}
 
       {erroPainel && (
-        <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#C9A962]">
+        <div className="mb-6 rounded-lg border border-[#4A3F1F] bg-[#241E0E] p-3 text-sm text-[#D4A017]">
           O painel financeiro ainda não está disponível. Cole{" "}
           <code className="font-mono text-xs">supabase/PATCH_PAINEL_FINANCEIRO.sql</code> no SQL
           Editor do Supabase e recarregue a página. Os indicadores aparecem a zeros até lá.

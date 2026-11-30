@@ -153,16 +153,16 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-[#1F1F1F]">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(201,169,98,0.16),transparent_62%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,160,23,0.16),transparent_62%)]"
         />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
           <div>
-            <p className="mb-5 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.28em] text-[#C9A962]">
+            <p className="mb-5 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.28em] text-[#D4A017]">
               <Sparkles className="h-3.5 w-3.5" />
               INUKA · Always with you
             </p>
             <h1 className="max-w-xl text-4xl font-light leading-[1.1] tracking-tight text-[#F5F5F5] sm:text-5xl lg:text-6xl">
-              Tua autoestima é a <span className="text-[#C9A962]">nossa prioridade</span>.
+              Tua autoestima é a <span className="text-[#D4A017]">nossa prioridade</span>.
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-[#A3A3A3]">
               Perfumes e produtos de beleza originais INUKA, escolhidos para acompanhar cada
@@ -175,14 +175,14 @@ export default async function HomePage() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href={destinoConta}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-6 py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-6 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 <LogIn className="h-4 w-4" />
                 {rotuloConta}
               </Link>
               <Link
                 href="/catalogo"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#3A3A3A] px-6 py-3 text-sm font-medium text-[#E5E5E5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#3A3A3A] px-6 py-3 text-sm font-medium text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
               >
                 Ver catálogo
                 <ArrowRight className="h-4 w-4" />
@@ -193,14 +193,14 @@ export default async function HomePage() {
               <div className="flex flex-col items-stretch gap-2">
                 <Link
                   href="/colaborador"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#C9A962]/50 bg-[#C9A962]/5 px-6 py-3 text-sm font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#D4A017]/50 bg-[#D4A017]/5 px-6 py-3 text-sm font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
                 >
                   <Users className="h-4 w-4" />
                   Quero ser colaborador
                 </Link>
                 <Link
                   href="/revendedor"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#C9A962]/50 bg-[#C9A962]/5 px-6 py-3 text-sm font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#D4A017]/50 bg-[#D4A017]/5 px-6 py-3 text-sm font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
                 >
                   <Store className="h-4 w-4" />
                   Ser revendedor INUKA
@@ -208,7 +208,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/download"
-                className="inline-flex items-center gap-2 rounded-lg px-2 py-3 text-sm font-medium text-[#A3A3A3] transition hover:text-[#C9A962]"
+                className="inline-flex items-center gap-2 rounded-lg px-2 py-3 text-sm font-medium text-[#A3A3A3] transition hover:text-[#D4A017]"
               >
                 <Download className="h-4 w-4" />
                 Descarregar a app
@@ -220,7 +220,7 @@ export default async function HomePage() {
                 e o menu do cabeçalho leva lá em qualquer página. */}
             <Link
               href="/feed"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#C9A962] transition hover:text-[#E3D5A7]"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#D4A017] transition hover:text-[#FFD76A]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Ver promoções e testemunhos no Feed Clientes
@@ -231,14 +231,14 @@ export default async function HomePage() {
               {conta ? (
                 <>
                   {`Sessão iniciada${conta.nome ? ` como ${conta.nome.split(" ")[0]}` : ""}. `}
-                  <Link href={destinoConta} className="text-[#C9A962] underline-offset-4 hover:underline">
+                  <Link href={destinoConta} className="text-[#D4A017] underline-offset-4 hover:underline">
                     Ver a minha área
                   </Link>
                 </>
               ) : (
                 <>
                   Ainda não tem conta?{" "}
-                  <Link href="/registo" className="text-[#C9A962] underline-offset-4 hover:underline">
+                  <Link href="/registo" className="text-[#D4A017] underline-offset-4 hover:underline">
                     Criar conta de cliente
                   </Link>{" "}
                   — leva um minuto.
@@ -257,17 +257,17 @@ export default async function HomePage() {
             <div className="relative overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[linear-gradient(160deg,#181818,#0C0C0C)] p-10">
               <div
                 aria-hidden
-                className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C9A962]/10 blur-3xl"
+                className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4A017]/10 blur-3xl"
               />
               <Image
-                src="/logo-inuka.png"
-                alt="INUKA"
-                width={200}
-                height={100}
-                className="h-16 w-auto"
+                src="/brand/inuka-business-emblema.png"
+                alt="INUKA Business"
+                width={320}
+                height={320}
+                className="h-20 w-20 object-contain"
                 priority
               />
-              <p className="mt-8 font-light leading-relaxed tracking-wide text-[#C9A962]">
+              <p className="mt-8 font-light leading-relaxed tracking-wide text-[#D4A017]">
                 &ldquo;Mais que perfumes, é a tua melhor versão.&rdquo;
               </p>
               <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#262626] pt-6 text-center">
@@ -292,7 +292,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 px-4 py-6 sm:grid-cols-4">
           {garantias.map(({ Icone, titulo, detalhe }) => (
             <div key={titulo} className="flex items-center gap-3 py-3">
-              <Icone className="h-5 w-5 shrink-0 text-[#C9A962]" />
+              <Icone className="h-5 w-5 shrink-0 text-[#D4A017]" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-[#E5E5E5]">{titulo}</p>
                 <p className="text-[11px] leading-snug text-[#6F6F6F]">{detalhe}</p>
@@ -312,7 +312,7 @@ export default async function HomePage() {
                 Encontre o que procura por linha de produto.
               </p>
             </div>
-            <Link href="/catalogo" className="shrink-0 text-sm text-[#C9A962] hover:text-[#D8BC7A]">
+            <Link href="/catalogo" className="shrink-0 text-sm text-[#D4A017] hover:text-[#FFD76A]">
               Ver todas →
             </Link>
           </div>
@@ -322,12 +322,12 @@ export default async function HomePage() {
               <Link
                 key={cat.id}
                 href={`/catalogo?cat=${cat.slug}`}
-                className="group flex items-center justify-between rounded-xl border border-[#262626] bg-[#141414] px-4 py-4 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+                className="group flex items-center justify-between rounded-xl border border-[#262626] bg-[#141414] px-4 py-4 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
               >
-                <span className="text-sm font-medium text-[#E5E5E5] transition group-hover:text-[#C9A962]">
+                <span className="text-sm font-medium text-[#E5E5E5] transition group-hover:text-[#D4A017]">
                   {cat.name}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
               </Link>
             ))}
           </div>
@@ -344,10 +344,10 @@ export default async function HomePage() {
                 <p className="mt-1 text-sm text-[#7A7A7A]">Preços especiais por tempo limitado.</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
-                <Link href="/catalogo?promo=1" className="text-[#C9A962] hover:text-[#D8BC7A]">
+                <Link href="/catalogo?promo=1" className="text-[#D4A017] hover:text-[#FFD76A]">
                   Ver promoções →
                 </Link>
-                <Link href="/promocoes" className="text-[11px] text-[#7A7A7A] hover:text-[#C9A962]">
+                <Link href="/promocoes" className="text-[11px] text-[#7A7A7A] hover:text-[#D4A017]">
                   Campanhas em destaque
                 </Link>
               </div>
@@ -373,7 +373,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-light text-[#F5F5F5]">Destaques INUKA</h2>
             <p className="mt-1 text-sm text-[#7A7A7A]">Os favoritos de quem já nos conhece.</p>
           </div>
-          <Link href="/catalogo" className="shrink-0 text-sm text-[#C9A962] hover:text-[#D8BC7A]">
+          <Link href="/catalogo" className="shrink-0 text-sm text-[#D4A017] hover:text-[#FFD76A]">
             Ver catálogo →
           </Link>
         </div>
@@ -413,7 +413,7 @@ export default async function HomePage() {
               <a
                 key={t}
                 href={telHref(t)}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962] px-6 py-3 text-sm font-semibold text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017] px-6 py-3 text-sm font-semibold text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
               >
                 <Headphones className="h-4 w-4" />
                 {t}

@@ -798,7 +798,7 @@ export function DesignerEditor({
   const tituloAba = FERRAMENTAS.find((f) => f.key === (sheet ?? aba))?.label ?? "";
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#0A0A0A] text-[#F5F5F5]">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#111111] text-[#F5F5F5]">
       <TopBar
         titulo={titulo}
         onTitulo={setTitulo}
@@ -841,14 +841,14 @@ export function DesignerEditor({
           <button
             type="button"
             onClick={recuperarRascunho}
-            className="rounded bg-[#C9A962] px-2.5 py-1 text-[11px] font-semibold text-[#0A0A0A]"
+            className="rounded bg-[#D4A017] px-2.5 py-1 text-[11px] font-semibold text-[#111111]"
           >
             Recuperar
           </button>
           <button
             type="button"
             onClick={descartarRascunho}
-            className="rounded border border-[#3A3222] px-2.5 py-1 text-[11px] text-[#C9A962]"
+            className="rounded border border-[#3A3222] px-2.5 py-1 text-[11px] text-[#D4A017]"
           >
             Descartar
           </button>
@@ -887,7 +887,7 @@ export function DesignerEditor({
               title={label}
               className={`flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-[10px] transition ${
                 aba === key
-                  ? "bg-[#1D1A12] text-[#C9A962]"
+                  ? "bg-[#1D1A12] text-[#D4A017]"
                   : "text-[#8A8A8A] hover:bg-[#161616] hover:text-[#E5E5E5]"
               }`}
             >
@@ -900,7 +900,7 @@ export function DesignerEditor({
             <button
               type="button"
               onClick={() => void publicar()}
-              className="mt-auto w-14 rounded-lg py-2 text-[10px] text-[#6F6F6F] hover:text-[#C9A962]"
+              className="mt-auto w-14 rounded-lg py-2 text-[10px] text-[#6F6F6F] hover:text-[#D4A017]"
               title="Publicar como modelo para os clientes"
             >
               Publicar
@@ -911,7 +911,7 @@ export function DesignerEditor({
         {/* Painel — desktop */}
         <aside className="hidden w-[300px] shrink-0 overflow-y-auto border-r border-[#1F1F1F] bg-[#0D0D0D] lg:block">
           <div className="border-b border-[#1F1F1F] px-4 py-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#C9A962]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#D4A017]">
               {FERRAMENTAS.find((f) => f.key === aba)?.label}
             </h2>
           </div>
@@ -934,7 +934,7 @@ export function DesignerEditor({
         {/* Propriedades — desktop largo */}
         <aside className="hidden w-[286px] shrink-0 overflow-y-auto border-l border-[#1F1F1F] bg-[#0D0D0D] xl:block">
           <div className="border-b border-[#1F1F1F] px-4 py-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#C9A962]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#D4A017]">
               Propriedades
             </h2>
           </div>

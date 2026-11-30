@@ -31,11 +31,11 @@ import {
 import { PageThumb } from "./ElementView";
 
 export const PALETA = [
-  "#C9A962",
-  "#E3D5A7",
+  "#D4A017",
+  "#FFD76A",
   "#F5F5F5",
   "#A3A3A3",
-  "#0A0A0A",
+  "#111111",
   "#1A1A1A",
   "#7C2D12",
   "#B91C1C",
@@ -87,10 +87,10 @@ export function BotaoPainel({
     "inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition disabled:opacity-40";
   const estilos =
     variante === "ouro"
-      ? "bg-[#C9A962] text-[#0A0A0A] hover:bg-[#D8BC7A]"
+      ? "bg-[#D4A017] text-[#111111] hover:bg-[#FFD76A]"
       : variante === "perigo"
         ? "border border-[#4A1D1D] text-[#F87171] hover:bg-[#2A1414]"
-        : "border border-[#333] text-[#E5E5E5] hover:border-[#C9A962] hover:text-[#C9A962]";
+        : "border border-[#333] text-[#E5E5E5] hover:border-[#D4A017] hover:text-[#D4A017]";
   return (
     <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${estilos} ${className}`}>
       {children}
@@ -112,7 +112,7 @@ function Cor({
       <div className="flex items-center gap-2">
         <input
           type="color"
-          value={/^#[0-9a-fA-F]{6}$/.test(valor) ? valor : "#C9A962"}
+          value={/^#[0-9a-fA-F]{6}$/.test(valor) ? valor : "#D4A017"}
           onChange={(e) => onChange(e.target.value)}
           className="h-9 w-9 shrink-0 cursor-pointer rounded border border-[#333] bg-transparent"
           aria-label="Escolher cor"
@@ -120,7 +120,7 @@ function Cor({
         <input
           value={valor}
           onChange={(e) => onChange(e.target.value)}
-          className="min-w-0 flex-1 rounded border border-[#333] bg-[#141414] px-2 py-1.5 text-xs text-[#E5E5E5] outline-none focus:border-[#C9A962]"
+          className="min-w-0 flex-1 rounded border border-[#333] bg-[#141414] px-2 py-1.5 text-xs text-[#E5E5E5] outline-none focus:border-[#D4A017]"
           aria-label="Código da cor"
         />
       </div>
@@ -157,7 +157,7 @@ export function TextoPanel({
       tipo === "titulo"
         ? { text: "Título", fontSize: 88, fontWeight: 700, w: 700, h: 220 }
         : tipo === "subtitulo"
-          ? { text: "Subtítulo", fontSize: 48, fontWeight: 500, w: 620, h: 120, color: "#C9A962" }
+          ? { text: "Subtítulo", fontSize: 48, fontWeight: 500, w: 620, h: 120, color: "#D4A017" }
           : { text: "Escreva o seu texto aqui.", fontSize: 32, fontWeight: 400, w: 620, h: 120 };
 
     editor.adicionarElemento(novoTexto({ ...config, fontFamily: fontePreferida }));
@@ -265,11 +265,11 @@ export function ImagensPanel({
       <Seccao titulo="Logótipo INUKA">
         <button
           type="button"
-          onClick={() => inserir("/logo-inuka.png", null)}
-          className="flex w-full items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] p-4 transition hover:border-[#C9A962]"
+          onClick={() => inserir("/brand/inuka-business-emblema.png", null)}
+          className="flex w-full items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] p-4 transition hover:border-[#D4A017]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-inuka.png" alt="INUKA" className="h-10 w-auto" />
+          <img src="/brand/inuka-business-emblema.png" alt="INUKA Business" className="h-10 w-auto" />
         </button>
       </Seccao>
 
@@ -289,7 +289,7 @@ export function ImagensPanel({
                     const ratio = a.width && a.height ? a.width / a.height : undefined;
                     if (a.url) inserir(a.url, a.storage_path, ratio);
                   }}
-                  className="block aspect-square w-full overflow-hidden rounded border border-[#2A2A2A] transition hover:border-[#C9A962]"
+                  className="block aspect-square w-full overflow-hidden rounded border border-[#2A2A2A] transition hover:border-[#D4A017]"
                   title={a.name}
                 >
                   {a.url ? (
@@ -332,7 +332,7 @@ const FORMAS: { key: ShapeKind; label: string }[] = [
 ];
 
 export function FormasPanel({ editor }: { editor: Editor }) {
-  const [cor, setCor] = useState("#C9A962");
+  const [cor, setCor] = useState("#D4A017");
 
   const adicionar = (shape: ShapeKind) => {
     const base = shape === "line" ? { h: 6, w: 360 } : { w: 320, h: 320 };
@@ -359,7 +359,7 @@ export function FormasPanel({ editor }: { editor: Editor }) {
               type="button"
               onClick={() => adicionar(f.key)}
               title={f.label}
-              className="flex aspect-square items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] transition hover:border-[#C9A962]"
+              className="flex aspect-square items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] transition hover:border-[#D4A017]"
             >
               <span
                 className="block h-7 w-7"
@@ -391,7 +391,7 @@ export function FormasPanel({ editor }: { editor: Editor }) {
                 type="button"
                 onClick={() => editor.adicionarElemento(novoIcone(key, { color: cor }))}
                 title={label}
-                className="flex aspect-square items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] text-[#C9A962] transition hover:border-[#C9A962]"
+                className="flex aspect-square items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] text-[#D4A017] transition hover:border-[#D4A017]"
               >
                 <Icone className="h-5 w-5" />
               </button>
@@ -423,7 +423,7 @@ export function FundoPanel({ editor }: { editor: Editor }) {
               onClick={() => mudar({ type: tipo })}
               className={`rounded-lg border px-2 py-2 text-xs transition ${
                 bg.type === tipo
-                  ? "border-[#C9A962] text-[#C9A962]"
+                  ? "border-[#D4A017] text-[#D4A017]"
                   : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#444]"
               }`}
             >
@@ -454,7 +454,7 @@ export function FundoPanel({ editor }: { editor: Editor }) {
               max={360}
               value={bg.angle}
               onChange={(e) => mudar({ angle: Number(e.target.value) })}
-              className="w-full accent-[#C9A962]"
+              className="w-full accent-[#D4A017]"
             />
           </Seccao>
         </>
@@ -509,7 +509,7 @@ export function CamadasPanel({ editor }: { editor: Editor }) {
               className="min-w-0 flex-1 text-left"
             >
               <span
-                className={`block truncate text-xs ${ativo ? "text-[#C9A962]" : "text-[#D4D4D4]"}`}
+                className={`block truncate text-xs ${ativo ? "text-[#D4A017]" : "text-[#D4D4D4]"}`}
               >
                 {nomeCamada(el)}
               </span>
@@ -521,7 +521,7 @@ export function CamadasPanel({ editor }: { editor: Editor }) {
             <button
               type="button"
               onClick={() => editor.atualizarElemento(el.id, { hidden: !el.hidden }, true)}
-              className="text-[#6F6F6F] hover:text-[#C9A962]"
+              className="text-[#6F6F6F] hover:text-[#D4A017]"
               aria-label={el.hidden ? "Mostrar" : "Ocultar"}
             >
               {el.hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -529,7 +529,7 @@ export function CamadasPanel({ editor }: { editor: Editor }) {
             <button
               type="button"
               onClick={() => editor.atualizarElemento(el.id, { locked: !el.locked }, true)}
-              className="text-[#6F6F6F] hover:text-[#C9A962]"
+              className="text-[#6F6F6F] hover:text-[#D4A017]"
               aria-label={el.locked ? "Desbloquear" : "Bloquear"}
             >
               {el.locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
@@ -538,7 +538,7 @@ export function CamadasPanel({ editor }: { editor: Editor }) {
               <button
                 type="button"
                 onClick={() => editor.moverOrdem(el.id, "frente")}
-                className="text-[#6F6F6F] hover:text-[#C9A962]"
+                className="text-[#6F6F6F] hover:text-[#D4A017]"
                 aria-label="Subir"
               >
                 <ChevronUp className="h-3 w-3" />
@@ -546,7 +546,7 @@ export function CamadasPanel({ editor }: { editor: Editor }) {
               <button
                 type="button"
                 onClick={() => editor.moverOrdem(el.id, "tras")}
-                className="text-[#6F6F6F] hover:text-[#C9A962]"
+                className="text-[#6F6F6F] hover:text-[#D4A017]"
                 aria-label="Descer"
               >
                 <ChevronDown className="h-3 w-3" />
@@ -580,7 +580,7 @@ export function PaginasPanel({
             type="button"
             onClick={() => editor.irParaPagina(i)}
             className={`shrink-0 overflow-hidden rounded border transition ${
-              i === editor.atual ? "border-[#C9A962]" : "border-[#2A2A2A] hover:border-[#555]"
+              i === editor.atual ? "border-[#D4A017]" : "border-[#2A2A2A] hover:border-[#555]"
             }`}
           >
             <PageThumb pagina={p} largura={largura} altura={altura} larguraMax={64} />
@@ -589,7 +589,7 @@ export function PaginasPanel({
             <input
               value={p.name}
               onChange={(e) => editor.renomearPagina(i, e.target.value)}
-              className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-[#E5E5E5] outline-none hover:border-[#2A2A2A] focus:border-[#C9A962]"
+              className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-[#E5E5E5] outline-none hover:border-[#2A2A2A] focus:border-[#D4A017]"
             />
             <div className="mt-1 flex items-center gap-1">
               <span className="text-[10px] text-[#5F5F5F]">
@@ -599,7 +599,7 @@ export function PaginasPanel({
                 <button
                   type="button"
                   onClick={() => editor.duplicarPagina(i)}
-                  className="text-[#6F6F6F] hover:text-[#C9A962]"
+                  className="text-[#6F6F6F] hover:text-[#D4A017]"
                   aria-label="Duplicar página"
                 >
                   <Copy className="h-3 w-3" />
@@ -654,7 +654,7 @@ export function ModelosPanel({
           className="group text-left"
           title={`Adicionar “${tpl.title}”`}
         >
-          <div className="overflow-hidden rounded-lg border border-[#2A2A2A] transition group-hover:border-[#C9A962]">
+          <div className="overflow-hidden rounded-lg border border-[#2A2A2A] transition group-hover:border-[#D4A017]">
             <PageThumb
               pagina={tpl.pages[0]}
               largura={tpl.width}
@@ -662,7 +662,7 @@ export function ModelosPanel({
               larguraMax={120}
             />
           </div>
-          <span className="mt-1.5 block truncate text-[11px] text-[#A3A3A3] group-hover:text-[#C9A962]">
+          <span className="mt-1.5 block truncate text-[11px] text-[#A3A3A3] group-hover:text-[#D4A017]">
             {tpl.title}
           </span>
         </button>

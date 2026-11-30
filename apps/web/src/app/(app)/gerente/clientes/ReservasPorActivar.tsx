@@ -15,7 +15,7 @@ export interface ReservaGerida {
 }
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#333] bg-[#0F0F0F] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
 /**
  * Reservas por activar, do lado da gestão.
@@ -114,7 +114,7 @@ export default function ReservasPorActivar({ reservas }: { reservas: ReservaGeri
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
       >
         <span className="flex items-center gap-2 text-sm text-[#F5F5F5]">
-          <Clock className="h-4 w-4 text-[#C9A962]" />
+          <Clock className="h-4 w-4 text-[#D4A017]" />
           {reservas.length} {reservas.length === 1 ? "cliente" : "clientes"} por activar
         </span>
         <span className="text-[11px] text-[#6F6F6F]">
@@ -163,7 +163,7 @@ export default function ReservasPorActivar({ reservas }: { reservas: ReservaGeri
                         type="button"
                         onClick={() => void guardar(r.id)}
                         disabled={ocupado}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-semibold text-[#0A0A0A] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] disabled:opacity-50"
                       >
                         {ocupado ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                         Guardar
@@ -195,7 +195,7 @@ export default function ReservasPorActivar({ reservas }: { reservas: ReservaGeri
                       <button
                         type="button"
                         onClick={() => abrirEdicao(r)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                       >
                         <Pencil className="h-3 w-3" /> Corrigir
                       </button>

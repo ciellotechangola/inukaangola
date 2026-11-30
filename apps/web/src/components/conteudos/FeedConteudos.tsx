@@ -83,7 +83,7 @@ export function FeedConteudos({
         <div className="mb-4 flex justify-end">
           <Link
             href={hrefNovo}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
           >
             <Plus className="h-3.5 w-3.5" /> {rotuloNovo}
           </Link>
@@ -129,7 +129,7 @@ function Cartao({
         onClick={onAbrir}
         className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#161616]"
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#E3D5A7] to-[#8A6F2E] text-[11px] font-bold text-[#0A0A0A]">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFD76A] to-[#8A6F2E] text-[11px] font-bold text-[#111111]">
           IN
         </span>
         <span className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ function Cartao({
               {conteudo.author_name?.trim() || "Gestão INUKA"}
             </span>
             {conteudo.is_pinned && (
-              <span className="flex shrink-0 items-center gap-1 rounded bg-[#2A2410] px-1.5 py-0.5 text-[9px] text-[#E3D5A7]">
+              <span className="flex shrink-0 items-center gap-1 rounded bg-[#2A2410] px-1.5 py-0.5 text-[9px] text-[#FFD76A]">
                 <Pin className="h-2.5 w-2.5" /> Importante
               </span>
             )}
@@ -148,7 +148,7 @@ function Cartao({
                   promo === "ativa"
                     ? "bg-[#0F2A18] text-[#4ADE80]"
                     : promo === "breve"
-                      ? "bg-[#2A2410] text-[#E3D5A7]"
+                      ? "bg-[#2A2410] text-[#FFD76A]"
                       : "bg-[#2A1010] text-[#F87171]"
                 }`}
               >
@@ -185,7 +185,7 @@ function Cartao({
           </span>
         ) : (
           <span className="block bg-gradient-to-br from-[#1B1B1B] via-[#141414] to-[#0C0C0C] px-5 py-9">
-            <span className="block text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+            <span className="block text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
               {rotuloCurto(conteudo.kind)}
             </span>
             <span className="mt-2 block line-clamp-4 text-2xl font-light leading-tight text-[#F5F5F5]">
@@ -200,7 +200,7 @@ function Cartao({
           <h3 className="text-sm font-medium text-[#F5F5F5]">{conteudo.title}</h3>
         )}
         {conteudo.subtitle && (
-          <p className="mt-0.5 text-xs text-[#C9A962]">{conteudo.subtitle}</p>
+          <p className="mt-0.5 text-xs text-[#D4A017]">{conteudo.subtitle}</p>
         )}
 
         {conteudo.body && (
@@ -213,7 +213,7 @@ function Cartao({
           <button
             type="button"
             onClick={onAbrir}
-            className="mt-1 text-xs text-[#C9A962] transition hover:text-[#E3D5A7]"
+            className="mt-1 text-xs text-[#D4A017] transition hover:text-[#FFD76A]"
           >
             Ver tudo
           </button>
@@ -234,7 +234,7 @@ function Cartao({
                 href={`/produto/${p.id}`}
                 className="group flex w-20 shrink-0 flex-col"
               >
-                <span className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#0A0A0A]">
+                <span className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#111111]">
                   {p.imagem ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -252,7 +252,7 @@ function Cartao({
                 <span className="mt-1 line-clamp-2 text-[10px] leading-tight text-[#D4D4D4]">
                   {p.name}
                 </span>
-                <span className="text-[10px] text-[#C9A962]">
+                <span className="text-[10px] text-[#D4A017]">
                   {formatCurrency(Number(p.preco))}
                 </span>
               </Link>
@@ -263,7 +263,7 @@ function Cartao({
         {conteudo.cta_label && conteudo.cta_href && (
           <Link
             href={conteudo.cta_href}
-            className="mt-3 inline-flex items-center rounded-lg border border-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+            className="mt-3 inline-flex items-center rounded-lg border border-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
           >
             {conteudo.cta_label}
           </Link>
@@ -287,7 +287,7 @@ function Cartao({
               )}
               <Link
                 href="/login?next=/feed"
-                className="text-[#C9A962] transition hover:text-[#E3D5A7]"
+                className="text-[#D4A017] transition hover:text-[#FFD76A]"
               >
                 Entrar para reagir
               </Link>
@@ -311,7 +311,7 @@ function Cartao({
         <BotaoDescarregar
           href={`/api/conteudos/${conteudo.id}/download`}
           nome={nomeSeguro(conteudo.title)}
-          className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] text-[#A3A3A3] transition hover:bg-[#1D1D1D] hover:text-[#C9A962]"
+          className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] text-[#A3A3A3] transition hover:bg-[#1D1D1D] hover:text-[#D4A017]"
           titulo="Descarregar esta publicação em PNG"
           esconderRotulo
         />
@@ -335,7 +335,7 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[#1F1F1F] px-4 py-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#E3D5A7] to-[#8A6F2E] text-[10px] font-bold text-[#0A0A0A]">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFD76A] to-[#8A6F2E] text-[10px] font-bold text-[#111111]">
             IN
           </span>
           <div className="min-w-0 flex-1">
@@ -350,7 +350,7 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
           <BotaoDescarregar
             href={`/api/conteudos/${conteudo.id}/download`}
             nome={nomeSeguro(conteudo.title)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#C9A962] transition hover:border-[#C9A962]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4A017] transition hover:border-[#D4A017]"
             titulo="Descarregar esta publicação em PNG"
             esconderRotulo
           />
@@ -377,13 +377,13 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
 
         <div className="px-5 py-5">
           {conteudo.is_pinned && (
-            <p className="mb-2 flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#E3D5A7]">
+            <p className="mb-2 flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#FFD76A]">
               <Pin className="h-3 w-3" /> Importante
             </p>
           )}
           <h2 className="text-xl font-light leading-snug text-[#F5F5F5]">{conteudo.title}</h2>
           {conteudo.subtitle && (
-            <p className="mt-1 text-sm text-[#C9A962]">{conteudo.subtitle}</p>
+            <p className="mt-1 text-sm text-[#D4A017]">{conteudo.subtitle}</p>
           )}
           {conteudo.body && (
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#C4C4C4]">
@@ -403,7 +403,7 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
                     href={`/produto/${p.id}`}
                     className="flex w-24 shrink-0 flex-col"
                   >
-                    <span className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#0A0A0A]">
+                    <span className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#111111]">
                       {p.imagem ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -418,7 +418,7 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
                       )}
                     </span>
                     <span className="mt-1 line-clamp-2 text-[10px] text-[#D4D4D4]">{p.name}</span>
-                    <span className="text-[10px] text-[#C9A962]">
+                    <span className="text-[10px] text-[#D4A017]">
                       {formatCurrency(Number(p.preco))}
                     </span>
                   </Link>
@@ -430,7 +430,7 @@ function Leitor({ conteudo, onFechar }: { conteudo: Conteudo; onFechar: () => vo
           {conteudo.cta_label && conteudo.cta_href && (
             <Link
               href={conteudo.cta_href}
-              className="mt-4 inline-flex items-center rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+              className="mt-4 inline-flex items-center rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
             >
               {conteudo.cta_label}
             </Link>

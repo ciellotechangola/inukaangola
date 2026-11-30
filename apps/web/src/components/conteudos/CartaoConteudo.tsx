@@ -34,11 +34,11 @@ export function CartaoConteudo({
   return (
     <article
       className={`overflow-hidden rounded-xl border bg-[#141414] ${
-        conteudo.is_pinned ? "border-[#C9A962]/45" : "border-[#262626]"
+        conteudo.is_pinned ? "border-[#D4A017]/45" : "border-[#262626]"
       }`}
     >
       {conteudo.image_url && (
-        <div className={variante === "loja" ? "aspect-square bg-[#0A0A0A]" : "aspect-[16/10] bg-[#0A0A0A]"}>
+        <div className={variante === "loja" ? "aspect-square bg-[#111111]" : "aspect-[16/10] bg-[#111111]"}>
           {detalheHref ? (
             <Link href={detalheHref} className="block h-full w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,7 +64,7 @@ export function CartaoConteudo({
       <div className="p-4 sm:p-5">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           {conteudo.is_pinned && (
-            <span className="flex items-center gap-1 rounded bg-[#2A2410] px-1.5 py-0.5 text-[10px] text-[#E3D5A7]">
+            <span className="flex items-center gap-1 rounded bg-[#2A2410] px-1.5 py-0.5 text-[10px] text-[#FFD76A]">
               <Pin className="h-2.5 w-2.5" /> Importante
             </span>
           )}
@@ -74,7 +74,7 @@ export function CartaoConteudo({
                 promo === "ativa"
                   ? "bg-[#0F2A18] text-[#4ADE80]"
                   : promo === "breve"
-                    ? "bg-[#2A2410] text-[#E3D5A7]"
+                    ? "bg-[#2A2410] text-[#FFD76A]"
                     : "bg-[#2A1010] text-[#F87171]"
               }`}
             >
@@ -98,7 +98,7 @@ export function CartaoConteudo({
           }`}
         >
           {detalheHref ? (
-            <Link href={detalheHref} className="transition hover:text-[#C9A962]">
+            <Link href={detalheHref} className="transition hover:text-[#D4A017]">
               {conteudo.title}
             </Link>
           ) : (
@@ -107,7 +107,7 @@ export function CartaoConteudo({
         </h3>
 
         {conteudo.subtitle && (
-          <p className="mt-1 text-sm text-[#C9A962]">{conteudo.subtitle}</p>
+          <p className="mt-1 text-sm text-[#D4A017]">{conteudo.subtitle}</p>
         )}
 
         {conteudo.body && (
@@ -145,7 +145,7 @@ export function CartaoConteudo({
                   href={`/produto/${p.id}`}
                   className="group flex w-24 shrink-0 flex-col"
                 >
-                  <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#0A0A0A]">
+                  <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#262626] bg-[#111111]">
                     {p.imagem ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -160,10 +160,10 @@ export function CartaoConteudo({
                       </div>
                     )}
                   </div>
-                  <span className="mt-1 line-clamp-2 text-[10px] leading-tight text-[#D4D4D4] group-hover:text-[#C9A962]">
+                  <span className="mt-1 line-clamp-2 text-[10px] leading-tight text-[#D4D4D4] group-hover:text-[#D4A017]">
                     {p.name}
                   </span>
-                  <span className="text-[10px] text-[#C9A962]">
+                  <span className="text-[10px] text-[#D4A017]">
                     {formatCurrency(Number(p.preco))}
                   </span>
                 </Link>
@@ -175,7 +175,7 @@ export function CartaoConteudo({
         {conteudo.cta_label && conteudo.cta_href && (
           <Link
             href={conteudo.cta_href}
-            className="mt-4 inline-flex items-center rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+            className="mt-4 inline-flex items-center rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
           >
             {conteudo.cta_label}
           </Link>

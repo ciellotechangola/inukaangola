@@ -362,12 +362,12 @@ export default async function RevendedoresPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
       <header className="mb-6">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           INUKA Angola · grosso e revenda
         </p>
         <h1 className="mt-2 text-3xl font-light text-[#F5F5F5]">Revendedores</h1>
@@ -392,7 +392,7 @@ export default async function RevendedoresPage() {
       </div>
 
       {emFalta && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0026/0027 — cole <code>supabase/PATCH_REVENDEDORES.sql</code> e
           depois <code>supabase/PATCH_CANDIDATURAS_DETALHE.sql</code> no SQL Editor do Supabase. Até
           lá esta página fica vazia.
@@ -424,7 +424,7 @@ function Indicador({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
     </div>

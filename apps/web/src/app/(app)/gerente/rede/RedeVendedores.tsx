@@ -156,7 +156,7 @@ export default function RedeVendedores({
                 value={procura}
                 onChange={(e) => setProcura(e.target.value)}
                 placeholder="Procurar nome, telefone, NIF…"
-                className="w-64 rounded-lg border border-[#333] bg-[#0A0A0A] py-2 pl-9 pr-3 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+                className="w-64 rounded-lg border border-[#333] bg-[#111111] py-2 pl-9 pr-3 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
               />
             </label>
             {/* Criar conta ao balcão: a pessoa aparece, combinam-se as
@@ -186,11 +186,11 @@ export default function RedeVendedores({
                   <Link href={`/gerente/rede/${r.id}`} className="group block">
                     <span className="flex items-center gap-2">
                       {r.tipo === "empresa" ? (
-                        <Building2 className="h-3.5 w-3.5 shrink-0 text-[#C9A962]" />
+                        <Building2 className="h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                       ) : (
-                        <User className="h-3.5 w-3.5 shrink-0 text-[#C9A962]" />
+                        <User className="h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                       )}
-                      <span className="truncate text-[#F5F5F5] transition group-hover:text-[#C9A962]">
+                      <span className="truncate text-[#F5F5F5] transition group-hover:text-[#D4A017]">
                         {r.nome}
                       </span>
                     </span>
@@ -221,7 +221,7 @@ export default function RedeVendedores({
                 celula: (r) => (
                   <a
                     href={`tel:${r.telefone}`}
-                    className="inline-flex items-center gap-1 text-[#C9A962] hover:underline"
+                    className="inline-flex items-center gap-1 text-[#D4A017] hover:underline"
                   >
                     <Phone className="h-3 w-3" />
                     {r.telefone}
@@ -249,7 +249,7 @@ export default function RedeVendedores({
                   <span className="text-[#A3A3A3]">
                     {r.pedidos}
                     {r.em_curso > 0 && (
-                      <span className="ml-1 text-[10px] text-[#E3D5A7]">({r.em_curso} aberto)</span>
+                      <span className="ml-1 text-[10px] text-[#FFD76A]">({r.em_curso} aberto)</span>
                     )}
                   </span>
                 ),
@@ -259,7 +259,7 @@ export default function RedeVendedores({
                 rotulo: "Valor no mês",
                 alinhar: "direita",
                 celula: (r) => (
-                  <span className={r.valor > 0 ? "text-[#C9A962]" : "text-[#525252]"}>
+                  <span className={r.valor > 0 ? "text-[#D4A017]" : "text-[#525252]"}>
                     {formatCurrency(r.valor)}
                   </span>
                 ),
@@ -308,26 +308,26 @@ export default function RedeVendedores({
                       {p.revendedor_id ? (
                         <Link
                           href={`/gerente/rede/${p.revendedor_id}`}
-                          className="inline-flex items-center gap-1.5 text-[#F5F5F5] hover:text-[#C9A962]"
+                          className="inline-flex items-center gap-1.5 text-[#F5F5F5] hover:text-[#D4A017]"
                         >
                           {p.tipo === "empresa" ? (
-                            <Building2 className="h-3.5 w-3.5 text-[#C9A962]" />
+                            <Building2 className="h-3.5 w-3.5 text-[#D4A017]" />
                           ) : (
-                            <User className="h-3.5 w-3.5 text-[#C9A962]" />
+                            <User className="h-3.5 w-3.5 text-[#D4A017]" />
                           )}
                           {p.revendedor}
                         </Link>
                       ) : (
                         <span className="text-[#F5F5F5]">{p.revendedor}</span>
                       )}
-                      <span className="rounded-full border border-[#C9A962]/25 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.1em] text-[#E3D5A7]">
+                      <span className="rounded-full border border-[#D4A017]/25 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.1em] text-[#FFD76A]">
                         {ROTULO_TIPO[p.tipo] ?? p.tipo}
                       </span>
                       {p.provincia && <span className="text-[#8A8A8A]">· {p.provincia}</span>}
                       {p.telefone && (
                         <a
                           href={`tel:${p.telefone}`}
-                          className="inline-flex items-center gap-1 text-[#C9A962] hover:underline"
+                          className="inline-flex items-center gap-1 text-[#D4A017] hover:underline"
                         >
                           <Phone className="h-3 w-3" />
                           {p.telefone}
@@ -342,7 +342,7 @@ export default function RedeVendedores({
                       </p>
                     )}
                     {p.resposta && (
-                      <p className="mt-2 max-w-xl whitespace-pre-line rounded-lg border-l-2 border-[#C9A962]/50 bg-[#141414] p-3 text-xs leading-relaxed text-[#C9A962]">
+                      <p className="mt-2 max-w-xl whitespace-pre-line rounded-lg border-l-2 border-[#D4A017]/50 bg-[#141414] p-3 text-xs leading-relaxed text-[#D4A017]">
                         <span className="mb-1 block text-[9px] uppercase tracking-[0.12em] text-[#6F6F6F]">
                           Resposta da gestão
                         </span>
@@ -352,12 +352,12 @@ export default function RedeVendedores({
                   </div>
 
                   <div className="text-right">
-                    <p className="text-lg font-light text-[#C9A962]">{formatCurrency(p.valor)}</p>
+                    <p className="text-lg font-light text-[#D4A017]">{formatCurrency(p.valor)}</p>
                     <p className="text-[11px] text-[#6F6F6F]">{p.unidades} unidades</p>
                     {p.revendedor_id && (
                       <Link
                         href={`/gerente/rede/${p.revendedor_id}`}
-                        className="mt-2 inline-block text-[11px] text-[#A3A3A3] transition hover:text-[#C9A962]"
+                        className="mt-2 inline-block text-[11px] text-[#A3A3A3] transition hover:text-[#D4A017]"
                       >
                         Ver ficha →
                       </Link>
@@ -371,7 +371,7 @@ export default function RedeVendedores({
           {pedidos.length > 0 && (
             <p className="pt-1 text-[11px] text-[#525252]">
               A responder a um pedido? O estado e a resposta registam-se em{" "}
-              <Link href="/gerente/revendedores" className="text-[#C9A962] hover:underline">
+              <Link href="/gerente/revendedores" className="text-[#D4A017] hover:underline">
                 Revendedores e grosso → Pedidos
               </Link>
               .
@@ -427,7 +427,7 @@ export default function RedeVendedores({
                 rotulo: "Valor no mês",
                 alinhar: "direita",
                 celula: (p) => (
-                  <span className={p.valor > 0 ? "text-[#C9A962]" : "text-[#525252]"}>
+                  <span className={p.valor > 0 ? "text-[#D4A017]" : "text-[#525252]"}>
                     {formatCurrency(p.valor)}
                   </span>
                 ),
@@ -445,14 +445,14 @@ export default function RedeVendedores({
                   <li key={r.id} className="flex items-center justify-between gap-3">
                     <span className="min-w-0 truncate">
                       <span className="mr-2 text-[#525252]">{i + 1}.</span>
-                      <Link href={`/gerente/rede/${r.id}`} className="text-[#F5F5F5] hover:text-[#C9A962]">
+                      <Link href={`/gerente/rede/${r.id}`} className="text-[#F5F5F5] hover:text-[#D4A017]">
                         {r.nome}
                       </Link>
                       {r.provincia && (
                         <span className="ml-2 text-[10px] text-[#525252]">{r.provincia}</span>
                       )}
                     </span>
-                    <span className="shrink-0 text-xs text-[#C9A962]">
+                    <span className="shrink-0 text-xs text-[#D4A017]">
                       {formatCurrency(r.valor)}
                     </span>
                   </li>
@@ -480,7 +480,7 @@ function Kpi({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
       {nota && <p className="mt-0.5 text-[10px] text-[#525252]">{nota}</p>}
@@ -509,8 +509,8 @@ function Separador({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${
         ativo
-          ? "border-[#C9A962]/60 bg-[#C9A962]/10 text-[#C9A962]"
-          : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          ? "border-[#D4A017]/60 bg-[#D4A017]/10 text-[#D4A017]"
+          : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       }`}
     >
       {icone}
@@ -518,14 +518,14 @@ function Separador({
       {typeof contagem === "number" && contagem > 0 && (
         <span
           className={`rounded-full px-1.5 py-0.5 text-[9px] ${
-            ativo ? "bg-[#C9A962] text-[#0A0A0A]" : "bg-[#262626] text-[#A3A3A3]"
+            ativo ? "bg-[#D4A017] text-[#111111]" : "bg-[#262626] text-[#A3A3A3]"
           }`}
         >
           {contagem}
         </span>
       )}
       {typeof alerta === "number" && alerta > 0 && (
-        <span className="rounded-full bg-[#2A2410] px-1.5 py-0.5 text-[9px] text-[#E3D5A7]">
+        <span className="rounded-full bg-[#2A2410] px-1.5 py-0.5 text-[9px] text-[#FFD76A]">
           {alerta} novo(s)
         </span>
       )}

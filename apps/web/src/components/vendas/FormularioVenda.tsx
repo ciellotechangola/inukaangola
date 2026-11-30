@@ -177,7 +177,7 @@ export default function FormularioVenda({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href={voltar.href} className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href={voltar.href} className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← {voltar.label}
       </Link>
       <h1 className="mb-2 text-3xl font-light text-[#F5F5F5]">{titulo}</h1>
@@ -191,8 +191,8 @@ export default function FormularioVenda({
       {info && <div className="mb-4 rounded-lg bg-green-950/50 p-3 text-sm text-green-200">{info}</div>}
 
       {result && (
-        <div className="mb-4 rounded-lg border border-[#C9A962]/40 bg-[#C9A962]/10 p-4">
-          <p className="text-sm text-[#C9A962]">
+        <div className="mb-4 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 p-4">
+          <p className="text-sm text-[#D4A017]">
             Venda <span className="font-medium">{result.reference}</span> —{" "}
             {formatCurrency(result.total)}
           </p>
@@ -204,14 +204,14 @@ export default function FormularioVenda({
         {podeEscolherColaborador && (
           <div className="mb-5 rounded-xl border border-[#2A2A2A] bg-[#141414] p-4">
             <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#8A8A8A]">
-              <UserCheck className="h-3.5 w-3.5 text-[#C9A962]" />
+              <UserCheck className="h-3.5 w-3.5 text-[#D4A017]" />
               A quem pertence esta venda
             </p>
 
             <select
               value={vendedor}
               onChange={(e) => setVendedor(e.target.value)}
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             >
               <option value="">Sem colaborador — venda da casa</option>
               {colaboradores.map((c) => (
@@ -226,12 +226,12 @@ export default function FormularioVenda({
               {colaboradorEscolhido ? (
                 <>
                   A venda fica com{" "}
-                  <span className="text-[#C9A962]">{colaboradorEscolhido.nome}</span>: a comissão
+                  <span className="text-[#D4A017]">{colaboradorEscolhido.nome}</span>: a comissão
                   é calculada à taxa dele e o cliente entra na carteira dele.
                 </>
               ) : (
                 <>
-                  A venda fica com a casa e <span className="text-[#C9A962]">não gera comissão</span>.
+                  A venda fica com a casa e <span className="text-[#D4A017]">não gera comissão</span>.
                   Escolha um colaborador quando a venda é dele.
                 </>
               )}
@@ -252,7 +252,7 @@ export default function FormularioVenda({
               <select
                 value={line.product_id}
                 onChange={(e) => updateLine(index, { product_id: e.target.value })}
-                className="min-w-0 flex-1 rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               >
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -266,10 +266,10 @@ export default function FormularioVenda({
                 min={1}
                 value={line.quantity}
                 onChange={(e) => updateLine(index, { quantity: Math.max(1, Number(e.target.value) || 1) })}
-                className="w-20 rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="w-20 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               />
 
-              <span className="w-28 text-right text-sm text-[#C9A962]">
+              <span className="w-28 text-right text-sm text-[#D4A017]">
                 {formatCurrency(priceOf(products.find((p) => p.id === line.product_id)) * line.quantity)}
               </span>
 
@@ -287,7 +287,7 @@ export default function FormularioVenda({
         <button
           onClick={addLine}
           disabled={lines.length >= products.length}
-          className="mb-6 inline-flex items-center gap-2 rounded-lg border border-[#404040] px-4 py-2 text-sm text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962] disabled:opacity-50"
+          className="mb-6 inline-flex items-center gap-2 rounded-lg border border-[#404040] px-4 py-2 text-sm text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Adicionar produto
@@ -302,23 +302,23 @@ export default function FormularioVenda({
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Nome do cliente"
-              className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <input
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="Telefone (+244 9xx xxx xxx)"
-              className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-[#6F6F6F]">
             {customerPhone.trim() ? (
               <>
                 Com o telefone, o cliente entra sozinho nos{" "}
-                <span className="text-[#C9A962]">clientes conquistados</span>
+                <span className="text-[#D4A017]">clientes conquistados</span>
                 {colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""}: se já tiver
                 conta fica logo associado; se ainda não tiver, fica na carteira como{" "}
-                <span className="text-[#C9A962]">por activar</span>, com o nome, a compra e
+                <span className="text-[#D4A017]">por activar</span>, com o nome, a compra e
                 o valor — a conta abre-a ele quando quiser.
               </>
             ) : (
@@ -332,9 +332,9 @@ export default function FormularioVenda({
 
         <div className="mb-5 rounded-xl border border-[#2A2A2A] bg-[#141414] p-4">
           <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#8A8A8A]">
-            <Wallet className="h-3.5 w-3.5 text-[#C9A962]" />
+            <Wallet className="h-3.5 w-3.5 text-[#D4A017]" />
             Situação da venda
-            <span className="text-[#C9A962]">*</span>
+            <span className="text-[#D4A017]">*</span>
           </p>
 
           <div className="grid gap-2 sm:grid-cols-2">
@@ -344,13 +344,13 @@ export default function FormularioVenda({
               aria-pressed={situacao === "pendente"}
               className={`rounded-lg border px-3 py-2.5 text-left transition ${
                 situacao === "pendente"
-                  ? "border-[#C9A962] bg-[#241E0E]"
-                  : "border-[#404040] bg-[#0A0A0A] hover:border-[#5A5A5A]"
+                  ? "border-[#D4A017] bg-[#241E0E]"
+                  : "border-[#404040] bg-[#111111] hover:border-[#5A5A5A]"
               }`}
             >
               <span className="flex items-center gap-2 text-sm text-[#F5F5F5]">
                 <Clock3
-                  className={`h-4 w-4 ${situacao === "pendente" ? "text-[#C9A962]" : "text-[#6F6F6F]"}`}
+                  className={`h-4 w-4 ${situacao === "pendente" ? "text-[#D4A017]" : "text-[#6F6F6F]"}`}
                 />
                 Pendente
               </span>
@@ -365,8 +365,8 @@ export default function FormularioVenda({
               aria-pressed={situacao === "pago"}
               className={`rounded-lg border px-3 py-2.5 text-left transition ${
                 situacao === "pago"
-                  ? "border-[#C9A962] bg-[#241E0E]"
-                  : "border-[#404040] bg-[#0A0A0A] hover:border-[#5A5A5A]"
+                  ? "border-[#D4A017] bg-[#241E0E]"
+                  : "border-[#404040] bg-[#111111] hover:border-[#5A5A5A]"
               }`}
             >
               <span className="flex items-center gap-2 text-sm text-[#F5F5F5]">
@@ -384,7 +384,7 @@ export default function FormularioVenda({
           <p className="mt-2 text-[11px] leading-relaxed text-[#6F6F6F]">
             {situacao === "pendente" ? (
               <>
-                A venda fica em <span className="text-[#C9A962]">por confirmar</span>. O valor conta
+                A venda fica em <span className="text-[#D4A017]">por confirmar</span>. O valor conta
                 para o desempenho, mas não para o saldo disponível — quem confirma que o dinheiro
                 entrou é a gestão.
               </>
@@ -395,7 +395,7 @@ export default function FormularioVenda({
               </>
             ) : (
               <>
-                Escolha uma das duas. Só há duas situações: <span className="text-[#C9A962]">pendente</span>{" "}
+                Escolha uma das duas. Só há duas situações: <span className="text-[#D4A017]">pendente</span>{" "}
                 (por receber) ou <span className="text-[#4ADE80]">pago</span> (recebido). Não há valor
                 por omissão porque esta resposta muda o saldo de alguém.
               </>
@@ -407,7 +407,7 @@ export default function FormularioVenda({
           <select
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value)}
-            className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           >
             <option value="cash">Numerário</option>
             <option value="transfer">Transferência</option>
@@ -418,19 +418,19 @@ export default function FormularioVenda({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Observações"
-            className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </div>
 
         <div className="mt-6 flex items-center justify-between border-t border-[#262626] pt-4">
           <span className="text-[#A3A3A3]">Total</span>
-          <span className="text-lg font-medium text-[#C9A962]">{formatCurrency(total)}</span>
+          <span className="text-lg font-medium text-[#D4A017]">{formatCurrency(total)}</span>
         </div>
 
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
         >
           {saving ? "A registar..." : "Registar venda"}
           {!saving && <Check className="h-4 w-4" />}

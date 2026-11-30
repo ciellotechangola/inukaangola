@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "INUKA Angola",
+  "name": "INUKA Business",
   "short_name": "INUKA",
-  "description": "Plataforma oficial de produtos INUKA em Angola",
+  "description": "Plataforma oficial INUKA Business em Angola — perfumes, cosméticos e acessórios.",
   "start_url": "/?sharecode=J27FVBMTIH",
   "scope": "/",
   "display": "standalone",
@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#0A0A0A",
-  "theme_color": "#C9A962",
+  "background_color": "#111111",
+  "theme_color": "#D4A017",
   "orientation": "portrait-primary",
   "lang": "pt-AO",
   "dir": "ltr",

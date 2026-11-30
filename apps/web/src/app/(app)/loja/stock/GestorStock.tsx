@@ -100,7 +100,7 @@ export default function GestorStock({
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
             placeholder="Procurar por nome ou SKU"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </div>
 
@@ -109,7 +109,7 @@ export default function GestorStock({
             type="checkbox"
             checked={soBaixo}
             onChange={(e) => setSoBaixo(e.target.checked)}
-            className="accent-[#C9A962]"
+            className="accent-[#D4A017]"
           />
           Só stock baixo
         </label>
@@ -170,13 +170,13 @@ export default function GestorStock({
                     value={valor}
                     onChange={(e) => setEdicao({ ...edicao, [l.id]: e.target.value })}
                     placeholder={String(l.quantity)}
-                    className="w-20 rounded-lg border border-[#333] bg-[#0A0A0A] px-2 py-1.5 text-center text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                    className="w-20 rounded-lg border border-[#333] bg-[#111111] px-2 py-1.5 text-center text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                     aria-label={`Nova quantidade de ${l.name}`}
                   />
                   <button
                     onClick={() => guardar(l)}
                     disabled={ocupado === l.id || valor === ""}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
                   >
                     {ocupado === l.id ? (
                       "A guardar…"

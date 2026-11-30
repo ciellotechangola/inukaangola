@@ -182,7 +182,7 @@ export default function PrecosGrosso({
   return (
     <div>
       {semCatalogo && (
-        <div className="mb-5 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-5 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0031 (<code>PATCH_CATALOGO_GROSSO.sql</code>). Até lá os
           produtos activos aparecem todos no grosso e não é possível inscrever nem retirar.
         </div>
@@ -230,14 +230,14 @@ export default function PrecosGrosso({
                   setMinimo(e.target.value);
                   setMinimoGravado(false);
                 }}
-                className="w-24 rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="w-24 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               />
             </label>
             <button
               type="button"
               onClick={guardarMinimo}
               disabled={aGravarMinimo}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962]/50 px-3 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/50 px-3 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111] disabled:opacity-50"
             >
               {minimoGravado ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
               {minimoGravado ? "Guardado" : "Guardar"}
@@ -254,7 +254,7 @@ export default function PrecosGrosso({
             value={procura}
             onChange={(e) => setProcura(e.target.value)}
             placeholder="Procurar produto ou SKU"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] py-2 pl-9 pr-3 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] py-2 pl-9 pr-3 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -272,8 +272,8 @@ export default function PrecosGrosso({
               onClick={() => setFiltro(f.chave)}
               className={`rounded-lg border px-2.5 py-2 text-[11px] transition ${
                 filtro === f.chave
-                  ? "border-[#C9A962]/60 bg-[#C9A962]/10 text-[#E3D5A7]"
-                  : "border-[#333] text-[#8A8A8A] hover:border-[#C9A962]/40"
+                  ? "border-[#D4A017]/60 bg-[#D4A017]/10 text-[#FFD76A]"
+                  : "border-[#333] text-[#8A8A8A] hover:border-[#D4A017]/40"
               }`}
             >
               {f.texto}
@@ -286,7 +286,7 @@ export default function PrecosGrosso({
             type="button"
             onClick={inscreverTodos}
             disabled={aInscrever}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             {aInscrever ? "A inscrever…" : `Inscrever todos (${foraDoCatalogo})`}
@@ -349,7 +349,7 @@ export default function PrecosGrosso({
                   className={`inline-flex w-32 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] transition disabled:opacity-50 ${
                     p.no_catalogo
                       ? "border-[#2F6B45] bg-[#0F2A18] text-[#4ADE80]"
-                      : "border-[#333] text-[#6F6F6F] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                      : "border-[#333] text-[#6F6F6F] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                   }`}
                 >
                   {p.no_catalogo ? (
@@ -370,14 +370,14 @@ export default function PrecosGrosso({
                     disabled={!p.no_catalogo}
                     placeholder="preço de revenda"
                     inputMode="decimal"
-                    className="w-28 rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-right text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none disabled:opacity-40"
+                    className="w-28 rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-right text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none disabled:opacity-40"
                   />
                   <button
                     type="button"
                     onClick={() => guardar(p, false)}
                     disabled={ocupado || !p.no_catalogo}
                     title="Guardar preço"
-                    className="rounded-lg border border-[#333] p-1.5 text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-40"
+                    className="rounded-lg border border-[#333] p-1.5 text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-40"
                   >
                     {guardado === p.product_id ? (
                       <Check className="h-3.5 w-3.5 text-[#4ADE80]" />
@@ -390,7 +390,7 @@ export default function PrecosGrosso({
                     onClick={() => guardar(p, true)}
                     disabled={ocupado || !p.no_catalogo || p.preco_proprio === null}
                     title="Limpar o preço de revenda"
-                    className="rounded-lg border border-[#333] p-1.5 text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-40"
+                    className="rounded-lg border border-[#333] p-1.5 text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-40"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -403,8 +403,8 @@ export default function PrecosGrosso({
                       !p.no_catalogo
                         ? "text-[#4A4A4A]"
                         : p.preco_grosso === null
-                          ? "text-[#E3D5A7]"
-                          : "text-[#C9A962]"
+                          ? "text-[#FFD76A]"
+                          : "text-[#D4A017]"
                     }`}
                   >
                     {!p.no_catalogo
@@ -416,7 +416,7 @@ export default function PrecosGrosso({
                 </div>
 
                 {p.no_catalogo && p.preco_proprio === null && (
-                  <span className="hidden shrink-0 items-center gap-1 text-[10px] text-[#E3D5A7] sm:flex">
+                  <span className="hidden shrink-0 items-center gap-1 text-[10px] text-[#FFD76A] sm:flex">
                     <EyeOff className="h-3 w-3" />
                     pendente
                   </span>
@@ -449,7 +449,7 @@ function Indicador({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
     </div>

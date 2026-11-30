@@ -83,8 +83,8 @@ export default function VisaoEmpresa({
             aria-pressed={aba === t.chave}
             className={`rounded-full border px-4 py-1.5 text-xs transition ${
               aba === t.chave
-                ? "border-[#C9A962] bg-[#241E0E] text-[#C9A962]"
-                : "border-[#333333] text-[#8A8A8A] hover:border-[#C9A962]/40 hover:text-[#D4D4D4]"
+                ? "border-[#D4A017] bg-[#241E0E] text-[#D4A017]"
+                : "border-[#333333] text-[#8A8A8A] hover:border-[#D4A017]/40 hover:text-[#D4D4D4]"
             }`}
           >
             {t.rotulo}
@@ -179,7 +179,7 @@ export default function VisaoEmpresa({
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
                           <div
-                            className="h-full rounded-full bg-[#C9A962]"
+                            className="h-full rounded-full bg-[#D4A017]"
                             style={{ width: `${Math.max((c.valor / max) * 100, 2)}%` }}
                           />
                         </div>
@@ -206,7 +206,7 @@ export default function VisaoEmpresa({
                           {p.unidades} un.
                         </span>
                       </span>
-                      <span className="shrink-0 text-[#C9A962]">
+                      <span className="shrink-0 text-[#D4A017]">
                         {formatCurrency(p.valor)}
                       </span>
                     </li>
@@ -252,7 +252,7 @@ export default function VisaoEmpresa({
                 </li>
                 <li className="flex justify-between">
                   <span className="text-[#A3A3A3]">Comissões por pagar</span>
-                  <span className="text-[#C9A962]">
+                  <span className="text-[#D4A017]">
                     {formatCurrency(empresa.comissao_pendente)}
                   </span>
                 </li>
@@ -264,7 +264,7 @@ export default function VisaoEmpresa({
                 </li>
                 <li className="flex justify-between">
                   <span className="text-[#A3A3A3]">Investimento pago</span>
-                  <span className="text-[#E3D5A7]">
+                  <span className="text-[#FFD76A]">
                     {formatCurrency(resumo.investimento_total)}
                   </span>
                 </li>
@@ -281,7 +281,7 @@ function Kpi({ rotulo, valor, nota }: { rotulo: string; valor: string; nota: str
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-lg font-medium text-[#C9A962]">{valor}</p>
+      <p className="text-lg font-medium text-[#D4A017]">{valor}</p>
       <p className="mt-0.5 text-[11px] text-[#525252]">{nota}</p>
     </div>
   );

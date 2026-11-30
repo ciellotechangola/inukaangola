@@ -20,7 +20,7 @@ interface Candidatura {
 }
 
 const COR: Record<string, string> = {
-  novo: "bg-[#2A2410] text-[#E3D5A7]",
+  novo: "bg-[#2A2410] text-[#FFD76A]",
   em_contacto: "bg-blue-950/60 text-blue-200",
   aprovado: "bg-green-950/60 text-green-200",
   recusado: "bg-red-950/60 text-red-200",
@@ -56,7 +56,7 @@ export default async function CandidaturasPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -67,7 +67,7 @@ export default async function CandidaturasPage() {
       </p>
 
       {semTabela && (
-        <div className="mt-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mt-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0008 (`PATCH_TAXAS_PEDIDOS.sql`) — a tabela das candidaturas
           ainda não existe nesta base.
         </div>
@@ -91,7 +91,7 @@ export default async function CandidaturasPage() {
         <div className="mt-8 rounded-xl border border-dashed border-[#2A2A2A] bg-[#111] px-6 py-16 text-center">
           <p className="text-sm text-[#A3A3A3]">
             Ainda não há candidaturas. O formulário está em{" "}
-            <Link href="/colaborador" className="text-[#C9A962] hover:underline">
+            <Link href="/colaborador" className="text-[#D4A017] hover:underline">
               /colaborador
             </Link>
             .
@@ -115,7 +115,7 @@ export default async function CandidaturasPage() {
                 </div>
 
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[#8A8A8A]">
-                  <a href={telHref(c.phone)} className="text-[#C9A962] hover:underline">
+                  <a href={telHref(c.phone)} className="text-[#D4A017] hover:underline">
                     {c.phone}
                   </a>
                   {c.provincia?.nome && <span>· {c.provincia.nome}</span>}
@@ -139,7 +139,7 @@ export default async function CandidaturasPage() {
       <p className="mt-8 text-[11px] leading-relaxed text-[#525252]">
         Aprovar aqui <strong className="text-[#6F6F6F]">não</strong> cria a conta. Para tornar
         alguém colaborador use{" "}
-        <Link href="/gerente/colaboradores" className="text-[#C9A962] hover:underline">
+        <Link href="/gerente/colaboradores" className="text-[#D4A017] hover:underline">
           Colaboradores
         </Link>{" "}
         — conta nova ou promoção de um cliente existente.
@@ -160,7 +160,7 @@ function Indicador({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
     </div>

@@ -207,7 +207,7 @@ export function tomActivo(a: { excedido: boolean; activo_liquido: number }): Tom
 export const COR_TOM: Record<TomActivo, string> = {
   positivo: "text-[#22C55E]",
   negativo: "text-[#F87171]",
-  neutro: "text-[#C9A962]",
+  neutro: "text-[#D4A017]",
 };
 
 export const ROTULO_TOM: Record<TomActivo, string> = {

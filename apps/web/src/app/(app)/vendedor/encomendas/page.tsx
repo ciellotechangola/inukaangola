@@ -73,7 +73,7 @@ export default async function EncomendasColaboradorPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Área de colaborador
       </Link>
 
@@ -105,7 +105,7 @@ export default async function EncomendasColaboradorPage() {
           </p>
           <Link
             href="/vendedor/clientes"
-            className="mt-5 inline-flex rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+            className="mt-5 inline-flex rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
           >
             Ver a minha carteira
           </Link>
@@ -135,7 +135,7 @@ export default async function EncomendasColaboradorPage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-sm text-[#C9A962]">
+                <span className="text-sm text-[#D4A017]">
                   {formatCurrency(Number(e.total_amount))}
                 </span>
                 <span className={`rounded-full px-3 py-1 text-xs ${estado.cor}`}>{estado.rotulo}</span>
@@ -152,7 +152,7 @@ function Indicador({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-lg font-medium text-[#C9A962]">{valor}</p>
+      <p className="text-lg font-medium text-[#D4A017]">{valor}</p>
     </div>
   );
 }

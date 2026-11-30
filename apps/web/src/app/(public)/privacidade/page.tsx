@@ -57,7 +57,7 @@ export default function PrivacidadePage() {
       <div className="mt-10 space-y-8">
         {secoes.map((s) => (
           <section key={s.titulo}>
-            <h2 className="mb-2 text-lg font-medium text-[#C9A962]">{s.titulo}</h2>
+            <h2 className="mb-2 text-lg font-medium text-[#D4A017]">{s.titulo}</h2>
             <div className="space-y-2">
               {s.corpo.map((paragrafo) => (
                 <p key={paragrafo} className="text-sm leading-relaxed text-[#A3A3A3]">
@@ -72,7 +72,7 @@ export default function PrivacidadePage() {
       <div className="mt-12 rounded-xl border border-[#262626] bg-[#141414] p-6">
         <p className="text-sm text-[#A3A3A3]">
           Dúvidas sobre os seus dados?{" "}
-          <Link href="/contactos" className="text-[#C9A962] underline-offset-4 hover:underline">
+          <Link href="/contactos" className="text-[#D4A017] underline-offset-4 hover:underline">
             Fale connosco
           </Link>
           .

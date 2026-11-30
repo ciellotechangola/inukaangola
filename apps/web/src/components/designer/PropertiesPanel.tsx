@@ -95,7 +95,7 @@ function CampoDeslizante({
         max={max}
         step={passo}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#2A2A2A] accent-[#C9A962]"
+        className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#2A2A2A] accent-[#D4A017]"
       />
     </label>
   );
@@ -124,7 +124,7 @@ function BotaoAlternar({
       aria-pressed={ativo}
       className={`flex h-8 items-center justify-center rounded border transition ${
         ativo
-          ? "border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
+          ? "border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
           : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#444]"
       }`}
     >
@@ -171,7 +171,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
             <button
               type="button"
               onClick={editor.duplicarSelecionados}
-              className="flex items-center justify-center gap-1 rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#C9A962]"
+              className="flex items-center justify-center gap-1 rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#D4A017]"
             >
               <Copy className="h-3.5 w-3.5" /> Duplicar
             </button>
@@ -224,7 +224,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
             <select
               value={el.fontFamily}
               onChange={(e) => atualizar({ fontFamily: e.target.value })}
-              className="w-full rounded border border-[#2A2A2A] bg-[#131313] px-2 py-2 text-xs text-[#E5E5E5] outline-none focus:border-[#C9A962]"
+              className="w-full rounded border border-[#2A2A2A] bg-[#131313] px-2 py-2 text-xs text-[#E5E5E5] outline-none focus:border-[#D4A017]"
             >
               {FONTES.map((f) => (
                 <option key={f} value={f}>
@@ -367,7 +367,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={/^#[0-9a-fA-F]{6}$/.test(el.fill) ? el.fill : "#C9A962"}
+                value={/^#[0-9a-fA-F]{6}$/.test(el.fill) ? el.fill : "#D4A017"}
                 onChange={(e) => atualizar({ fill: e.target.value })}
                 className="h-9 w-9 shrink-0 cursor-pointer rounded border border-[#333] bg-transparent"
                 aria-label="Preenchimento"
@@ -403,7 +403,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={/^#[0-9a-fA-F]{6}$/.test(el.stroke) ? el.stroke : "#C9A962"}
+                value={/^#[0-9a-fA-F]{6}$/.test(el.stroke) ? el.stroke : "#D4A017"}
                 onChange={(e) => atualizar({ stroke: e.target.value })}
                 className="h-8 w-8 shrink-0 cursor-pointer rounded border border-[#333] bg-transparent"
                 aria-label="Cor do contorno"
@@ -514,7 +514,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={/^#[0-9a-fA-F]{6}$/.test(el.color) ? el.color : "#C9A962"}
+                value={/^#[0-9a-fA-F]{6}$/.test(el.color) ? el.color : "#D4A017"}
                 onChange={(e) => atualizar({ color: e.target.value })}
                 className="h-9 w-9 shrink-0 cursor-pointer rounded border border-[#333] bg-transparent"
                 aria-label="Cor do ícone"
@@ -544,7 +544,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                   title={label}
                   className={`flex aspect-square items-center justify-center rounded border transition ${
                     el.name === key
-                      ? "border-[#C9A962] text-[#C9A962]"
+                      ? "border-[#D4A017] text-[#D4A017]"
                       : "border-[#2A2A2A] text-[#8A8A8A] hover:border-[#444]"
                   }`}
                 >
@@ -561,14 +561,14 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
           <button
             type="button"
             onClick={() => editor.moverOrdem(el.id, "frente")}
-            className="rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#C9A962]"
+            className="rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#D4A017]"
           >
             Para a frente
           </button>
           <button
             type="button"
             onClick={() => editor.moverOrdem(el.id, "tras")}
-            className="rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#C9A962]"
+            className="rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#D4A017]"
           >
             Para trás
           </button>
@@ -577,7 +577,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
           <button
             type="button"
             onClick={editor.duplicarSelecionados}
-            className="flex items-center justify-center gap-1 rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#C9A962]"
+            className="flex items-center justify-center gap-1 rounded border border-[#2A2A2A] py-2 text-xs text-[#E5E5E5] hover:border-[#D4A017]"
           >
             <Copy className="h-3.5 w-3.5" /> Duplicar
           </button>

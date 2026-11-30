@@ -154,7 +154,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
               className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#141414] p-4"
             >
               <div className="min-w-[200px] flex-1">
-                <p className="font-mono text-xs text-[#C9A962]">{o.reference}</p>
+                <p className="font-mono text-xs text-[#D4A017]">{o.reference}</p>
                 <p className="text-sm text-[#EDEDED]">
                   {o.customer?.full_name ?? "Cliente"}
                   {o.customer?.phone ? ` · ${o.customer.phone}` : ""}
@@ -170,14 +170,14 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
                 </p>
               </div>
 
-              <span className="text-sm font-medium text-[#C9A962]">
+              <span className="text-sm font-medium text-[#D4A017]">
                 {formatCurrency(Number(o.total_amount))}
               </span>
 
               <select
                 value={o.status}
                 onChange={(e) => mudar(o.id, e.target.value as OrderStatus)}
-                className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#5FBF8F] focus:outline-none"
+                className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#5FBF8F] focus:outline-none"
               >
                 {STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>

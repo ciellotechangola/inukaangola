@@ -40,7 +40,7 @@ export const ROTULO_PAGAMENTO: Record<EstadoPagamento, string> = {
 
 /** Selo por situação: dourado = à espera, verde = dinheiro dentro. */
 export const COR_PAGAMENTO: Record<EstadoPagamento, string> = {
-  pending: "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]",
+  pending: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
   partial: "border-[#2A3F4A] bg-[#0E1E24] text-[#7DD3FC]",
   paid: "border-[#1F4D2E] bg-[#0E2417] text-[#4ADE80]",
   refunded: "border-[#4A2020] bg-[#2A1010] text-[#F87171]",

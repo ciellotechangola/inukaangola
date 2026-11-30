@@ -70,21 +70,21 @@ export default function PainelRevenda({
     <div>
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
             Revenda INUKA · preço de grosso
           </p>
           <h1 className="mt-2 flex items-center gap-2 text-3xl font-light text-[#F5F5F5]">
             {rev.tipo === "empresa" ? (
-              <Building2 className="h-6 w-6 text-[#C9A962]" />
+              <Building2 className="h-6 w-6 text-[#D4A017]" />
             ) : (
-              <User className="h-6 w-6 text-[#C9A962]" />
+              <User className="h-6 w-6 text-[#D4A017]" />
             )}
             {rev.nome}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-[#8A8A8A]">
             {rev.provincia && <span>{rev.provincia}</span>}
             {rev.telefone && <span>· {rev.telefone}</span>}
-            <span className="rounded-full bg-[#C9A962]/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#C9A962]">
+            <span className="rounded-full bg-[#D4A017]/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#D4A017]">
               {rev.tipo === "empresa" ? "Empresa" : "Pessoa"}
             </span>
           </p>
@@ -92,7 +92,7 @@ export default function PainelRevenda({
 
         <Link
           href="/revenda/catalogo"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
         >
           <ShoppingCart className="h-4 w-4" />
           Fazer pedido de grosso
@@ -100,7 +100,7 @@ export default function PainelRevenda({
       </header>
 
       {semMigracao && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0026 (`PATCH_REVENDEDORES.sql`) — a base ainda não tem as
           tabelas da revenda.
         </div>
@@ -136,9 +136,9 @@ export default function PainelRevenda({
       <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           href="/revenda/catalogo"
-          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
             <Package className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -148,14 +148,14 @@ export default function PainelRevenda({
               envie o pedido a partir de {rev.minimo_unidades} unidades no total.
             </span>
           </span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
         </Link>
 
         <Link
           href="/revenda/pedidos"
-          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
             <ClipboardList className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -164,16 +164,16 @@ export default function PainelRevenda({
               Estado de cada pedido, cotação e resposta da gestão.
             </span>
           </span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
         </Link>
 
         {/* O Feed Inuka é o mesmo da equipa (0030): a gestão publica uma vez e
             o aviso chega a colaboradores e revendedores ao mesmo tempo. */}
         <Link
           href="/revenda/comunicados"
-          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
             <Megaphone className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -182,14 +182,14 @@ export default function PainelRevenda({
               Os mesmos comunicados que a equipa recebe — campanhas, preços e avisos da marca.
             </span>
           </span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
         </Link>
 
         <Link
           href="/conversas"
-          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
             <MessageSquare className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -198,16 +198,16 @@ export default function PainelRevenda({
               Conversas directas com a gestão e os grupos da rede em que foi incluído.
             </span>
           </span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
         </Link>
 
         {/* O perfil é a prova do trabalho: condições de grosso, histórico de
             seis meses e todos os pedidos com os itens. */}
         <Link
           href="/revenda/perfil"
-          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/50 hover:bg-[#181818]"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
             <UserRound className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -218,14 +218,14 @@ export default function PainelRevenda({
               A sua ficha profissional: condições, números, histórico e pedidos.
             </span>
           </span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#C9A962]" />
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
         </Link>
       </section>
       <section className="mt-6 rounded-xl border border-[#262626] bg-[#141414] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-              <Headphones className="h-4 w-4 text-[#C9A962]" />
+              <Headphones className="h-4 w-4 text-[#D4A017]" />
               Falar com a gestão
             </p>
             <p className="mt-1 max-w-lg text-xs leading-relaxed text-[#8A8A8A]">
@@ -236,7 +236,7 @@ export default function PainelRevenda({
           {/* Um «Desconto 10%» aqui seria mentira desde a 0033: o preço do
               catálogo é o da tabela, e nenhum acordo o altera. O que se mostra
               é a origem do preço, que é a mesma para todos os revendedores. */}
-          <span className="rounded-full bg-[#C9A962]/10 px-2.5 py-1 text-[10px] uppercase tracking-wide text-[#C9A962]">
+          <span className="rounded-full bg-[#D4A017]/10 px-2.5 py-1 text-[10px] uppercase tracking-wide text-[#D4A017]">
             Tabela oficial 2026
           </span>
         </div>
@@ -246,7 +246,7 @@ export default function PainelRevenda({
             type="button"
             onClick={() => falarCom("provincia")}
             disabled={aAbrir !== null}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962]/50 bg-[#C9A962]/5 px-4 py-2 text-xs font-medium text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017]/50 bg-[#D4A017]/5 px-4 py-2 text-xs font-medium text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111] disabled:opacity-50"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             {aAbrir === "provincia"
@@ -260,7 +260,7 @@ export default function PainelRevenda({
             type="button"
             onClick={() => falarCom("nacional")}
             disabled={aAbrir !== null}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-4 py-2 text-xs font-medium text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#333] px-4 py-2 text-xs font-medium text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-50"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             {aAbrir === "nacional"
@@ -279,7 +279,7 @@ export default function PainelRevenda({
               Cada pedido tem número e estado — do primeiro clique à entrega.
             </p>
           </div>
-          <Link href="/revenda/pedidos" className="text-xs text-[#C9A962] hover:text-[#E3D5A7]">
+          <Link href="/revenda/pedidos" className="text-xs text-[#D4A017] hover:text-[#FFD76A]">
             Ver todos →
           </Link>
         </div>
@@ -290,7 +290,7 @@ export default function PainelRevenda({
             <p className="text-sm text-[#A3A3A3]">Ainda não fez nenhum pedido de grosso.</p>
             <Link
               href="/revenda/catalogo"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#C9A962] hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#D4A017] hover:underline"
             >
               Abrir o catálogo
               <ArrowRight className="h-3 w-3" />
@@ -358,7 +358,7 @@ function Kpi({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#141414] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-xl font-light ${destaque ? "text-[#E3D5A7]" : "text-[#F5F5F5]"}`}>
+      <p className={`text-xl font-light ${destaque ? "text-[#FFD76A]" : "text-[#F5F5F5]"}`}>
         {valor}
       </p>
       {detalhe && <p className="mt-1 text-[10px] text-[#525252]">{detalhe}</p>}

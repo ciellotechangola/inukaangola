@@ -70,7 +70,7 @@ export function AcoesConteudo({
         onChange={(e) => mudar(e.target.value as EstadoConteudo)}
         disabled={aProcessar}
         aria-label="Estado do conteúdo"
-        className="rounded border border-[#2A2A2A] bg-[#111] px-1.5 py-1 text-[10px] text-[#D4D4D4] outline-none focus:border-[#C9A962]"
+        className="rounded border border-[#2A2A2A] bg-[#111] px-1.5 py-1 text-[10px] text-[#D4D4D4] outline-none focus:border-[#D4A017]"
       >
         {ESTADOS.map((e) => (
           <option key={e.key} value={e.key}>
@@ -82,7 +82,7 @@ export function AcoesConteudo({
       {projectId && (
         <a
           href={`/designer/${projectId}`}
-          className="rounded border border-[#2A2A2A] p-1.5 text-[#8A8A8A] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          className="rounded border border-[#2A2A2A] p-1.5 text-[#8A8A8A] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           title="Abrir no estúdio"
         >
           <ExternalLink className="h-3 w-3" />
@@ -93,7 +93,7 @@ export function AcoesConteudo({
         type="button"
         onClick={duplicar}
         disabled={aProcessar}
-        className="rounded border border-[#2A2A2A] p-1.5 text-[#8A8A8A] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+        className="rounded border border-[#2A2A2A] p-1.5 text-[#8A8A8A] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
         title="Duplicar"
       >
         <Copy className="h-3 w-3" />

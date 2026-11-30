@@ -95,17 +95,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#6F6F6F]">
-        <Link href="/" className="transition hover:text-[#C9A962]">
+        <Link href="/" className="transition hover:text-[#D4A017]">
           Início
         </Link>
         <span>/</span>
-        <Link href="/catalogo" className="transition hover:text-[#C9A962]">
+        <Link href="/catalogo" className="transition hover:text-[#D4A017]">
           Catálogo
         </Link>
         {p.category && (
           <>
             <span>/</span>
-            <Link href={`/catalogo?cat=${p.category.slug}`} className="transition hover:text-[#C9A962]">
+            <Link href={`/catalogo?cat=${p.category.slug}`} className="transition hover:text-[#D4A017]">
               {p.category.name}
             </Link>
           </>
@@ -130,7 +130,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {p.category && (
             <Link
               href={`/catalogo?cat=${p.category.slug}`}
-              className="text-[11px] uppercase tracking-[0.2em] text-[#C9A962] hover:text-[#D8BC7A]"
+              className="text-[11px] uppercase tracking-[0.2em] text-[#D4A017] hover:text-[#FFD76A]"
             >
               {p.category.name}
             </Link>
@@ -141,13 +141,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {p.sku && <p className="mt-2 text-xs text-[#525252]">Referência: {p.sku}</p>}
 
           <div className="mt-6 flex flex-wrap items-baseline gap-3">
-            <span className="text-3xl font-semibold text-[#C9A962]">{formatCurrency(preco)}</span>
+            <span className="text-3xl font-semibold text-[#D4A017]">{formatCurrency(preco)}</span>
             {desconto > 0 && (
               <>
                 <span className="text-lg text-[#6F6F6F] line-through">
                   {formatCurrency(Number(p.official_price))}
                 </span>
-                <span className="rounded-full bg-[#C9A962]/15 px-2.5 py-1 text-xs font-medium text-[#C9A962]">
+                <span className="rounded-full bg-[#D4A017]/15 px-2.5 py-1 text-xs font-medium text-[#D4A017]">
                   Poupa {formatCurrency(Number(p.official_price) - preco)}
                 </span>
               </>
@@ -155,8 +155,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {campanha?.promocaoNome && (
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#E3D5A7]">
-              <span className="rounded-full border border-[#C9A962]/40 px-2 py-0.5">
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#FFD76A]">
+              <span className="rounded-full border border-[#D4A017]/40 px-2 py-0.5">
                 Campanha
               </span>
               {campanha.promocaoNome}
@@ -195,7 +195,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="mt-7 grid grid-cols-2 gap-3">
             {garantias.map(({ Icone, titulo, detalhe }) => (
               <div key={titulo} className="flex items-start gap-2.5 rounded-lg border border-[#1F1F1F] bg-[#111] p-3">
-                <Icone className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A962]" />
+                <Icone className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A017]" />
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#E5E5E5]">{titulo}</p>
                   <p className="mt-0.5 text-[11px] leading-snug text-[#6F6F6F]">{detalhe}</p>

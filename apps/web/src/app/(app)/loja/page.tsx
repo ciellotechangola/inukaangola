@@ -98,7 +98,7 @@ export default async function LojaPage() {
               {loja ? (
                 <>
                   {" "}
-                  <span className="font-mono text-[11px] text-[#C9A962]">{loja.codigo}</span>
+                  <span className="font-mono text-[11px] text-[#D4A017]">{loja.codigo}</span>
                   {loja.provincia ? ` · ${loja.provincia}` : ""}.
                 </>
               ) : provincia ? (
@@ -111,7 +111,7 @@ export default async function LojaPage() {
           {profile.role === "manager" && (
             <Link
               href="/gerente/lojas"
-              className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+              className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             >
               Gerir lojas →
             </Link>
@@ -174,7 +174,7 @@ export default async function LojaPage() {
           <h2 className="text-lg font-medium text-[#F5F5F5]">Repor primeiro</h2>
           <Link
             href="/loja/stock"
-            className="inline-flex items-center gap-1 text-xs text-[#C9A962] hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-[#D4A017] hover:underline"
           >
             Ver todo o stock <ArrowRight className="h-3 w-3" />
           </Link>
@@ -194,7 +194,7 @@ export default async function LojaPage() {
                 </div>
                 <span
                   className={`shrink-0 text-sm ${
-                    disponivel(l) === 0 ? "text-[#F87171]" : "text-[#E3D5A7]"
+                    disponivel(l) === 0 ? "text-[#F87171]" : "text-[#FFD76A]"
                   }`}
                 >
                   {disponivel(l)} un.
@@ -224,10 +224,10 @@ function Stat({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
       <p className="mb-1 flex items-center gap-2 text-xs uppercase tracking-wide text-[#525252]">
-        <span className={alerta ? "text-[#F87171]" : "text-[#C9A962]"}>{icon}</span>
+        <span className={alerta ? "text-[#F87171]" : "text-[#D4A017]"}>{icon}</span>
         {label}
       </p>
-      <p className={`text-xl font-medium ${alerta ? "text-[#F87171]" : "text-[#C9A962]"}`}>
+      <p className={`text-xl font-medium ${alerta ? "text-[#F87171]" : "text-[#D4A017]"}`}>
         {value}
       </p>
       <p className="mt-1 text-[11px] text-[#6F6F6F]">{nota}</p>
@@ -254,12 +254,12 @@ function Acao({
       className={`group rounded-xl border p-5 transition ${
         destaque
           ? "border-[#5FBF8F]/40 bg-[#5FBF8F]/5 hover:border-[#5FBF8F]"
-          : "border-[#262626] bg-[#1A1A1A] hover:border-[#C9A962]/40"
+          : "border-[#262626] bg-[#1A1A1A] hover:border-[#D4A017]/40"
       }`}
     >
       <span
         className={`mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg ${
-          destaque ? "bg-[#5FBF8F]/15 text-[#5FBF8F]" : "bg-[#C9A962]/10 text-[#C9A962]"
+          destaque ? "bg-[#5FBF8F]/15 text-[#5FBF8F]" : "bg-[#D4A017]/10 text-[#D4A017]"
         }`}
       >
         {icon}

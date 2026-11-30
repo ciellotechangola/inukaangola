@@ -64,7 +64,7 @@ export default function ManagerDiscountsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
       <h1 className="mb-6 text-3xl font-light text-[#F5F5F5]">Pedidos de desconto</h1>
@@ -97,12 +97,12 @@ export default function ManagerDiscountsPage() {
 
               <p className="mb-3 text-sm text-[#A3A3A3]">
                 Oficial {formatCurrency(Number(row.official_price))} → pedido{" "}
-                <span className="text-[#C9A962]">{formatCurrency(Number(row.requested_price))}</span>
+                <span className="text-[#D4A017]">{formatCurrency(Number(row.requested_price))}</span>
                 {row.final_price ? ` · aprovado ${formatCurrency(Number(row.final_price))}` : ""}
               </p>
 
               {row.justification && (
-                <p className="mb-3 rounded-lg bg-[#0A0A0A] p-3 text-sm text-[#A3A3A3]">
+                <p className="mb-3 rounded-lg bg-[#111111] p-3 text-sm text-[#A3A3A3]">
                   “{row.justification}”
                 </p>
               )}
@@ -111,7 +111,7 @@ export default function ManagerDiscountsPage() {
                 <div className="flex gap-3">
                   <button
                     onClick={() => decide(row.id, true, Number(row.requested_price))}
-                    className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+                    className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
                   >
                     Aprovar
                   </button>

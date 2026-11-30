@@ -66,7 +66,7 @@ export default async function DesignerPage() {
             <p className="mt-3 text-sm leading-relaxed text-[#A3A3A3]">
               Falta criar as tabelas do designer na base de dados. Abra o SQL Editor do Supabase e
               execute o ficheiro{" "}
-              <code className="text-[#C9A962]">supabase/PATCH_APLICAR_TUDO.sql</code> (é idempotente,
+              <code className="text-[#D4A017]">supabase/PATCH_APLICAR_TUDO.sql</code> (é idempotente,
               não apaga nada). Depois recarregue esta página.
             </p>
             <p className="mt-4 rounded-lg border border-[#2A2A2A] bg-[#111] p-3 text-xs text-[#8A8A8A]">
@@ -74,7 +74,7 @@ export default async function DesignerPage() {
             </p>
             <Link
               href="/cliente"
-              className="mt-6 inline-block rounded-lg border border-[#333] px-4 py-2 text-sm text-[#E5E5E5] hover:border-[#C9A962]"
+              className="mt-6 inline-block rounded-lg border border-[#333] px-4 py-2 text-sm text-[#E5E5E5] hover:border-[#D4A017]"
             >
               Voltar à minha conta
             </Link>

@@ -30,7 +30,7 @@ interface Compra {
 
 const ESTADO: Record<string, { label: string; cor: string }> = {
   paid: { label: "Pago", cor: "text-[#7FD1A0] border-[#1F4D2E]" },
-  partial: { label: "Parcial", cor: "text-[#C9A962] border-[#4A3F24]" },
+  partial: { label: "Parcial", cor: "text-[#D4A017] border-[#4A3F24]" },
   pending: { label: "Pendente", cor: "text-[#D4A5A5] border-[#4A2020]" },
   refunded: { label: "Reembolsado", cor: "text-[#A3A3A3] border-[#333]" },
 };
@@ -76,7 +76,7 @@ export default async function ComprasPage() {
     <main className="mx-auto max-w-3xl px-4 py-10">
       <Link
         href="/cliente"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]"
       >
         ← Área do cliente
       </Link>
@@ -106,7 +106,7 @@ export default async function ComprasPage() {
           </p>
           <Link
             href="/catalogo"
-            className="mt-1 inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+            className="mt-1 inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
           >
             Ver catálogo
           </Link>
@@ -124,17 +124,17 @@ export default async function ComprasPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-[#F5F5F5]">
-                      Compra <span className="font-mono text-[13px] text-[#C9A962]">{c.reference}</span>
+                      Compra <span className="font-mono text-[13px] text-[#D4A017]">{c.reference}</span>
                     </p>
                     <p className="mt-0.5 text-xs text-[#6F6F6F]">{dataLonga(c.created_at)}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#8A8A8A]">
-                      <Store className="h-3 w-3 text-[#C9A962]" />
+                      <Store className="h-3 w-3 text-[#D4A017]" />
                       {c.seller_name ? `Vendido por ${c.seller_name}` : "Vendido pela loja INUKA"}
                       {c.provincia ? ` · ${c.provincia}` : ""}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-[#C9A962]">{formatCurrency(Number(c.total) || 0)}</p>
+                    <p className="text-sm text-[#D4A017]">{formatCurrency(Number(c.total) || 0)}</p>
                     <span
                       className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${estado.cor}`}
                     >
@@ -152,7 +152,7 @@ export default async function ComprasPage() {
                   {c.items.map((it, i) => (
                     <li key={`${c.id}-${i}`} className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 text-sm text-[#D4D4D4]">
-                        <span className="text-[#C9A962]">{it.quantity}×</span> {it.name}
+                        <span className="text-[#D4A017]">{it.quantity}×</span> {it.name}
                         {it.sku && <span className="ml-1 text-[11px] text-[#525252]">{it.sku}</span>}
                       </span>
                       <span className="shrink-0 text-xs text-[#8A8A8A]">

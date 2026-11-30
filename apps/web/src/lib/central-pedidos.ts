@@ -135,7 +135,7 @@ export function corEstado(estado: string): string {
   switch (estado) {
     case "novo":
     case "pending":
-      return "bg-[#2A2410] text-[#E3D5A7]";
+      return "bg-[#2A2410] text-[#FFD76A]";
     case "em_contacto":
     case "em_analise":
     case "confirmed":

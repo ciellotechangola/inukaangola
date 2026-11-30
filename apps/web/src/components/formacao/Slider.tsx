@@ -38,7 +38,7 @@ export function Slider({
           <button
             type="button"
             onClick={() => andar(-1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             aria-label="Anterior"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -46,7 +46,7 @@ export function Slider({
           <button
             type="button"
             onClick={() => andar(1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             aria-label="Seguinte"
           >
             <ChevronRight className="h-4 w-4" />

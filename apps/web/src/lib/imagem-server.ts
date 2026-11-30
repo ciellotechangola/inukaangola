@@ -60,7 +60,7 @@ export async function cartazPng(cartaz: Cartaz): Promise<Buffer> {
   blocos.push({
     linhas: quebrar(tipo, util, 27, 1),
     tamanho: 27,
-    cor: "#C9A962",
+    cor: "#D4A017",
     entrelinha: 34,
     espaco: 0,
   });
@@ -77,7 +77,7 @@ export async function cartazPng(cartaz: Cartaz): Promise<Buffer> {
     blocos.push({
       linhas: quebrar(cartaz.subtitulo, util, 40, 2),
       tamanho: 40,
-      cor: "#C9A962",
+      cor: "#D4A017",
       entrelinha: 52,
       espaco: 22,
     });
@@ -127,8 +127,8 @@ export async function cartazPng(cartaz: Cartaz): Promise<Buffer> {
     </linearGradient>
   </defs>
   <rect width="${L}" height="${A}" fill="url(#fundo)"/>
-  <rect x="0" y="0" width="${L}" height="10" fill="#C9A962"/>
-  <text x="${M}" y="140" fill="#C9A962" font-family="DejaVu Sans, Liberation Sans, Helvetica, Arial, sans-serif" font-size="30" letter-spacing="10">INUKA</text>
+  <rect x="0" y="0" width="${L}" height="10" fill="#D4A017"/>
+  <text x="${M}" y="140" fill="#D4A017" font-family="DejaVu Sans, Liberation Sans, Helvetica, Arial, sans-serif" font-size="30" letter-spacing="10">INUKA</text>
   <rect x="${M}" y="172" width="70" height="2" fill="#3A3A3A"/>
   ${textos.join("\n  ")}
   <rect x="${M}" y="${A - 120}" width="${util}" height="1" fill="#242424"/>

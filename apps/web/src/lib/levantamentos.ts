@@ -28,8 +28,8 @@ export const ROTULO_ESTADO: Record<EstadoLevantamento, string> = {
 
 /** Selo por estado — dourado para o que está em curso, verde só quando pago. */
 export const COR_ESTADO: Record<EstadoLevantamento, string> = {
-  pendente: "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]",
-  aprovado: "border-[#4A3F1F] bg-[#241E0E] text-[#E3D5A7]",
+  pendente: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
+  aprovado: "border-[#4A3F1F] bg-[#241E0E] text-[#FFD76A]",
   em_processamento: "border-[#2A3F4A] bg-[#0E1E24] text-[#7DD3FC]",
   pago: "border-[#1F4D2E] bg-[#0E2417] text-[#22C55E]",
   rejeitado: "border-[#4A2020] bg-[#2A1010] text-[#F87171]",
@@ -143,7 +143,7 @@ export const COR_COMISSAO: Record<EstadoComissao, string> = {
   cancelada: "text-[#F87171]",
   pendente: "text-[#8A8A8A]",
   paga: "text-[#22C55E]",
-  disponivel: "text-[#C9A962]",
+  disponivel: "text-[#D4A017]",
 };
 
 /**

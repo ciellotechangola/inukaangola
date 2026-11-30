@@ -82,7 +82,7 @@ export function TopBar({
     <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-[#1F1F1F] bg-[#0D0D0D] px-2 sm:px-3">
       <Link
         href="/designer"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#C9A962]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#D4A017]"
         aria-label="Voltar aos projetos"
       >
         <ArrowLeft className="h-4.5 w-4.5" />
@@ -93,7 +93,7 @@ export function TopBar({
           value={titulo}
           onChange={(e) => onTitulo(e.target.value)}
           onBlur={onGuardar}
-          className="w-full truncate rounded border border-transparent bg-transparent px-1 py-0.5 text-sm font-medium text-[#F5F5F5] outline-none transition hover:border-[#2A2A2A] focus:border-[#C9A962]"
+          className="w-full truncate rounded border border-transparent bg-transparent px-1 py-0.5 text-sm font-medium text-[#F5F5F5] outline-none transition hover:border-[#2A2A2A] focus:border-[#D4A017]"
           aria-label="Nome do projeto"
         />
         <span className="hidden px-1 text-[10px] text-[#5F5F5F] sm:block">{formato}</span>
@@ -114,7 +114,7 @@ export function TopBar({
           type="button"
           onClick={onAjustar}
           title="Ajustar ao ecrã"
-          className="min-w-12 rounded px-1.5 py-1 text-[11px] text-[#A3A3A3] transition hover:text-[#C9A962]"
+          className="min-w-12 rounded px-1.5 py-1 text-[11px] text-[#A3A3A3] transition hover:text-[#D4A017]"
         >
           {Math.round(zoom * 100)}%
         </button>
@@ -133,7 +133,7 @@ export function TopBar({
       <button
         type="button"
         onClick={onPublicarConteudo}
-        className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#C9A962]/40 px-3 text-xs font-medium text-[#C9A962] transition hover:border-[#C9A962] hover:bg-[#1D1A12] sm:flex"
+        className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#D4A017]/40 px-3 text-xs font-medium text-[#D4A017] transition hover:border-[#D4A017] hover:bg-[#1D1A12] sm:flex"
       >
         <Send className="h-4 w-4" />
         Publicar
@@ -142,7 +142,7 @@ export function TopBar({
       <button
         type="button"
         onClick={onPrevisualizar}
-        className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#2E2E2E] px-3 text-xs font-medium text-[#E5E5E5] transition hover:border-[#C9A962] hover:text-[#C9A962] sm:flex"
+        className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#2E2E2E] px-3 text-xs font-medium text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017] sm:flex"
       >
         <Eye className="h-4 w-4" />
         Pré-visualizar
@@ -151,7 +151,7 @@ export function TopBar({
       <button
         type="button"
         onClick={onExportar}
-        className="flex h-9 items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="flex h-9 items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         <Download className="h-4 w-4" />
         <span className="hidden sm:inline">Exportar</span>
@@ -161,7 +161,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => setMenu((v) => !v)}
-          className="flex h-9 w-8 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#C9A962]"
+          className="flex h-9 w-8 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#D4A017]"
           aria-label="Mais ações"
           aria-expanded={menu}
         >
@@ -244,7 +244,7 @@ function BotaoIcone({
       disabled={disabled}
       title={titulo}
       aria-label={titulo}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#C9A962] disabled:opacity-30 disabled:hover:bg-transparent"
+      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#A3A3A3] transition hover:bg-[#1A1A1A] hover:text-[#D4A017] disabled:opacity-30 disabled:hover:bg-transparent"
     >
       {children}
     </button>

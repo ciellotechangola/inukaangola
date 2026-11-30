@@ -58,7 +58,7 @@ export default function ProvinciaSelect({
         value={valor}
         onChange={(e) => mudar(e.target.value)}
         disabled={desativado || aGravar}
-        className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-50"
+        className="rounded-lg border border-[#404040] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
         aria-label="Província"
       >
         <option value="">Nacional</option>

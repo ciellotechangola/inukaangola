@@ -78,7 +78,7 @@ export default function NovoCliente({
           setAberto(true);
           setErro("");
         }}
-        className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         <UserPlus className="h-4 w-4" />
         Novo cliente
@@ -123,7 +123,7 @@ export default function NovoCliente({
                   <select
                     value={form.provincia_id}
                     onChange={(e) => setForm({ ...form, provincia_id: e.target.value })}
-                    className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                    className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                   >
                     <option value="">Sem província</option>
                     {provincias.map((p) => (
@@ -148,7 +148,7 @@ export default function NovoCliente({
                 type="button"
                 onClick={criar}
                 disabled={ocupado}
-                className="rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                className="rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
               >
                 {ocupado ? "A criar…" : "Criar cliente"}
               </button>
@@ -178,7 +178,7 @@ function Campo({
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+        className="w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
       />
     </label>
   );

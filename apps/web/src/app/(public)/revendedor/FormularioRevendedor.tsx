@@ -24,8 +24,8 @@ import type { Provincia } from "@/lib/provincias";
 type Tipo = "pessoa" | "empresa";
 
 const CAMPO =
-  "w-full rounded-lg border bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] transition placeholder:text-[#4A4A4A] focus:outline-none focus:ring-1";
-const CAMPO_OK = "border-[#2E2E2E] focus:border-[#C9A962] focus:ring-[#C9A962]/25";
+  "w-full rounded-lg border bg-[#111111] px-3.5 py-2.5 text-sm text-[#F5F5F5] transition placeholder:text-[#4A4A4A] focus:outline-none focus:ring-1";
+const CAMPO_OK = "border-[#2E2E2E] focus:border-[#D4A017] focus:ring-[#D4A017]/25";
 const CAMPO_MAU = "border-[#7F1D1D] focus:border-[#EF4444] focus:ring-[#EF4444]/25";
 
 interface Falha {
@@ -187,11 +187,11 @@ export default function FormularioRevendedor({ provincias }: { provincias: Provi
       noValidate
       className="overflow-hidden rounded-2xl border border-[#242424] bg-gradient-to-b from-[#151515] to-[#101010] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)]"
     >
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-[#C9A962]/60 to-transparent" />
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-[#D4A017]/60 to-transparent" />
 
       <div className="p-6 sm:p-8">
         <header>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
             Candidatura
           </p>
           <h2 className="mt-2 text-xl font-light tracking-tight text-[#F5F5F5] sm:text-2xl">
@@ -206,7 +206,7 @@ export default function FormularioRevendedor({ provincias }: { provincias: Provi
         {/* ---------------------------------------------------- TIPO DE REGISTO */}
         <fieldset className="mt-7">
           <legend className="mb-3 flex w-full items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#6F6F6F]">
-            <span className="grid h-5 w-5 place-items-center rounded-full border border-[#333] text-[9px] text-[#C9A962]">
+            <span className="grid h-5 w-5 place-items-center rounded-full border border-[#333] text-[9px] text-[#D4A017]">
               1
             </span>
             Tipo de registo
@@ -233,7 +233,7 @@ export default function FormularioRevendedor({ provincias }: { provincias: Provi
         {/* --------------------------------------------------------- FORMULÁRIO */}
         <div key={tipo} className="fade-in">
           <div className="mt-7 flex items-center gap-2">
-            <span className="grid h-5 w-5 place-items-center rounded-full border border-[#333] text-[9px] text-[#C9A962]">
+            <span className="grid h-5 w-5 place-items-center rounded-full border border-[#333] text-[9px] text-[#D4A017]">
               2
             </span>
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#6F6F6F]">
@@ -410,7 +410,7 @@ export default function FormularioRevendedor({ provincias }: { provincias: Provi
         <button
           type="submit"
           disabled={aEnviar}
-          className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:bg-[#E3D5A7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A962]/50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#111111] transition hover:bg-[#FFD76A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]/50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {aEnviar ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -428,7 +428,7 @@ export default function FormularioRevendedor({ provincias }: { provincias: Provi
           <span>
             Os seus dados são guardados apenas para análise desta solicitação e não são
             partilhados com terceiros. Os campos marcados com{" "}
-            <span className="text-[#C9A962]">*</span> são obrigatórios.
+            <span className="text-[#D4A017]">*</span> são obrigatórios.
           </span>
         </p>
       </div>
@@ -456,15 +456,15 @@ function CartaoTipo({
       role="radio"
       aria-checked={ativo}
       onClick={onClick}
-      className={`group relative flex items-start gap-3 rounded-xl border p-4 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A962]/40 ${
+      className={`group relative flex items-start gap-3 rounded-xl border p-4 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]/40 ${
         ativo
-          ? "border-[#C9A962]/70 bg-[#C9A962]/[0.08] shadow-[0_10px_30px_-18px_rgba(201,169,98,0.8)]"
-          : "border-[#2A2A2A] bg-[#0F0F0F] hover:border-[#C9A962]/40 hover:bg-[#131313]"
+          ? "border-[#D4A017]/70 bg-[#D4A017]/[0.08] shadow-[0_10px_30px_-18px_rgba(212,160,23,0.8)]"
+          : "border-[#2A2A2A] bg-[#0F0F0F] hover:border-[#D4A017]/40 hover:bg-[#131313]"
       }`}
     >
       <span
         className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors duration-300 ${
-          ativo ? "bg-[#C9A962] text-[#0A0A0A]" : "bg-[#1C1C1C] text-[#C9A962]"
+          ativo ? "bg-[#D4A017] text-[#111111]" : "bg-[#1C1C1C] text-[#D4A017]"
         }`}
       >
         {icone}
@@ -473,7 +473,7 @@ function CartaoTipo({
       <span className="min-w-0 flex-1">
         <span
           className={`block text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
-            ativo ? "text-[#E3D5A7]" : "text-[#E5E5E5]"
+            ativo ? "text-[#FFD76A]" : "text-[#E5E5E5]"
           }`}
         >
           {titulo}
@@ -484,10 +484,10 @@ function CartaoTipo({
       <span
         aria-hidden
         className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-all duration-300 ${
-          ativo ? "border-[#C9A962] bg-[#C9A962]" : "border-[#3A3A3A] bg-transparent"
+          ativo ? "border-[#D4A017] bg-[#D4A017]" : "border-[#3A3A3A] bg-transparent"
         }`}
       >
-        {ativo && <Check className="h-2.5 w-2.5 text-[#0A0A0A]" strokeWidth={4} />}
+        {ativo && <Check className="h-2.5 w-2.5 text-[#111111]" strokeWidth={4} />}
       </span>
     </button>
   );
@@ -522,7 +522,7 @@ function Campo({
         <span className="text-[#6F6F6F]">{icone}</span>
         <span>{rotulo}</span>
         {obrigatorio ? (
-          <span className="text-[#C9A962]" aria-label="obrigatório">
+          <span className="text-[#D4A017]" aria-label="obrigatório">
             *
           </span>
         ) : (
@@ -554,14 +554,14 @@ function Confirmacao({
 }) {
   return (
     <div className="fade-in overflow-hidden rounded-2xl border border-[#1F3D2B] bg-gradient-to-b from-[#0F1F16] to-[#0C1810] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)]">
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-[#C9A962]/60 to-transparent" />
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-[#D4A017]/60 to-transparent" />
 
       <div className="p-7 text-center sm:p-9">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-[#C9A962]/40 bg-[#C9A962]/12 text-[#C9A962]">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-[#D4A017]/40 bg-[#D4A017]/12 text-[#D4A017]">
           <Check className="h-7 w-7" strokeWidth={2.5} />
         </span>
 
-        <p className="mt-5 text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="mt-5 text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           {repetido ? "Solicitação já registada" : "Solicitação recebida"}
         </p>
         <h3 className="mt-2 text-xl font-light text-[#F5F5F5]">
@@ -574,13 +574,13 @@ function Confirmacao({
             : "A gestão da sua província vai analisar a solicitação e entrar em contacto pelo número que indicou. Se for aprovada, recebe acesso ao catálogo de grosso."}
         </p>
 
-        <dl className="mx-auto mt-6 max-w-xs divide-y divide-[#1E3A2A] rounded-xl border border-[#1E3A2A] bg-[#0A0A0A]/40 text-left">
+        <dl className="mx-auto mt-6 max-w-xs divide-y divide-[#1E3A2A] rounded-xl border border-[#1E3A2A] bg-[#111111]/40 text-left">
           {referencia && (
             <div className="flex items-center justify-between px-4 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-[#6F6F6F]">
                 Referência
               </dt>
-              <dd className="font-mono text-xs text-[#E3D5A7]">{referencia}</dd>
+              <dd className="font-mono text-xs text-[#FFD76A]">{referencia}</dd>
             </div>
           )}
           <div className="flex items-center justify-between px-4 py-2.5">
@@ -608,7 +608,7 @@ function Confirmacao({
         <button
           type="button"
           onClick={onRecomecar}
-          className="mt-7 text-[11px] text-[#6F6F6F] underline-offset-4 transition hover:text-[#C9A962] hover:underline"
+          className="mt-7 text-[11px] text-[#6F6F6F] underline-offset-4 transition hover:text-[#D4A017] hover:underline"
         >
           Enviar outra solicitação
         </button>

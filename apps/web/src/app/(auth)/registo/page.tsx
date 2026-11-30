@@ -101,7 +101,7 @@ export default function RegisterPage() {
             value={form.full_name}
             onChange={handleChange}
             placeholder="Nome completo"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             required
           />
           <input
@@ -109,7 +109,7 @@ export default function RegisterPage() {
             value={form.phone}
             onChange={handleChange}
             placeholder="Telefone (+244 9xx xxx xxx)"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             required
           />
           <input
@@ -118,20 +118,20 @@ export default function RegisterPage() {
             value={form.email}
             onChange={handleChange}
             placeholder="E-mail (opcional)"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <input
             name="neighborhood"
             value={form.neighborhood}
             onChange={handleChange}
             placeholder="Bairro"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <select
             name="provincia"
             value={form.provincia}
             onChange={handleChange}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           >
             <option value="">Província (opcional)</option>
             {provincias.map((p) => (
@@ -146,7 +146,7 @@ export default function RegisterPage() {
             value={form.password}
             onChange={handleChange}
             placeholder="Palavra-passe"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             required
             minLength={6}
           />
@@ -156,13 +156,13 @@ export default function RegisterPage() {
             value={form.confirmPassword}
             onChange={handleChange}
             placeholder="Confirmar palavra-passe"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-4 py-3 text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             required
           />
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#C9A962] py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+            className="w-full rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {loading ? "A criar..." : "Criar conta"}
           </button>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-[#A3A3A3]">
           Já tem conta?{" "}
-          <Link href="/login" className="text-[#C9A962] hover:underline">
+          <Link href="/login" className="text-[#D4A017] hover:underline">
             Entrar
           </Link>
         </p>

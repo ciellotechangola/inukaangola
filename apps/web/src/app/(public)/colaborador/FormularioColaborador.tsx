@@ -64,7 +64,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
   if (enviado) {
     return (
       <div className="rounded-2xl border border-[#1F3D2B] bg-[#0F1F16] p-8 text-center">
-        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#C9A962]/15 text-[#C9A962]">
+        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#D4A017]/15 text-[#D4A017]">
           <Check className="h-6 w-6" />
         </span>
         <h3 className="text-lg font-medium text-[#F5F5F5]">Candidatura recebida</h3>
@@ -79,7 +79,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
             setProvincia("");
             setMensagem("");
           }}
-          className="mt-6 text-xs text-[#6F6F6F] underline-offset-4 transition hover:text-[#C9A962] hover:underline"
+          className="mt-6 text-xs text-[#6F6F6F] underline-offset-4 transition hover:text-[#D4A017] hover:underline"
         >
           Enviar outra candidatura
         </button>
@@ -106,7 +106,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder="Ex.: Ana Manuel"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -119,7 +119,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
             onChange={(e) => setTelefone(e.target.value)}
             inputMode="tel"
             placeholder="+244 9xx xxx xxx"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -130,7 +130,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
           <select
             value={provincia}
             onChange={(e) => setProvincia(e.target.value)}
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           >
             <option value="">Prefiro indicar depois</option>
             {provincias.map((p) => (
@@ -151,7 +151,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
             rows={3}
             maxLength={800}
             placeholder="Conte-nos onde vende, que produtos lhe interessam, ou o que precisar."
-            className="w-full resize-y rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full resize-y rounded-lg border border-[#333] bg-[#111111] px-3 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
       </div>
@@ -165,7 +165,7 @@ export default function FormularioColaborador({ provincias }: { provincias: Prov
       <button
         type="submit"
         disabled={aEnviar}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-5 py-3 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50 sm:w-auto"
+        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-5 py-3 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50 sm:w-auto"
       >
         <Send className="h-4 w-4" />
         {aEnviar ? "A enviar…" : "Enviar candidatura"}

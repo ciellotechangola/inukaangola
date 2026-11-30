@@ -67,7 +67,7 @@ export default async function FeedClientesPage() {
         <p className="mb-3 text-sm text-[#A3A3A3]">Tem uma dúvida sobre uma publicação?</p>
         <Link
           href="/referencia"
-          className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962]/40 px-4 py-2 text-sm text-[#C9A962] transition hover:bg-[#C9A962]/10"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017]/40 px-4 py-2 text-sm text-[#D4A017] transition hover:bg-[#D4A017]/10"
         >
           <MessageSquare className="h-4 w-4" />
           Falar com a equipa

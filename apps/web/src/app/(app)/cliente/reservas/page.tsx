@@ -127,7 +127,7 @@ export default async function MyReservationsPage() {
                     <span className="text-[#A3A3A3]">
                       Expira em {formatarData(reserva.expires_at)}
                     </span>
-                    <span className="font-medium text-[#C9A962]">{formatCurrency(total)}</span>
+                    <span className="font-medium text-[#D4A017]">{formatCurrency(total)}</span>
                   </div>
                 </article>
               );

@@ -179,7 +179,7 @@ export default function GestaoVendas({
           rotulo="Por confirmar"
           valor={formatCurrency(saldos.totais.pendente)}
           nota={`${vendas.totais.pendentes} à espera de confirmação`}
-          cor="text-[#C9A962]"
+          cor="text-[#D4A017]"
         />
         <Numero
           rotulo="Confirmado"
@@ -191,7 +191,7 @@ export default function GestaoVendas({
           rotulo="Disponível para levantar"
           valor={formatCurrency(saldos.totais.disponivel)}
           nota="comissões — é este o dinheiro que sai"
-          cor="text-[#E3D5A7]"
+          cor="text-[#FFD76A]"
         />
       </div>
 
@@ -221,7 +221,7 @@ export default function GestaoVendas({
               value={procuraColab}
               onChange={(e) => setProcuraColab(e.target.value)}
               placeholder="Nome, telefone ou província"
-              className="w-full rounded-lg border border-[#262626] bg-[#141414] py-2 pl-9 pr-3 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#C9A962]/60 focus:outline-none"
+              className="w-full rounded-lg border border-[#262626] bg-[#141414] py-2 pl-9 pr-3 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#D4A017]/60 focus:outline-none"
             />
           </div>
         </div>
@@ -230,7 +230,7 @@ export default function GestaoVendas({
           <button
             type="button"
             onClick={() => setColaborador(null)}
-            className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#C9A962]/40 bg-[#241E0E] px-3 py-1 text-[11px] text-[#E3D5A7]"
+            className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D4A017]/40 bg-[#241E0E] px-3 py-1 text-[11px] text-[#FFD76A]"
           >
             só as vendas de {saldos.linhas.find((c) => c.seller_id === colaborador)?.nome ?? "—"}
             <X size={11} />
@@ -252,7 +252,7 @@ export default function GestaoVendas({
                     onClick={() => setColaborador(escolhido ? null : c.seller_id)}
                     className={`w-full rounded-xl border px-4 py-3 text-left transition ${
                       escolhido
-                        ? "border-[#C9A962]/60 bg-[#1E1B12]"
+                        ? "border-[#D4A017]/60 bg-[#1E1B12]"
                         : "border-[#262626] bg-[#1A1A1A] hover:border-[#3A3A3A]"
                     }`}
                   >
@@ -276,7 +276,7 @@ export default function GestaoVendas({
                         <Mini
                           rotulo="Por confirmar"
                           valor={c.pendente}
-                          cor={c.pendente > 0 ? "text-[#C9A962]" : "text-[#525252]"}
+                          cor={c.pendente > 0 ? "text-[#D4A017]" : "text-[#525252]"}
                           conta={c.count_pendente}
                         />
                         <Mini
@@ -289,7 +289,7 @@ export default function GestaoVendas({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#232323] pt-2 text-[11px]">
-                      <span className="flex items-center gap-1.5 text-[#E3D5A7]">
+                      <span className="flex items-center gap-1.5 text-[#FFD76A]">
                         <Wallet size={11} />
                         pode levantar {formatCurrency(c.disponivel)}
                       </span>
@@ -338,7 +338,7 @@ export default function GestaoVendas({
                   onClick={() => setFiltro(chave)}
                   className={`rounded-md px-3 py-1.5 text-[11px] transition ${
                     filtro === chave
-                      ? "bg-[#C9A962] font-semibold text-[#0A0A0A]"
+                      ? "bg-[#D4A017] font-semibold text-[#111111]"
                       : "text-[#A3A3A3] hover:text-[#E5E5E5]"
                   }`}
                 >
@@ -352,7 +352,7 @@ export default function GestaoVendas({
                 value={procuraVenda}
                 onChange={(e) => setProcuraVenda(e.target.value)}
                 placeholder="Referência ou colaborador"
-                className="w-full rounded-lg border border-[#262626] bg-[#141414] py-2 pl-9 pr-3 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#C9A962]/60 focus:outline-none"
+                className="w-full rounded-lg border border-[#262626] bg-[#141414] py-2 pl-9 pr-3 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#D4A017]/60 focus:outline-none"
               />
             </div>
           </div>
@@ -473,7 +473,7 @@ function LinhaVenda({
   return (
     <li
       className={`overflow-hidden rounded-xl border bg-[#1A1A1A] transition ${
-        aberta ? "border-[#C9A962]/45" : "border-[#262626]"
+        aberta ? "border-[#D4A017]/45" : "border-[#262626]"
       }`}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
@@ -483,7 +483,7 @@ function LinhaVenda({
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
         >
           {aberta ? (
-            <ChevronDown size={14} className="shrink-0 text-[#C9A962]" />
+            <ChevronDown size={14} className="shrink-0 text-[#D4A017]" />
           ) : (
             <ChevronRight size={14} className="shrink-0 text-[#525252]" />
           )}
@@ -522,7 +522,7 @@ function LinhaVenda({
               type="button"
               onClick={onConfirmar}
               disabled={aConfirmar}
-              className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-semibold text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aConfirmar ? (
                 <Clock3 size={12} className="animate-pulse" />
@@ -644,7 +644,7 @@ function DetalheVenda({
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 placeholder="Motivo da reabertura (fica no histórico)"
-                className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#1A1A1A] px-3 py-1.5 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#C9A962]/60 focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#1A1A1A] px-3 py-1.5 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#D4A017]/60 focus:outline-none"
               />
               <button
                 type="button"

@@ -159,25 +159,25 @@ export default async function ConteudosPage({
               recebe, e é lá que está a lista de quem reagiu. */}
           <Link
             href="/vendedor/comunicados"
-            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
           >
             Ver Feed Inuka
           </Link>
           <Link
             href="/cliente/conteudo"
-            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
           >
             Ver Feed Clientes
           </Link>
           <Link
             href="/gerente/conteudos/novo?tipo=comunicado"
-            className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+            className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
           >
             <Plus className="h-3.5 w-3.5" /> Nova publicação
           </Link>
           <Link
             href="/designer"
-            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-semibold text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
           >
             <PenLine className="h-3.5 w-3.5" /> Criar no estúdio
           </Link>
@@ -244,7 +244,7 @@ function Mini({ rotulo, valor, cor }: { rotulo: string; valor: number; cor?: str
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-lg font-medium" style={{ color: cor ?? "#C9A962" }}>
+      <p className="text-lg font-medium" style={{ color: cor ?? "#D4A017" }}>
         {valor}
       </p>
     </div>
@@ -269,8 +269,8 @@ function Filtro({
         pequeno ? "text-[10px]" : "text-xs"
       } ${
         ativo
-          ? "border-[#C9A962] bg-[#1D1A12] text-[#C9A962]"
-          : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#C9A962]/40 hover:text-[#C9A962]"
+          ? "border-[#D4A017] bg-[#1D1A12] text-[#D4A017]"
+          : "border-[#2A2A2A] text-[#A3A3A3] hover:border-[#D4A017]/40 hover:text-[#D4A017]"
       }`}
     >
       {etiqueta}

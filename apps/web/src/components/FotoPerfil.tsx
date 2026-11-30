@@ -127,13 +127,13 @@ export default function FotoPerfil({
     <div className={compacto ? "flex items-center gap-2" : "flex flex-col items-center gap-2"}>
       <div className={`group relative ${dimensao} shrink-0`}>
         <div
-          className={`flex ${dimensao} items-center justify-center overflow-hidden rounded-full border border-[#C9A962]/40 bg-[#0A0A0A]`}
+          className={`flex ${dimensao} items-center justify-center overflow-hidden rounded-full border border-[#D4A017]/40 bg-[#111111]`}
         >
           {mostrar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mostrar} alt={nome} className="h-full w-full object-cover" />
           ) : (
-            <span className={`${texto} font-medium tracking-wide text-[#C9A962]`}>
+            <span className={`${texto} font-medium tracking-wide text-[#D4A017]`}>
               {iniciais(nome)}
             </span>
           )}
@@ -145,7 +145,7 @@ export default function FotoPerfil({
             onClick={() => inputRef.current?.click()}
             disabled={ocupado}
             aria-label="Alterar fotografia"
-            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#333] bg-[#1A1A1A] text-[#A3A3A3] transition hover:border-[#C9A962] hover:text-[#C9A962] disabled:opacity-50"
+            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#333] bg-[#1A1A1A] text-[#A3A3A3] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:opacity-50"
           >
             {ocupado ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
           </button>
@@ -158,7 +158,7 @@ export default function FotoPerfil({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={ocupado}
-            className="text-[#6F6F6F] transition hover:text-[#C9A962] disabled:opacity-50"
+            className="text-[#6F6F6F] transition hover:text-[#D4A017] disabled:opacity-50"
           >
             {url ? "Trocar fotografia" : "Carregar fotografia"}
           </button>

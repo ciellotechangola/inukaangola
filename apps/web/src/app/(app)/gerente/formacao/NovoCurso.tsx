@@ -57,7 +57,7 @@ export function NovoCurso({ categorias }: { categorias: CategoriaFormacao[] }) {
       <button
         type="button"
         onClick={() => void abrir()}
-        className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         <Plus className="h-3.5 w-3.5" /> Novo curso
       </button>
@@ -159,7 +159,7 @@ export function NovoCurso({ categorias }: { categorias: CategoriaFormacao[] }) {
               type="checkbox"
               checked={publicar}
               onChange={(e) => setPublicar(e.target.checked)}
-              className="h-3.5 w-3.5 accent-[#C9A962]"
+              className="h-3.5 w-3.5 accent-[#D4A017]"
             />
             Publicar já (sem aulas, aparece vazio aos colaboradores)
           </label>
@@ -171,7 +171,7 @@ export function NovoCurso({ categorias }: { categorias: CategoriaFormacao[] }) {
           <button
             type="button"
             onClick={() => setAberto(false)}
-            className="rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#C9A962]/50"
+            className="rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#D4A017]/50"
           >
             Cancelar
           </button>
@@ -179,7 +179,7 @@ export function NovoCurso({ categorias }: { categorias: CategoriaFormacao[] }) {
             type="button"
             onClick={() => void submeter()}
             disabled={!titulo.trim() || aGuardar}
-            className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] disabled:opacity-40"
           >
             {aGuardar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
             Criar curso
@@ -191,7 +191,7 @@ export function NovoCurso({ categorias }: { categorias: CategoriaFormacao[] }) {
 }
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#2A2A2A] bg-[#111] px-2.5 py-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#C9A962]";
+  "w-full rounded-lg border border-[#2A2A2A] bg-[#111] px-2.5 py-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#D4A017]";
 
 function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (

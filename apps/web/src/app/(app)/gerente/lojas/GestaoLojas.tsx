@@ -18,7 +18,7 @@ import {
 const PATCH = "supabase/PATCH_LOJAS.sql";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none disabled:opacity-60";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none disabled:opacity-60";
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
 function texto(valor: number | null): string {
@@ -78,7 +78,7 @@ export default function GestaoLojas({
               setAviso("");
               setErro("");
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962]/40 px-3 py-1.5 text-xs text-[#C9A962] transition hover:bg-[#C9A962]/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/40 px-3 py-1.5 text-xs text-[#D4A017] transition hover:bg-[#D4A017]/10"
           >
             <Plus className="h-3.5 w-3.5" /> Nova loja
           </button>
@@ -137,7 +137,7 @@ export default function GestaoLojas({
                     }}
                     className="flex items-center gap-2 text-left"
                   >
-                    <Store className="h-3.5 w-3.5 shrink-0 text-[#C9A962]" />
+                    <Store className="h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                     <span>
                       <span className="block text-[#F5F5F5]">{l.nome}</span>
                       <span className="block font-mono text-[10px] text-[#525252]">
@@ -151,7 +151,7 @@ export default function GestaoLojas({
                 <td className="px-4 py-3 text-[#A3A3A3]">{l.provincia ?? "—"}</td>
                 <td className="px-4 py-3 text-[#A3A3A3]">{l.manager ?? "—"}</td>
                 <td className="px-4 py-3 text-right text-[#A3A3A3]">{l.stock_unidades} un.</td>
-                <td className="px-4 py-3 text-right text-[#C9A962]">
+                <td className="px-4 py-3 text-right text-[#D4A017]">
                   {formatCurrency(l.vendas)}
                 </td>
                 <td className="px-4 py-3 text-right">
@@ -174,7 +174,7 @@ export default function GestaoLojas({
                       setErro("");
                       setAviso("");
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] text-[#8A8A8A] hover:text-[#C9A962]"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#8A8A8A] hover:text-[#D4A017]"
                   >
                     <Pencil className="h-3 w-3" /> Abrir
                   </button>
@@ -215,7 +215,7 @@ export default function GestaoLojas({
 
 function Valor({ valor, manual }: { valor: number; manual: boolean }) {
   return (
-    <span className={manual ? "text-[#C9A962]" : "text-[#A3A3A3]"}>
+    <span className={manual ? "text-[#D4A017]" : "text-[#A3A3A3]"}>
       {formatCurrency(valor)}
       {manual && <span className="ml-1 text-[9px] uppercase text-[#6F6F6F]">escrito</span>}
     </span>
@@ -311,11 +311,11 @@ function EditorLoja({
   }
 
   return (
-    <section className="rounded-xl border border-[#C9A962]/30 bg-[#141414] p-6">
+    <section className="rounded-xl border border-[#D4A017]/30 bg-[#141414] p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-medium text-[#F5F5F5]">
-            <Store className="h-4 w-4 text-[#C9A962]" />
+            <Store className="h-4 w-4 text-[#D4A017]" />
             {loja.nome}
             <span className="font-mono text-[11px] text-[#525252]">{loja.codigo}</span>
           </h2>
@@ -337,7 +337,7 @@ function EditorLoja({
           <button
             type="button"
             onClick={onFechar}
-            className="rounded-lg border border-[#333] p-1.5 text-[#8A8A8A] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="rounded-lg border border-[#333] p-1.5 text-[#8A8A8A] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             aria-label="Fechar"
           >
             <X className="h-3.5 w-3.5" />
@@ -367,9 +367,9 @@ function EditorLoja({
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] uppercase tracking-wider ${
                     escrito
-                      ? "bg-[#C9A962]/15 text-[#C9A962]"
+                      ? "bg-[#D4A017]/15 text-[#D4A017]"
                       : ind.manual !== null
-                        ? "bg-[#C9A962]/10 text-[#C9A962]"
+                        ? "bg-[#D4A017]/10 text-[#D4A017]"
                         : "bg-[#262626] text-[#8A8A8A]"
                   }`}
                 >
@@ -393,7 +393,7 @@ function EditorLoja({
                   {ind.manual !== null && (
                     <>
                       {" · escrito: "}
-                      <span className="text-[#C9A962]">{formatCurrency(ind.manual)}</span>
+                      <span className="text-[#D4A017]">{formatCurrency(ind.manual)}</span>
                     </>
                   )}
                 </p>
@@ -403,7 +403,7 @@ function EditorLoja({
                       <button
                         type="button"
                         onClick={() => usarAutomatico(c.chave)}
-                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#C9A962] hover:underline"
+                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
                       >
                         Automático
                       </button>
@@ -412,7 +412,7 @@ function EditorLoja({
                       <button
                         type="button"
                         onClick={() => copiarAutomatico(c.chave)}
-                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#C9A962] hover:underline"
+                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
                       >
                         Copiar automático
                       </button>
@@ -442,7 +442,7 @@ function EditorLoja({
               type="button"
               onClick={guardar}
               disabled={aGravar || !porGuardar}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#D9BC7A] disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#D9BC7A] disabled:opacity-40"
             >
               <Check className="h-3.5 w-3.5" />
               {aGravar ? "A guardar…" : "Guardar valores"}
@@ -451,7 +451,7 @@ function EditorLoja({
               type="button"
               onClick={repor}
               disabled={aGravar}
-              className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-40"
+              className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-40"
             >
               Repor no automático
             </button>
@@ -464,7 +464,7 @@ function EditorLoja({
           <button
             type="button"
             onClick={() => setAEditarDados(true)}
-            className="text-xs text-[#8A8A8A] underline-offset-2 hover:text-[#C9A962] hover:underline"
+            className="text-xs text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
           >
             Editar dados da loja (código, nome, província, gerente)
           </button>
@@ -565,7 +565,7 @@ function DadosLoja({
         <button
           type="button"
           onClick={onFechar}
-          className="rounded-lg border border-[#333] p-1.5 text-[#8A8A8A] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          className="rounded-lg border border-[#333] p-1.5 text-[#8A8A8A] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           aria-label="Fechar"
         >
           <X className="h-3.5 w-3.5" />
@@ -681,7 +681,7 @@ function DadosLoja({
           type="checkbox"
           checked={ativo}
           onChange={(e) => setAtivo(e.target.checked)}
-          className="h-3.5 w-3.5 accent-[#C9A962]"
+          className="h-3.5 w-3.5 accent-[#D4A017]"
         />
         Loja activa
       </label>
@@ -691,7 +691,7 @@ function DadosLoja({
           type="button"
           onClick={guardar}
           disabled={aGravar || codigo.trim() === "" || nome.trim() === ""}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#D9BC7A] disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#D9BC7A] disabled:opacity-40"
         >
           <Check className="h-3.5 w-3.5" />
           {aGravar ? "A guardar…" : loja ? "Guardar dados" : "Criar loja"}
@@ -699,7 +699,7 @@ function DadosLoja({
         <button
           type="button"
           onClick={onFechar}
-          className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
         >
           Cancelar
         </button>

@@ -56,10 +56,10 @@ export default function TaxaComissao({
   }
 
   return (
-    <div className="rounded-xl border border-[#C9A962]/30 bg-gradient-to-br from-[#1A1A1A] to-[#121212] p-5">
+    <div className="rounded-xl border border-[#D4A017]/30 bg-gradient-to-br from-[#1A1A1A] to-[#121212] p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 rounded-lg bg-[#C9A962]/10 p-2 text-[#C9A962]">
+          <span className="mt-0.5 rounded-lg bg-[#D4A017]/10 p-2 text-[#D4A017]">
             <Percent className="h-4 w-4" />
           </span>
           <div>
@@ -78,7 +78,7 @@ export default function TaxaComissao({
             <span className="mb-1 block text-[11px] uppercase tracking-wide text-[#6F6F6F]">
               Taxa
             </span>
-            <div className="flex items-center gap-1 rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 focus-within:border-[#C9A962]">
+            <div className="flex items-center gap-1 rounded-lg border border-[#404040] bg-[#111111] px-3 focus-within:border-[#D4A017]">
               <input
                 type="number"
                 min={0}
@@ -95,7 +95,7 @@ export default function TaxaComissao({
           <button
             onClick={gravar}
             disabled={aGravar}
-            className="rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+            className="rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {aGravar ? "A gravar…" : "Gravar taxa"}
           </button>
@@ -107,7 +107,7 @@ export default function TaxaComissao({
           type="checkbox"
           checked={recalcular}
           onChange={(e) => setRecalcular(e.target.checked)}
-          className="mt-0.5 h-3.5 w-3.5 accent-[#C9A962]"
+          className="mt-0.5 h-3.5 w-3.5 accent-[#D4A017]"
         />
         <span>
           Recalcular também as comissões <strong className="text-[#A3A3A3]">por pagar</strong> de

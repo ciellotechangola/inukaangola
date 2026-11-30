@@ -55,7 +55,7 @@ export default async function SellerSalesPage() {
   return (
     <>
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+        <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
           ← Área do colaborador
         </Link>
         <h1 className="mb-2 text-3xl font-light text-[#F5F5F5]">Histórico de vendas</h1>
@@ -73,7 +73,7 @@ export default async function SellerSalesPage() {
             </div>
             <div className="rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
               <p className="text-[10px] uppercase tracking-wide text-[#8A7A3F]">Por confirmar</p>
-              <p className="mt-1 text-lg text-[#C9A962]">{formatCurrency(porConfirmar)}</p>
+              <p className="mt-1 text-lg text-[#D4A017]">{formatCurrency(porConfirmar)}</p>
             </div>
             <div className="rounded-xl border border-[#1F4D2E] bg-[#0E2417]/60 p-4">
               <p className="text-[10px] uppercase tracking-wide text-[#3F7A54]">Confirmado</p>
@@ -87,7 +87,7 @@ export default async function SellerSalesPage() {
             <p className="text-[#A3A3A3]">Ainda não registou vendas.</p>
             <Link
               href="/vendedor/vendas/registar"
-              className="mt-6 inline-flex rounded-lg bg-[#C9A962] px-6 py-2.5 font-medium text-[#0A0A0A]"
+              className="mt-6 inline-flex rounded-lg bg-[#D4A017] px-6 py-2.5 font-medium text-[#111111]"
             >
               Registar venda
             </Link>
@@ -111,7 +111,7 @@ export default async function SellerSalesPage() {
                         {anulada ? "Anulada" : ROTULO_PAGAMENTO[sale.payment_status]}
                       </span>
                     </div>
-                    <span className="text-[#C9A962]">{formatCurrency(Number(sale.total_amount))}</span>
+                    <span className="text-[#D4A017]">{formatCurrency(Number(sale.total_amount))}</span>
                   </div>
                   <p className="mb-2 text-xs text-[#525252]">
                     {new Date(sale.created_at).toLocaleString("pt-PT")} ·{" "}

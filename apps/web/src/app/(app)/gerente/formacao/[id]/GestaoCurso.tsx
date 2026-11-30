@@ -40,7 +40,7 @@ interface CursoBase {
 }
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#2A2A2A] bg-[#111] px-2.5 py-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#C9A962]";
+  "w-full rounded-lg border border-[#2A2A2A] bg-[#111] px-2.5 py-2 text-xs text-[#E5E5E5] outline-none placeholder:text-[#5F5F5F] focus:border-[#D4A017]";
 
 export function GestaoCurso({
   curso,
@@ -243,7 +243,7 @@ export function GestaoCurso({
                 placeholder="https://… ou carregue um ficheiro"
               />
             </label>
-            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#C9A962] transition hover:border-[#C9A962]/50">
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4A017] transition hover:border-[#D4A017]/50">
               {aCarregarCapa ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
@@ -278,7 +278,7 @@ export function GestaoCurso({
             type="button"
             onClick={() => void salvar()}
             disabled={aGuardar || !form.title.trim()}
-            className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] disabled:opacity-40"
           >
             {aGuardar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             Guardar
@@ -299,7 +299,7 @@ export function GestaoCurso({
               setNova(true);
               setAberta(null);
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-[11px] text-[#D4D4D4] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             <Plus className="h-3 w-3" /> Nova aula
           </button>
@@ -338,7 +338,7 @@ export function GestaoCurso({
                   type="button"
                   onClick={() => void mover(aula, -1)}
                   disabled={i === 0}
-                  className="p-1 text-[#6F6F6F] hover:text-[#C9A962] disabled:opacity-25"
+                  className="p-1 text-[#6F6F6F] hover:text-[#D4A017] disabled:opacity-25"
                   aria-label="Subir"
                 >
                   <ArrowUp className="h-3 w-3" />
@@ -347,7 +347,7 @@ export function GestaoCurso({
                   type="button"
                   onClick={() => void mover(aula, 1)}
                   disabled={i === aulas.length - 1}
-                  className="p-1 text-[#6F6F6F] hover:text-[#C9A962] disabled:opacity-25"
+                  className="p-1 text-[#6F6F6F] hover:text-[#D4A017] disabled:opacity-25"
                   aria-label="Descer"
                 >
                   <ArrowDown className="h-3 w-3" />
@@ -552,7 +552,7 @@ function FormularioAula({
 
             {tipo !== "link" && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#C9A962] transition hover:border-[#C9A962]/50">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[11px] text-[#D4A017] transition hover:border-[#D4A017]/50">
                   {aCarregar ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
@@ -601,7 +601,7 @@ function FormularioAula({
           type="button"
           onClick={() => void salvar()}
           disabled={!titulo.trim() || aGuardar}
-          className="flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-semibold text-[#0A0A0A] disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] disabled:opacity-40"
         >
           {aGuardar ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
           Guardar aula

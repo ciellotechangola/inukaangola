@@ -144,7 +144,7 @@ export function CorrigirVendas({
   return (
     <section className="mb-6 rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
       <h2 className="mb-1 flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-        <Pencil className="h-4 w-4 text-[#C9A962]" />
+        <Pencil className="h-4 w-4 text-[#D4A017]" />
         Corrigir vendas
       </h2>
       <p className="mb-4 text-[11px] text-[#6F6F6F]">
@@ -163,7 +163,7 @@ export function CorrigirVendas({
         </p>
       )}
       {falhaLeitura && (
-        <p className="mb-3 rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#E3D5A7]">
+        <p className="mb-3 rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#FFD76A]">
           {falhaLeitura}
         </p>
       )}
@@ -188,7 +188,7 @@ export function CorrigirVendas({
                     onClick={() => abrir(v)}
                     className="flex min-w-0 flex-1 items-center gap-2 text-left"
                   >
-                    <span className="font-mono text-[11px] tracking-wide text-[#C9A962]">
+                    <span className="font-mono text-[11px] tracking-wide text-[#D4A017]">
                       {v.reference}
                     </span>
                     <span className="text-[10px] text-[#6F6F6F]">
@@ -258,7 +258,7 @@ export function CorrigirVendas({
                                     [l.id]: { ...estado, qtd: e.target.value },
                                   })
                                 }
-                                className="col-span-3 rounded border border-[#333] bg-[#0A0A0A] px-2 py-1 text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none sm:col-span-2"
+                                className="col-span-3 rounded border border-[#333] bg-[#111111] px-2 py-1 text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none sm:col-span-2"
                                 aria-label="Quantidade"
                               />
                               <input
@@ -272,10 +272,10 @@ export function CorrigirVendas({
                                     [l.id]: { ...estado, preco: e.target.value },
                                   })
                                 }
-                                className="col-span-5 rounded border border-[#333] bg-[#0A0A0A] px-2 py-1 text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none sm:col-span-3"
+                                className="col-span-5 rounded border border-[#333] bg-[#111111] px-2 py-1 text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none sm:col-span-3"
                                 aria-label="Preço unitário"
                               />
-                              <span className="col-span-4 text-right text-[#C9A962] sm:col-span-3">
+                              <span className="col-span-4 text-right text-[#D4A017] sm:col-span-3">
                                 {formatCurrency(total)}
                               </span>
                             </div>
@@ -290,7 +290,7 @@ export function CorrigirVendas({
                             type="button"
                             onClick={() => guardar(v)}
                             disabled={ocupada === v.id || cancelada}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-1.5 text-[11px] font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
                           >
                             {ocupada === v.id && <Loader2 className="h-3 w-3 animate-spin" />}
                             {cancelada ? "Venda anulada" : "Guardar correcção"}

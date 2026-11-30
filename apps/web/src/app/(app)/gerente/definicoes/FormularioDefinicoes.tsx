@@ -19,7 +19,7 @@ import {
 } from "@/lib/entrega";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
@@ -301,7 +301,7 @@ export default function FormularioDefinicoes({
       {/* ----------------------------------------------------------- entrega */}
       <section className="rounded-xl border border-[#262626] bg-[#141414] p-5">
         <h2 className="mb-1 flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-          <Truck className="h-4 w-4 text-[#C9A962]" />
+          <Truck className="h-4 w-4 text-[#D4A017]" />
           Taxa de entrega
         </h2>
         <p className="mb-4 text-[11px] leading-relaxed text-[#6F6F6F]">
@@ -353,7 +353,7 @@ export default function FormularioDefinicoes({
                   key={p.slug}
                   className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs transition ${
                     marcada
-                      ? "bg-[#C9A962]/10 text-[#C9A962]"
+                      ? "bg-[#D4A017]/10 text-[#D4A017]"
                       : "text-[#A3A3A3] hover:bg-[#1A1A1A]"
                   }`}
                 >
@@ -361,7 +361,7 @@ export default function FormularioDefinicoes({
                     type="checkbox"
                     checked={marcada}
                     onChange={() => alternarGratis(p.slug)}
-                    className="accent-[#C9A962]"
+                    className="accent-[#D4A017]"
                   />
                   {p.nome}
                 </label>
@@ -370,7 +370,7 @@ export default function FormularioDefinicoes({
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-[#C9A962]/25 bg-[#0F0F0F] p-3">
+        <div className="mt-4 rounded-lg border border-[#D4A017]/25 bg-[#0F0F0F] p-3">
           <p className="text-[10px] uppercase tracking-wider text-[#6F6F6F]">Como o cliente vê</p>
           <p className="mt-1 text-xs text-[#E5E5E5]">
             {resumoEntrega(entregaPrevia, nomesGratis)}
@@ -402,7 +402,7 @@ export default function FormularioDefinicoes({
         <button
           type="submit"
           disabled={aGravar}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           {aGravar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           {aGravar ? "A guardar…" : "Guardar definições"}
@@ -411,7 +411,7 @@ export default function FormularioDefinicoes({
           href="/download"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs text-[#A3A3A3] transition hover:text-[#C9A962]"
+          className="inline-flex items-center gap-1.5 text-xs text-[#A3A3A3] transition hover:text-[#D4A017]"
         >
           <ExternalLink className="h-3.5 w-3.5" /> Ver a área de download
         </a>
@@ -425,7 +425,7 @@ function LinhaLink({ url, directo }: { url: string; directo: string | null }) {
   if (!url.trim()) return null;
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[#5F5F5F]">
-      <span className="text-[#C9A962]">{origemDoLink(url)}</span>
+      <span className="text-[#D4A017]">{origemDoLink(url)}</span>
       {directo && directo !== url.trim() ? (
         <span className="truncate">→ descarrega por {directo.slice(0, 60)}…</span>
       ) : (

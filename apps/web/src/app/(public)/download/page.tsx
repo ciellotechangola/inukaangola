@@ -57,7 +57,7 @@ export default async function DownloadPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-14">
-      <p className="mb-4 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.28em] text-[#C9A962]">
+      <p className="mb-4 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.28em] text-[#D4A017]">
         <Sparkles className="h-3.5 w-3.5" />
         Aplicações INUKA
       </p>
@@ -75,7 +75,7 @@ export default async function DownloadPage() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#3A3324] bg-[#1A1710]">
-                <Smartphone className="h-5 w-5 text-[#C9A962]" />
+                <Smartphone className="h-5 w-5 text-[#D4A017]" />
               </span>
               <div>
                 <h2 className="text-lg font-light text-[#F5F5F5]">Android</h2>
@@ -97,7 +97,7 @@ export default async function DownloadPage() {
                 href={androidLink}
                 download
                 rel="noopener"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-5 py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-5 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 <Download className="h-4 w-4" />
                 Descarregar APK
@@ -117,7 +117,7 @@ export default async function DownloadPage() {
                 href={whatsappHref(defs.telefones[0])}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-semibold text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-semibold text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
               >
                 Pedir por WhatsApp
               </a>
@@ -126,15 +126,15 @@ export default async function DownloadPage() {
 
           <ol className="mt-5 space-y-2 border-t border-[#242424] pt-4 text-[11px] leading-relaxed text-[#7A7A7A]">
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">1.</span> Toque em «Descarregar APK». O ficheiro vai
+              <span className="text-[#D4A017]">1.</span> Toque em «Descarregar APK». O ficheiro vai
               para as transferências do telemóvel.
             </li>
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">2.</span> Abra-o. Se o Android avisar que a origem não
+              <span className="text-[#D4A017]">2.</span> Abra-o. Se o Android avisar que a origem não
               é conhecida, permita a instalação para o browser ou gestor de ficheiros.
             </li>
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">3.</span> Instalar. A aplicação fica com o ícone
+              <span className="text-[#D4A017]">3.</span> Instalar. A aplicação fica com o ícone
               INUKA no ecrã principal.
             </li>
           </ol>
@@ -145,7 +145,7 @@ export default async function DownloadPage() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#3A3324] bg-[#1A1710]">
-                <Apple className="h-5 w-5 text-[#C9A962]" />
+                <Apple className="h-5 w-5 text-[#D4A017]" />
               </span>
               <div>
                 <h2 className="text-lg font-light text-[#F5F5F5]">iPhone</h2>
@@ -167,7 +167,7 @@ export default async function DownloadPage() {
                 href={iosDescarrega ?? iosLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] px-5 py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] px-5 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 <Download className="h-4 w-4" />
                 Instalar no iPhone
@@ -180,7 +180,7 @@ export default async function DownloadPage() {
           ) : (
             <div className="mt-6 rounded-lg border border-[#333] bg-[#111] p-4">
               <p className="flex items-center gap-2 text-sm text-[#E5E5E5]">
-                <Share2 className="h-4 w-4 text-[#C9A962]" />
+                <Share2 className="h-4 w-4 text-[#D4A017]" />
                 Adicionar ao ecrã principal
               </p>
               <p className="mt-2 text-[11px] leading-relaxed text-[#7A7A7A]">
@@ -193,14 +193,14 @@ export default async function DownloadPage() {
 
           <ol className="mt-5 space-y-2 border-t border-[#242424] pt-4 text-[11px] leading-relaxed text-[#7A7A7A]">
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">1.</span> Use o Safari — no Chrome do iPhone a opção
+              <span className="text-[#D4A017]">1.</span> Use o Safari — no Chrome do iPhone a opção
               «Adicionar ao ecrã principal» não aparece.
             </li>
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">2.</span> Toque no botão Partilhar, na barra de baixo.
+              <span className="text-[#D4A017]">2.</span> Toque no botão Partilhar, na barra de baixo.
             </li>
             <li className="flex gap-2">
-              <span className="text-[#C9A962]">3.</span> Escolha «Adicionar ao ecrã principal» e
+              <span className="text-[#D4A017]">3.</span> Escolha «Adicionar ao ecrã principal» e
               confirme.
             </li>
           </ol>
@@ -227,7 +227,7 @@ export default async function DownloadPage() {
           },
         ].map(({ Icone, titulo, texto }) => (
           <div key={titulo} className="rounded-xl border border-[#242424] bg-[#121212] p-4">
-            <Icone className="h-4 w-4 text-[#C9A962]" />
+            <Icone className="h-4 w-4 text-[#D4A017]" />
             <p className="mt-2 text-sm text-[#E5E5E5]">{titulo}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#6F6F6F]">{texto}</p>
           </div>
@@ -244,13 +244,13 @@ export default async function DownloadPage() {
         <div className="flex flex-wrap gap-2">
           <a
             href={telHref(defs.telefones[0])}
-            className="rounded-lg border border-[#C9A962] px-4 py-2 text-xs font-semibold text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+            className="rounded-lg border border-[#D4A017] px-4 py-2 text-xs font-semibold text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
           >
             {defs.telefones[0]}
           </a>
           <a
             href={mailHref(defs.email)}
-            className="rounded-lg border border-[#333] px-4 py-2 text-xs text-[#D4D4D4] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+            className="rounded-lg border border-[#333] px-4 py-2 text-xs text-[#D4D4D4] transition hover:border-[#D4A017] hover:text-[#D4A017]"
           >
             {defs.email}
           </a>
@@ -259,7 +259,7 @@ export default async function DownloadPage() {
 
       <p className="mt-8 text-xs text-[#525252]">
         Prefere usar no browser?{" "}
-        <Link href="/catalogo" className="text-[#C9A962] hover:underline">
+        <Link href="/catalogo" className="text-[#D4A017] hover:underline">
           Ver catálogo
           <ArrowRight className="ml-1 inline h-3 w-3" />
         </Link>

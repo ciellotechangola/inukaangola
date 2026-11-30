@@ -122,7 +122,7 @@ export default async function RelatoriosPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -140,8 +140,8 @@ export default async function RelatoriosPage({
               href={`/gerente/relatorios?periodo=${p}`}
               className={`rounded-full border px-3 py-1 text-xs transition ${
                 chave === p
-                  ? "border-[#C9A962] text-[#C9A962]"
-                  : "border-[#333] text-[#8A8A8A] hover:border-[#C9A962]/60 hover:text-[#C9A962]"
+                  ? "border-[#D4A017] text-[#D4A017]"
+                  : "border-[#333] text-[#8A8A8A] hover:border-[#D4A017]/60 hover:text-[#D4A017]"
               }`}
             >
               {PERIODOS[p].etiqueta}
@@ -160,7 +160,7 @@ export default async function RelatoriosPage({
         {cartoes.map((c) => (
           <div key={c.label} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
             <p className="mb-1 text-xs uppercase tracking-wide text-[#525252]">{c.label}</p>
-            <p className="text-xl font-medium text-[#C9A962]">{c.valor}</p>
+            <p className="text-xl font-medium text-[#D4A017]">{c.valor}</p>
             {c.delta ? (
               <p className={`mt-1 text-xs ${c.delta.positiva ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
                 {c.delta.texto} vs. período anterior
@@ -189,7 +189,7 @@ export default async function RelatoriosPage({
                   <tr key={s.seller} className="border-t border-[#1F1F1F]">
                     <td className="py-2 text-[#E5E5E5]">{s.seller}</td>
                     <td className="py-2 text-right text-[#A3A3A3]">{s.sales}</td>
-                    <td className="py-2 text-right text-[#C9A962]">
+                    <td className="py-2 text-right text-[#D4A017]">
                       {formatCurrency(Number(s.value))}
                     </td>
                   </tr>
@@ -218,7 +218,7 @@ export default async function RelatoriosPage({
                   <tr key={p.name} className="border-t border-[#1F1F1F]">
                     <td className="py-2 text-[#E5E5E5]">{p.name}</td>
                     <td className="py-2 text-right text-[#A3A3A3]">{p.units}</td>
-                    <td className="py-2 text-right text-[#C9A962]">
+                    <td className="py-2 text-right text-[#D4A017]">
                       {formatCurrency(Number(p.value))}
                     </td>
                   </tr>
@@ -247,7 +247,7 @@ export default async function RelatoriosPage({
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[#262626]">
-                      <div className="h-full rounded-full bg-[#C9A962]" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-[#D4A017]" style={{ width: `${pct}%` }} />
                     </div>
                   </li>
                 );

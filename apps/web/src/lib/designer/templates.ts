@@ -20,11 +20,11 @@ import {
 
 type Seed = Omit<DesignTemplate, "id"> & { id: string };
 
-const OURO = "#C9A962";
-const OURO_CLARO = "#E3D5A7";
+const OURO = "#D4A017";
+const OURO_CLARO = "#FFD76A";
 const BRANCO = "#F5F5F5";
 const CINZA = "#A3A3A3";
-const PRETO = "#0A0A0A";
+const PRETO = "#111111";
 
 function fundo(color: string): PageBackground {
   return { ...FUNDO_PADRAO, type: "solid", color };
@@ -134,10 +134,10 @@ function pagina(nome: string, background: PageBackground, elements: DesignPage["
 
 // ---------------------------------------------------------------------------
 
-const promocao = pagina("Promoção", gradiente("#0A0A0A", "#241E10", 150), [
+const promocao = pagina("Promoção", gradiente("#111111", "#241E10", 150), [
   forma("rect", 48, 48, 984, 984, {
     fill: "transparent",
-    stroke: "rgba(201,169,98,0.45)",
+    stroke: "rgba(212,160,23,0.45)",
     strokeWidth: 2,
     radius: 8,
   }),
@@ -169,7 +169,7 @@ const promocao = pagina("Promoção", gradiente("#0A0A0A", "#241E10", 150), [
 
 const produto = pagina("Produto", fundo(PRETO), [
   forma("ellipse", 240, 120, 600, 600, {
-    fill: "rgba(201,169,98,0.12)",
+    fill: "rgba(212,160,23,0.12)",
     stroke: OURO,
     strokeWidth: 3,
   }),
@@ -194,7 +194,7 @@ const produto = pagina("Produto", fundo(PRETO), [
   }),
 ]);
 
-const story = pagina("Story", gradiente("#120F08", "#0A0A0A", 200), [
+const story = pagina("Story", gradiente("#120F08", "#111111", 200), [
   forma("rect", 0, 0, 1080, 1920, { fill: "transparent", stroke: "transparent" }),
   icone("badge-percent", 460, 260, 160, OURO),
   t(80, 520, 920, 320, "PROMOÇÃO\nDA SEMANA", {
@@ -253,10 +253,10 @@ const formacao = pagina("Formação", fundo("#111111"), [
   }),
 ]);
 
-const aviso = pagina("Aviso", fundo("#0A0A0A"), [
+const aviso = pagina("Aviso", fundo("#111111"), [
   forma("rect", 60, 60, 960, 960, {
-    fill: "rgba(201,169,98,0.06)",
-    stroke: "rgba(201,169,98,0.35)",
+    fill: "rgba(212,160,23,0.06)",
+    stroke: "rgba(212,160,23,0.35)",
     strokeWidth: 2,
     radius: 24,
   }),
@@ -287,7 +287,7 @@ const aviso = pagina("Aviso", fundo("#0A0A0A"), [
 ]);
 
 const flyer = pagina("Flyer", fundo("#0D0D0D"), [
-  forma("rect", 0, 0, 1240, 420, { fill: "rgba(201,169,98,0.14)" }),
+  forma("rect", 0, 0, 1240, 420, { fill: "rgba(212,160,23,0.14)" }),
   t(90, 110, 900, 60, "INUKA ANGOLA", {
     fontSize: 32,
     fontWeight: 600,
@@ -320,7 +320,7 @@ const flyer = pagina("Flyer", fundo("#0D0D0D"), [
   }),
   t(90, 1010, 700, 60, "+244 900 000 000", { fontSize: 34, fontWeight: 500 }),
   t(90, 1070, 800, 60, "inukaangolaa@gmail.com", { fontSize: 34, fontWeight: 400, color: CINZA }),
-  forma("rect", 0, 1554, 1240, 200, { fill: "rgba(201,169,98,0.14)" }),
+  forma("rect", 0, 1554, 1240, 200, { fill: "rgba(212,160,23,0.14)" }),
   t(90, 1620, 1060, 60, "ALWAYS WITH YOU", {
     fontSize: 30,
     fontWeight: 600,
@@ -330,7 +330,7 @@ const flyer = pagina("Flyer", fundo("#0D0D0D"), [
   }),
 ]);
 
-const capa = pagina("Capa", gradiente("#1A1509", "#0A0A0A", 120), [
+const capa = pagina("Capa", gradiente("#1A1509", "#111111", 120), [
   icone("sparkles", 70, 60, 52),
   t(140, 66, 700, 50, "INUKA", {
     fontSize: 28,

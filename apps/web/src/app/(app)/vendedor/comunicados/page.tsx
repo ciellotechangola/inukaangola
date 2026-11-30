@@ -43,14 +43,14 @@ export default async function FeedInukaPage() {
         <nav className="flex gap-2 text-xs">
           <Link
             href="/vendedor/comunicados"
-            className="rounded-lg border border-[#C9A962] px-3 py-1.5 text-[#C9A962]"
+            className="rounded-lg border border-[#D4A017] px-3 py-1.5 text-[#D4A017]"
           >
             Feed Inuka
           </Link>
           {profile.role !== "store_seller" && (
             <Link
               href="/vendedor/formacao"
-              className="rounded-lg border border-[#333] px-3 py-1.5 text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+              className="rounded-lg border border-[#333] px-3 py-1.5 text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
             >
               Formação
             </Link>

@@ -189,8 +189,8 @@ export function novoId(): string {
 
 export const FUNDO_PADRAO: PageBackground = {
   type: "solid",
-  color: "#0A0A0A",
-  from: "#0A0A0A",
+  color: "#111111",
+  from: "#111111",
   to: "#1A1A1A",
   angle: 160,
 };
@@ -242,7 +242,7 @@ export function novoShape(shape: ShapeKind = "rect", over: Partial<ShapeElement>
     w: 360,
     h: 360,
     shape,
-    fill: "#C9A962",
+    fill: "#D4A017",
     stroke: "transparent",
     strokeWidth: 0,
     radius: shape === "rect" ? 16 : 0,
@@ -280,7 +280,7 @@ export function novoIcone(name: string, over: Partial<IconElement> = {}): IconEl
     y: 120,
     w: 120,
     h: 120,
-    color: "#C9A962",
+    color: "#D4A017",
     strokeWidth: 1.6,
     ...over,
   };
@@ -380,7 +380,7 @@ function normalizarElemento(raw: Partial<DesignElement>): DesignElement {
       ...comum,
       type: "icon",
       name: ic.name || "sparkles",
-      color: ic.color || "#C9A962",
+      color: ic.color || "#D4A017",
       strokeWidth: num(ic.strokeWidth, 1.6),
     };
   }
@@ -391,7 +391,7 @@ function normalizarElemento(raw: Partial<DesignElement>): DesignElement {
     ...comum,
     type: "shape",
     shape: kinds.includes(s.shape as ShapeKind) ? (s.shape as ShapeKind) : "rect",
-    fill: s.fill || "#C9A962",
+    fill: s.fill || "#D4A017",
     stroke: s.stroke || "transparent",
     strokeWidth: num(s.strokeWidth, 0),
     radius: num(s.radius, 0),

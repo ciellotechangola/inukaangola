@@ -16,7 +16,7 @@ export type EstadoPedido =
   | "cancelado";
 
 export const ESTADOS: Record<EstadoPedido, { rotulo: string; cor: string }> = {
-  novo: { rotulo: "Novo", cor: "bg-[#2A2410] text-[#E3D5A7]" },
+  novo: { rotulo: "Novo", cor: "bg-[#2A2410] text-[#FFD76A]" },
   em_analise: { rotulo: "Em análise", cor: "bg-blue-950/60 text-blue-200" },
   cotado: { rotulo: "Cotado", cor: "bg-indigo-950/60 text-indigo-200" },
   aprovado: { rotulo: "Aprovado", cor: "bg-emerald-950/60 text-emerald-200" },

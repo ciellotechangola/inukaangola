@@ -26,7 +26,7 @@ export const DESCRICAO_TIPO: Record<TipoDespesa, string> = {
 /** Selo do tipo — dourado para investimento, cinza para despesa corrente. */
 export const COR_TIPO: Record<TipoDespesa, string> = {
   despesa: "border-[#333333] bg-[#161616] text-[#A3A3A3]",
-  investimento: "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]",
+  investimento: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
 };
 
 export const CATEGORIAS = [
@@ -65,7 +65,7 @@ export const ROTULO_ESTADO_DESPESA: Record<EstadoDespesa, string> = {
 };
 
 export const COR_ESTADO_DESPESA: Record<EstadoDespesa, string> = {
-  pendente: "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]",
+  pendente: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
   paga: "border-[#1F4D2E] bg-[#0E2417] text-[#22C55E]",
   anulada: "border-[#333333] bg-[#161616] text-[#6F6F6F]",
 };

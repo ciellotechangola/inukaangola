@@ -145,7 +145,7 @@ export default function Balcao({
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
             placeholder="Procurar produto por nome ou SKU"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] py-2.5 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] py-2.5 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </div>
 
@@ -163,7 +163,7 @@ export default function Balcao({
                   {p.sku ?? "sem SKU"} · {p.disponivel} un.
                 </span>
               </span>
-              <span className="shrink-0 text-sm text-[#C9A962]">{formatCurrency(p.price)}</span>
+              <span className="shrink-0 text-sm text-[#D4A017]">{formatCurrency(p.price)}</span>
             </button>
           ))}
         </div>
@@ -204,7 +204,7 @@ export default function Balcao({
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => mudar(l.produto.id, -1)}
-                      className="rounded border border-[#333] p-1 text-[#A3A3A3] hover:border-[#C9A962]"
+                      className="rounded border border-[#333] p-1 text-[#A3A3A3] hover:border-[#D4A017]"
                       aria-label="Diminuir"
                     >
                       <Minus className="h-3 w-3" />
@@ -214,13 +214,13 @@ export default function Balcao({
                     </span>
                     <button
                       onClick={() => mudar(l.produto.id, 1)}
-                      className="rounded border border-[#333] p-1 text-[#A3A3A3] hover:border-[#C9A962]"
+                      className="rounded border border-[#333] p-1 text-[#A3A3A3] hover:border-[#D4A017]"
                       aria-label="Aumentar"
                     >
                       <Plus className="h-3 w-3" />
                     </button>
                   </div>
-                  <span className="text-sm text-[#C9A962]">
+                  <span className="text-sm text-[#D4A017]">
                     {formatCurrency(l.produto.price * l.quantidade)}
                   </span>
                 </div>
@@ -231,14 +231,14 @@ export default function Balcao({
 
         <div className="mb-3 flex items-baseline justify-between border-t border-[#262626] pt-3">
           <span className="text-sm text-[#A3A3A3]">Total</span>
-          <span className="text-lg font-medium text-[#C9A962]">{formatCurrency(total)}</span>
+          <span className="text-lg font-medium text-[#D4A017]">{formatCurrency(total)}</span>
         </div>
 
         <div className="space-y-2">
           <select
             value={pagamento}
             onChange={(e) => setPagamento(e.target.value)}
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           >
             {PAGAMENTOS.map((p) => (
               <option key={p.valor} value={p.valor}>
@@ -251,13 +251,13 @@ export default function Balcao({
             onChange={(e) => setTelefone(e.target.value)}
             placeholder="Telefone do cliente (opcional)"
             inputMode="tel"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <input
             value={notas}
             onChange={(e) => setNotas(e.target.value)}
             placeholder="Nota (opcional)"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </div>
 

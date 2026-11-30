@@ -29,7 +29,7 @@ import type {
 type Aba = "candidaturas" | "revendedores" | "pedidos" | "precos";
 
 const COR_CANDIDATURA: Record<string, string> = {
-  novo: "bg-[#2A2410] text-[#E3D5A7]",
+  novo: "bg-[#2A2410] text-[#FFD76A]",
   em_contacto: "bg-blue-950/60 text-blue-200",
   aprovado: "bg-green-950/60 text-green-200",
   recusado: "bg-red-950/60 text-red-200",
@@ -44,7 +44,7 @@ const ROTULO_CANDIDATURA: Record<string, string> = {
 
 const COR_REVENDEDOR: Record<string, string> = {
   activo: "bg-green-950/60 text-green-200",
-  suspenso: "bg-[#2A2410] text-[#E3D5A7]",
+  suspenso: "bg-[#2A2410] text-[#FFD76A]",
   encerrado: "bg-red-950/60 text-red-200",
 };
 
@@ -146,12 +146,12 @@ export default function GestaoRevendedores({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {c.tipo === "empresa" ? (
-                      <Building2 className="h-4 w-4 text-[#C9A962]" />
+                      <Building2 className="h-4 w-4 text-[#D4A017]" />
                     ) : (
-                      <User className="h-4 w-4 text-[#C9A962]" />
+                      <User className="h-4 w-4 text-[#D4A017]" />
                     )}
                     <p className="font-medium text-[#F5F5F5]">{c.nome}</p>
-                    <span className="rounded-full border border-[#C9A962]/30 bg-[#C9A962]/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#E3D5A7]">
+                    <span className="rounded-full border border-[#D4A017]/30 bg-[#D4A017]/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#FFD76A]">
                       {c.tipo === "empresa" ? "Empresarial" : "Individual"}
                     </span>
                     <span
@@ -166,7 +166,7 @@ export default function GestaoRevendedores({
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8A8A8A]">
                     <a
                       href={`tel:${c.telefone}`}
-                      className="inline-flex items-center gap-1 text-[#C9A962] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#D4A017] hover:underline"
                     >
                       <Phone className="h-3 w-3" />
                       {c.telefone}
@@ -201,7 +201,7 @@ export default function GestaoRevendedores({
                   )}
 
                   {c.resposta && (
-                    <p className="mt-2 max-w-xl whitespace-pre-line rounded-lg border-l-2 border-[#C9A962]/50 bg-[#141414] p-3 text-xs leading-relaxed text-[#C9A962]">
+                    <p className="mt-2 max-w-xl whitespace-pre-line rounded-lg border-l-2 border-[#D4A017]/50 bg-[#141414] p-3 text-xs leading-relaxed text-[#D4A017]">
                       <span className="mb-1 block text-[9px] uppercase tracking-[0.12em] text-[#6F6F6F]">
                         Resposta registada
                       </span>
@@ -215,7 +215,7 @@ export default function GestaoRevendedores({
                     <button
                       type="button"
                       onClick={() => decidir(c.id, "em_contacto")}
-                      className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                      className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                     >
                       Em contacto
                     </button>
@@ -298,7 +298,7 @@ export default function GestaoRevendedores({
                       </p>
                     )}
                   </div>
-                  <p className="text-lg font-light text-[#C9A962]">
+                  <p className="text-lg font-light text-[#D4A017]">
                     {formatCurrency(p.valor_estimado)}
                   </p>
                 </div>
@@ -370,9 +370,9 @@ function FichaRevendedor({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {revendedor.tipo === "empresa" ? (
-              <Building2 className="h-4 w-4 text-[#C9A962]" />
+              <Building2 className="h-4 w-4 text-[#D4A017]" />
             ) : (
-              <User className="h-4 w-4 text-[#C9A962]" />
+              <User className="h-4 w-4 text-[#D4A017]" />
             )}
             <p className="font-medium text-[#F5F5F5]">{revendedor.nome}</p>
             <span
@@ -386,7 +386,7 @@ function FichaRevendedor({
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[#8A8A8A]">
             <a
               href={`tel:${revendedor.telefone}`}
-              className="inline-flex items-center gap-1 text-[#C9A962] hover:underline"
+              className="inline-flex items-center gap-1 text-[#D4A017] hover:underline"
             >
               <Phone className="h-3 w-3" />
               {revendedor.telefone}
@@ -407,7 +407,7 @@ function FichaRevendedor({
               onChange={(e) => setDesconto(e.target.value)}
               inputMode="decimal"
               placeholder="tabela"
-              className="w-20 rounded-lg border border-[#333] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+              className="w-20 rounded-lg border border-[#333] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
             />
           </label>
 
@@ -417,7 +417,7 @@ function FichaRevendedor({
               value={minimo}
               onChange={(e) => setMinimo(e.target.value)}
               inputMode="numeric"
-              className="w-20 rounded-lg border border-[#333] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="w-20 rounded-lg border border-[#333] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             />
           </label>
 
@@ -425,7 +425,7 @@ function FichaRevendedor({
             type="button"
             onClick={() => guardar()}
             disabled={aGuardar}
-            className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {aGuardar ? "…" : "Guardar"}
           </button>
@@ -512,7 +512,7 @@ function RespostaCandidatura({
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className="inline-flex items-center gap-1.5 text-[11px] text-[#8A8A8A] transition hover:text-[#C9A962]"
+          className="inline-flex items-center gap-1.5 text-[11px] text-[#8A8A8A] transition hover:text-[#D4A017]"
         >
           <MessageSquare className="h-3 w-3" />
           {resposta ? "Editar resposta" : "Responder / registar nota"}
@@ -527,7 +527,7 @@ function RespostaCandidatura({
               id={`estado-${id}`}
               value={estado}
               onChange={(e) => setEstado(e.target.value)}
-              className="rounded-lg border border-[#333] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#333] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             >
               <option value="novo">nova</option>
               <option value="em_contacto">em contacto</option>
@@ -542,7 +542,7 @@ function RespostaCandidatura({
             rows={2}
             maxLength={1000}
             placeholder="O que foi dito ao candidato. Fica registado com data e autor."
-            className="w-full resize-y rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full resize-y rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
 
           <div className="mt-2 flex gap-2">
@@ -550,7 +550,7 @@ function RespostaCandidatura({
               type="button"
               onClick={guardar}
               disabled={aGuardar}
-              className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGuardar ? "…" : "Registar"}
             </button>
@@ -591,8 +591,8 @@ function Separador({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${
         ativo
-          ? "border-[#C9A962]/60 bg-[#C9A962]/10 text-[#C9A962]"
-          : "border-[#333] text-[#A3A3A3] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          ? "border-[#D4A017]/60 bg-[#D4A017]/10 text-[#D4A017]"
+          : "border-[#333] text-[#A3A3A3] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
       }`}
     >
       {icone}
@@ -600,7 +600,7 @@ function Separador({
       {typeof contagem === "number" && contagem > 0 && (
         <span
           className={`rounded-full px-1.5 py-0.5 text-[9px] ${
-            ativo ? "bg-[#C9A962] text-[#0A0A0A]" : "bg-[#262626] text-[#A3A3A3]"
+            ativo ? "bg-[#D4A017] text-[#111111]" : "bg-[#262626] text-[#A3A3A3]"
           }`}
         >
           {contagem}

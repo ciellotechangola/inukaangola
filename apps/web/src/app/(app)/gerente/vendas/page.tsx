@@ -35,7 +35,7 @@ export default async function VendasPage() {
   if (saldosRes.error || vendasRes.error) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10">
-        <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+        <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
           ← Painel de gestão
         </Link>
         <h1 className="mb-2 text-3xl font-light text-[#F5F5F5]">Vendas e saldos</h1>
@@ -62,7 +62,7 @@ export default async function VendasPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -75,7 +75,7 @@ export default async function VendasPage() {
         </div>
         <Link
           href="/gerente/vendas/registar"
-          className="rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+          className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A]"
         >
           REGISTAR VENDA
         </Link>

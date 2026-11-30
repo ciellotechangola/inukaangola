@@ -65,7 +65,7 @@ export default function AcoesPedido({
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value as EstadoPedido)}
-            className="rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           >
             {RESPOSTA.map((s) => (
               <option key={s} value={s}>
@@ -82,7 +82,7 @@ export default function AcoesPedido({
             onChange={(e) => setResposta(e.target.value)}
             placeholder="Ex.: 5 un. a 5 500 Kz, entrega em 3 dias."
             maxLength={800}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -90,7 +90,7 @@ export default function AcoesPedido({
           type="button"
           onClick={guardar}
           disabled={aGuardar}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
           {aGuardar ? "A guardar…" : "Responder"}

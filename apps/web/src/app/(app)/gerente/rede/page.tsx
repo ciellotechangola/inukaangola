@@ -100,19 +100,19 @@ export default async function RedeDeVendedoresPage() {
     <main className="mx-auto max-w-6xl px-4 py-10">
       <Link
         href="/gerente"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] transition hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] transition hover:text-[#D4A017]"
       >
         ← Painel de gestão
       </Link>
 
       <header className="mb-6">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           INUKA Angola · grosso e revenda
         </p>
         <h1 className="mt-2 text-3xl font-light text-[#F5F5F5]">Rede de vendedores</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#A3A3A3]">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A962]/30 bg-[#C9A962]/5 px-3 py-1 text-[11px] text-[#C9A962]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C9A962]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A017]/30 bg-[#D4A017]/5 px-3 py-1 text-[11px] text-[#D4A017]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D4A017]" />
             {ambito}
           </span>
           <span className="text-xs text-[#6F6F6F]">
@@ -122,7 +122,7 @@ export default async function RedeDeVendedoresPage() {
       </header>
 
       {emFalta && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0029 — cole{" "}
           <code className="font-mono text-xs">supabase/PATCH_REDE_REVENDEDORES.sql</code> no SQL
           Editor do Supabase. Até lá esta página fica vazia.
@@ -144,7 +144,7 @@ export default async function RedeDeVendedoresPage() {
       ) : (
         <p className="rounded-xl border border-[#262626] bg-[#141414] p-6 text-sm text-[#8A8A8A]">
           Sem dados da rede. Ainda não há revendedores registados — aprove uma candidatura em{" "}
-          <Link href="/gerente/revendedores" className="text-[#C9A962] hover:underline">
+          <Link href="/gerente/revendedores" className="text-[#D4A017] hover:underline">
             Revendedores e grosso
           </Link>
           .

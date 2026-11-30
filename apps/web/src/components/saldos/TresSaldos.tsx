@@ -41,7 +41,7 @@ export default function TresSaldos({
           <Clock3 size={11} />
           Saldo pendente
         </p>
-        <p className="mt-1 text-lg font-medium text-[#C9A962]">
+        <p className="mt-1 text-lg font-medium text-[#D4A017]">
           {formatCurrency(saldo.vendas.pendente)}
         </p>
         <p className="mt-1 text-[11px] leading-snug text-[#8A7A3F]">

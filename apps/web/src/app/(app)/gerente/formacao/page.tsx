@@ -102,7 +102,7 @@ export default async function GestaoFormacaoPage() {
       chave: "media",
       rotulo: "Progresso médio",
       alinhar: "direita",
-      celula: (l) => <span className="text-xs text-[#C9A962]">{l.media_pct}%</span>,
+      celula: (l) => <span className="text-xs text-[#D4A017]">{l.media_pct}%</span>,
     },
     {
       chave: "acoes",
@@ -111,7 +111,7 @@ export default async function GestaoFormacaoPage() {
       celula: (l) => (
         <Link
           href={`/gerente/formacao/${l.id}`}
-          className="inline-flex items-center gap-1 rounded border border-[#2A2A2A] px-2 py-1 text-[10px] text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+          className="inline-flex items-center gap-1 rounded border border-[#2A2A2A] px-2 py-1 text-[10px] text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
         >
           <Pencil className="h-3 w-3" /> Editar
         </Link>

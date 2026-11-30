@@ -99,7 +99,7 @@ export default function AcoesVendedor({ id, regiao, comissao }: Props) {
             value={regiaoEdit}
             onChange={(e) => setRegiaoEdit(e.target.value)}
             placeholder="Região"
-            className="w-28 rounded-lg border border-[#404040] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-28 rounded-lg border border-[#404040] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
           <input
             value={comissaoEdit}
@@ -107,13 +107,13 @@ export default function AcoesVendedor({ id, regiao, comissao }: Props) {
             inputMode="decimal"
             placeholder="empresa"
             title="Percentagem. Vazio = taxa da empresa."
-            className="w-20 rounded-lg border border-[#404040] bg-[#0A0A0A] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-20 rounded-lg border border-[#404040] bg-[#111111] px-2 py-1 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
           <button
             onClick={guardar}
             disabled={ocupado}
             aria-label="Guardar"
-            className="rounded-lg border border-[#C9A962] px-2 py-1 text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A] disabled:opacity-50"
+            className="rounded-lg border border-[#D4A017] px-2 py-1 text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111] disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
           </button>
@@ -128,7 +128,7 @@ export default function AcoesVendedor({ id, regiao, comissao }: Props) {
       {erro && <span className="text-[11px] text-[#DC2626]">{erro}</span>}
       <button
         onClick={() => setAberto(true)}
-        className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+        className="rounded-lg border border-[#333] px-3 py-1 text-xs text-[#A3A3A3] transition hover:border-[#D4A017] hover:text-[#D4A017]"
       >
         Editar
       </button>

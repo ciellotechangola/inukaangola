@@ -50,11 +50,11 @@ export function MinhasTarefas({ tarefas }: { tarefas: Tarefa[] }) {
     <section className="mb-6 rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-          <ListTodo className="h-4 w-4 text-[#C9A962]" />
+          <ListTodo className="h-4 w-4 text-[#D4A017]" />
           As minhas tarefas
         </h2>
         {porFazer.length > 0 && (
-          <span className="rounded-full border border-[#C9A962]/40 bg-[#1D1A12] px-2 py-0.5 text-[10px] text-[#C9A962]">
+          <span className="rounded-full border border-[#D4A017]/40 bg-[#1D1A12] px-2 py-0.5 text-[10px] text-[#D4A017]">
             {porFazer.length} por fazer
           </span>
         )}
@@ -90,7 +90,7 @@ export function MinhasTarefas({ tarefas }: { tarefas: Tarefa[] }) {
                   onClick={() => concluir(t)}
                   disabled={ocupada === t.id}
                   title="Marcar como concluída"
-                  className="mt-0.5 shrink-0 text-[#4A4A4A] transition hover:text-[#C9A962] disabled:opacity-40"
+                  className="mt-0.5 shrink-0 text-[#4A4A4A] transition hover:text-[#D4A017] disabled:opacity-40"
                 >
                   {ocupada === t.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -135,7 +135,7 @@ export function MinhasTarefas({ tarefas }: { tarefas: Tarefa[] }) {
                   type="button"
                   onClick={() => concluir(t)}
                   disabled={ocupada === t.id}
-                  className="shrink-0 rounded-lg border border-[#C9A962]/40 px-2.5 py-1.5 text-[10px] text-[#C9A962] transition hover:bg-[#C9A962]/10 disabled:opacity-40"
+                  className="shrink-0 rounded-lg border border-[#D4A017]/40 px-2.5 py-1.5 text-[10px] text-[#D4A017] transition hover:bg-[#D4A017]/10 disabled:opacity-40"
                 >
                   Concluir
                 </button>

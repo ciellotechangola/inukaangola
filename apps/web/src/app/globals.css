@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --inuka-gold: #C9A962;
-  --inuka-gold-light: #E3D5A7;
-  --inuka-dark: #0A0A0A;
+  --inuka-gold: #D4A017;
+  --inuka-gold-light: #FFD76A;
+  --inuka-dark: #111111;
   --inuka-charcoal: #1A1A1A;
   --inuka-surface: #262626;
   --inuka-text: #F5F5F5;

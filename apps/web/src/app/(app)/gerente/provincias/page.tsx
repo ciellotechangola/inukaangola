@@ -74,7 +74,7 @@ export default async function ProvinciasPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -138,7 +138,7 @@ export default async function ProvinciasPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right text-[#C9A962]">
+                    <td className="px-4 py-3 text-right text-[#D4A017]">
                       {formatCurrency(Number(l.vendas_valor))}
                     </td>
                     <td className="px-4 py-3 text-right text-[#A3A3A3]">{l.encomendas_count}</td>
@@ -175,7 +175,7 @@ function Kpi({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
       <p className="mb-1 text-xs uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-xl font-medium text-[#C9A962]">{valor}</p>
+      <p className="text-xl font-medium text-[#D4A017]">{valor}</p>
     </div>
   );
 }

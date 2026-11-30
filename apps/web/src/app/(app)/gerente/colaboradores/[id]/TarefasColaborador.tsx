@@ -136,7 +136,7 @@ export function TarefasColaborador({
             setACriar((v) => !v);
             limpar();
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962]/50 px-3 py-2 text-xs text-[#C9A962] transition hover:bg-[#C9A962]/10"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/50 px-3 py-2 text-xs text-[#D4A017] transition hover:bg-[#D4A017]/10"
         >
           <Plus className="h-3.5 w-3.5" /> Atribuir tarefa
         </button>
@@ -159,7 +159,7 @@ export function TarefasColaborador({
         </p>
       )}
       {falhaLeitura && !erro && (
-        <p className="mt-3 rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#E3D5A7]">
+        <p className="mt-3 rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#FFD76A]">
           {falhaLeitura}
         </p>
       )}
@@ -174,7 +174,7 @@ export function TarefasColaborador({
                 onChange={(e) => setForm({ ...form, titulo: e.target.value })}
                 maxLength={140}
                 placeholder="Ex.: Entregar o BI actualizado na delegação"
-                className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+                className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
               />
             </label>
 
@@ -185,7 +185,7 @@ export function TarefasColaborador({
                 onChange={(e) => setForm({ ...form, descricao: e.target.value })}
                 rows={3}
                 placeholder="O que conta como feito, onde, com quem…"
-                className="w-full resize-y rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm leading-relaxed text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+                className="w-full resize-y rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm leading-relaxed text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
               />
             </label>
 
@@ -195,7 +195,7 @@ export function TarefasColaborador({
                 type="date"
                 value={form.prazo}
                 onChange={(e) => setForm({ ...form, prazo: e.target.value })}
-                className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               />
             </label>
 
@@ -206,7 +206,7 @@ export function TarefasColaborador({
                 onChange={(e) =>
                   setForm({ ...form, prioridade: e.target.value as PrioridadeTarefa })
                 }
-                className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+                className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               >
                 {PRIORIDADES.map((p) => (
                   <option key={p.key} value={p.key}>
@@ -222,7 +222,7 @@ export function TarefasColaborador({
               type="button"
               onClick={criar}
               disabled={aGuardar}
-              className="rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGuardar ? "A atribuir…" : "Atribuir"}
             </button>
@@ -262,7 +262,7 @@ export function TarefasColaborador({
                     onClick={() => mudarEstado(t, feita ? "pendente" : "concluida")}
                     disabled={ocupada === t.id}
                     title={feita ? "Voltar a abrir" : "Marcar como concluída"}
-                    className="mt-0.5 shrink-0 text-[#C9A962] transition hover:text-[#E3D5A7] disabled:opacity-40"
+                    className="mt-0.5 shrink-0 text-[#D4A017] transition hover:text-[#FFD76A] disabled:opacity-40"
                   >
                     {ocupada === t.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -310,7 +310,7 @@ export function TarefasColaborador({
                         onClick={() => mudarEstado(t, "pendente")}
                         disabled={ocupada === t.id}
                         title="Reabrir"
-                        className="rounded p-1.5 text-[#6F6F6F] transition hover:bg-[#1D1D1D] hover:text-[#C9A962] disabled:opacity-40"
+                        className="rounded p-1.5 text-[#6F6F6F] transition hover:bg-[#1D1D1D] hover:text-[#D4A017] disabled:opacity-40"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                       </button>

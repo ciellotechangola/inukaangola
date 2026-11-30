@@ -101,22 +101,22 @@ export default async function ReferenciaPage() {
       </div>
 
       {erroEsquema && (
-        <div className="mb-6 rounded-lg border border-[#C9A962]/40 bg-[#C9A962]/10 p-3 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 p-3 text-sm text-[#FFD76A]">
           {AVISO_PATCH_PROVINCIAL}
         </div>
       )}
 
-      <div className="mb-6 rounded-2xl border border-[#C9A962]/30 bg-gradient-to-br from-[#1A1A1A] to-[#121212] p-6">
+      <div className="mb-6 rounded-2xl border border-[#D4A017]/30 bg-gradient-to-br from-[#1A1A1A] to-[#121212] p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A8A8A]">
               Código de referência
             </p>
-            <p className="mt-1 font-mono text-2xl tracking-[0.08em] text-[#C9A962]">
+            <p className="mt-1 font-mono text-2xl tracking-[0.08em] text-[#D4A017]">
               {profile.referencia ?? "—"}
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-[#C9A962]/30 px-4 py-2 text-xs text-[#C9A962]">
+          <div className="flex items-center gap-2 rounded-full border border-[#D4A017]/30 px-4 py-2 text-xs text-[#D4A017]">
             <BadgeCheck className="h-4 w-4" />
             {provincia ? provincia.codigo : "NAC"}
           </div>
@@ -185,24 +185,24 @@ export default async function ReferenciaPage() {
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
           <Link
             href="/vendedor/clientes"
-            className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6 transition hover:border-[#C9A962]/50"
+            className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6 transition hover:border-[#D4A017]/50"
           >
             <p className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-wide text-[#525252]">
               <Users className="h-3.5 w-3.5" /> Clientes na carteira
             </p>
-            <p className="text-xl font-medium text-[#C9A962]">{carteira.clientes}</p>
+            <p className="text-xl font-medium text-[#D4A017]">{carteira.clientes}</p>
             <p className="mt-1 text-[11px] text-[#6F6F6F]">
               Abrir, acrescentar e contactar →
             </p>
           </Link>
           <Link
             href="/vendedor/vendas"
-            className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6 transition hover:border-[#C9A962]/50"
+            className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6 transition hover:border-[#D4A017]/50"
           >
             <p className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-wide text-[#525252]">
               <Wallet className="h-3.5 w-3.5" /> Total vendido
             </p>
-            <p className="text-xl font-medium text-[#C9A962]">{formatCurrency(carteira.vendido)}</p>
+            <p className="text-xl font-medium text-[#D4A017]">{formatCurrency(carteira.vendido)}</p>
             <p className="mt-1 text-[11px] text-[#6F6F6F]">Ver histórico de vendas →</p>
           </Link>
         </div>
@@ -211,21 +211,21 @@ export default async function ReferenciaPage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href={painel}
-          className="rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+          className="rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-medium text-[#111111] transition hover:bg-[#FFD76A]"
         >
           Continuar para o painel
         </Link>
         {profile.role === "seller" && (
           <Link
             href="/vendedor/clientes"
-            className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+            className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
           >
             A minha carteira
           </Link>
         )}
         <Link
           href="/catalogo"
-          className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+          className="rounded-lg border border-[#404040] px-5 py-2.5 text-sm text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
         >
           Ver catálogo
         </Link>
@@ -260,7 +260,7 @@ function Campo({
             <a
               key={t}
               href={telHref(t)}
-              className="whitespace-nowrap transition hover:text-[#C9A962]"
+              className="whitespace-nowrap transition hover:text-[#D4A017]"
             >
               {t}
             </a>

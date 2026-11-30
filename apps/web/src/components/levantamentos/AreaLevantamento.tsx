@@ -47,7 +47,7 @@ const PATCH = "supabase/PATCH_DESPESAS_INVESTIMENTO.sql";
 type Destino = "receber" | "empresa";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
 /** Data e hora curtas, no fuso de Angola. */
@@ -362,7 +362,7 @@ export default function AreaLevantamento() {
                 {resumo.vendas_pagas === 1 ? "" : "s"} · levantamento desbloqueado
               </p>
               {resumo.vendas_registadas !== resumo.vendas_pagas && (
-                <p className="mt-1 text-xs text-[#C9A962]">
+                <p className="mt-1 text-xs text-[#D4A017]">
                   {resumo.vendas_registadas} operaç
                   {resumo.vendas_registadas === 1 ? "ão" : "ões"} registada
                   {resumo.vendas_registadas === 1 ? "" : "s"} · cada produto conta como uma
@@ -387,14 +387,14 @@ export default function AreaLevantamento() {
                     ? "Sem saldo disponível"
                     : undefined
               }
-              className="rounded-lg bg-[#C9A962] px-8 py-3 text-sm font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-[#D4A017] px-8 py-3 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-40"
             >
               SACAR
             </button>
           </div>
         ) : (
           <div>
-            <p className="text-sm text-[#E3D5A7]">
+            <p className="text-sm text-[#FFD76A]">
               Faltam {resumo.vendas_faltam} produto{resumo.vendas_faltam === 1 ? "" : "s"}{" "}
               vendido{resumo.vendas_faltam === 1 ? "" : "s"} e pago
               {resumo.vendas_faltam === 1 ? "" : "s"} para poder levantar.
@@ -409,7 +409,7 @@ export default function AreaLevantamento() {
             </p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#262626]">
               <div
-                className="h-full rounded-full bg-[#C9A962] transition-all"
+                className="h-full rounded-full bg-[#D4A017] transition-all"
                 style={{ width: `${progresso}%` }}
               />
             </div>
@@ -421,7 +421,7 @@ export default function AreaLevantamento() {
             </div>
             <button
               disabled
-              className="mt-4 cursor-not-allowed rounded-lg bg-[#C9A962] px-8 py-3 text-sm font-semibold tracking-wide text-[#0A0A0A] opacity-40"
+              className="mt-4 cursor-not-allowed rounded-lg bg-[#D4A017] px-8 py-3 text-sm font-semibold tracking-wide text-[#111111] opacity-40"
             >
               SACAR
             </button>
@@ -431,9 +431,9 @@ export default function AreaLevantamento() {
 
       {/* ---------- Painel de saque ---------- */}
       {aberto && (
-        <div className="mb-8 rounded-xl border border-[#C9A962]/40 bg-[#121212] p-5">
+        <div className="mb-8 rounded-xl border border-[#D4A017]/40 bg-[#121212] p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm uppercase tracking-wider text-[#C9A962]">
+            <h2 className="text-sm uppercase tracking-wider text-[#D4A017]">
               {!destino
                 ? "Para onde vai o dinheiro?"
                 : destino === "empresa"
@@ -483,7 +483,7 @@ export default function AreaLevantamento() {
                   setDestino(null);
                   setErroForm("");
                 }}
-                className="mb-4 text-[11px] text-[#8A8A8A] hover:text-[#C9A962]"
+                className="mb-4 text-[11px] text-[#8A8A8A] hover:text-[#D4A017]"
               >
                 ← escolher outro destino
               </button>
@@ -516,7 +516,7 @@ export default function AreaLevantamento() {
                   else setMetodo(null);
                   setErroForm("");
                 }}
-                className="mb-4 text-[11px] text-[#8A8A8A] hover:text-[#C9A962]"
+                className="mb-4 text-[11px] text-[#8A8A8A] hover:text-[#D4A017]"
               >
                 {destino === "empresa" ? "← escolher outro destino" : "← escolher outro método"}
               </button>
@@ -542,13 +542,13 @@ export default function AreaLevantamento() {
                           aria-pressed={despesaId === d.id}
                           className={`w-full rounded-xl border p-3 text-left transition ${
                             despesaId === d.id
-                              ? "border-[#C9A962] bg-[#241E0E]"
-                              : "border-[#333333] bg-[#161616] hover:border-[#C9A962]/50"
+                              ? "border-[#D4A017] bg-[#241E0E]"
+                              : "border-[#333333] bg-[#161616] hover:border-[#D4A017]/50"
                           }`}
                         >
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <p className="text-sm text-[#F5F5F5]">{d.descricao}</p>
-                            <span className="shrink-0 text-sm text-[#C9A962]">
+                            <span className="shrink-0 text-sm text-[#D4A017]">
                               {formatCurrency(d.restante)}
                             </span>
                           </div>
@@ -561,7 +561,7 @@ export default function AreaLevantamento() {
                             <div className="mt-2">
                               <div className="h-1 w-full overflow-hidden rounded-full bg-[#262626]">
                                 <div
-                                  className="h-full rounded-full bg-[#C9A962]"
+                                  className="h-full rounded-full bg-[#D4A017]"
                                   style={{ width: `${progressoDespesa(d)}%` }}
                                 />
                               </div>
@@ -598,7 +598,7 @@ export default function AreaLevantamento() {
                   <button
                     type="button"
                     onClick={() => setValor(String(Math.floor(maximo())))}
-                    className="shrink-0 rounded-lg border border-[#404040] px-3 text-xs text-[#D4D4D4] transition hover:border-[#C9A962]"
+                    className="shrink-0 rounded-lg border border-[#404040] px-3 text-xs text-[#D4D4D4] transition hover:border-[#D4A017]"
                   >
                     Tudo
                   </button>
@@ -715,7 +715,7 @@ export default function AreaLevantamento() {
                 <button
                   onClick={confirmar}
                   disabled={aEnviar}
-                  className="rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+                  className="rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                 >
                   {aEnviar
                     ? "A enviar…"
@@ -727,7 +727,7 @@ export default function AreaLevantamento() {
                   <button
                     onClick={guardarDados}
                     disabled={aEnviar}
-                    className="rounded-lg border border-[#404040] px-4 py-2.5 text-sm text-[#D4D4D4] transition hover:border-[#C9A962] disabled:opacity-50"
+                    className="rounded-lg border border-[#404040] px-4 py-2.5 text-sm text-[#D4D4D4] transition hover:border-[#D4A017] disabled:opacity-50"
                   >
                     Guardar dados
                   </button>
@@ -775,7 +775,7 @@ export default function AreaLevantamento() {
                       {l.pago_em ? ` · pago em ${quando(l.pago_em)}` : ""}
                     </p>
                     {l.despesa && (
-                      <p className="mt-1 text-[11px] text-[#E3D5A7]">
+                      <p className="mt-1 text-[11px] text-[#FFD76A]">
                         Aplicado em: {l.despesa}
                       </p>
                     )}
@@ -788,7 +788,7 @@ export default function AreaLevantamento() {
                       </p>
                     )}
                   </div>
-                  <span className="shrink-0 text-sm text-[#C9A962]">
+                  <span className="shrink-0 text-sm text-[#D4A017]">
                     {formatCurrency(l.valor)}
                   </span>
                 </div>
@@ -822,7 +822,7 @@ export default function AreaLevantamento() {
                     <p className="truncate text-[#F5F5F5]">
                       {c.produto}
                       {c.quantidade > 1 && (
-                        <span className="ml-2 rounded bg-[#241E0E] px-1.5 py-0.5 text-[10px] text-[#C9A962]">
+                        <span className="ml-2 rounded bg-[#241E0E] px-1.5 py-0.5 text-[10px] text-[#D4A017]">
                           × {c.quantidade}
                         </span>
                       )}
@@ -836,7 +836,7 @@ export default function AreaLevantamento() {
                   <span className={`w-24 text-right text-xs ${COR_COMISSAO[c.estado]}`}>
                     {ROTULO_COMISSAO[c.estado]}
                   </span>
-                  <span className="w-24 text-right text-sm text-[#C9A962]">
+                  <span className="w-24 text-right text-sm text-[#D4A017]">
                     {formatCurrency(c.comissao)}
                   </span>
                 </div>
@@ -868,7 +868,7 @@ function Cartao({
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#E3D5A7]" : "text-[#C9A962]"}`}>
+      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
         {valor}
       </p>
       {detalhe && <p className="mt-0.5 text-[11px] text-[#525252]">{detalhe}</p>}
@@ -892,8 +892,8 @@ function OpcaoMetodo({
       onClick={onClick}
       className={`rounded-xl border p-4 text-left transition ${
         activo
-          ? "border-[#C9A962] bg-[#241E0E]"
-          : "border-[#333333] bg-[#161616] hover:border-[#C9A962]/50"
+          ? "border-[#D4A017] bg-[#241E0E]"
+          : "border-[#333333] bg-[#161616] hover:border-[#D4A017]/50"
       }`}
     >
       <p className="text-sm font-medium text-[#F5F5F5]">{titulo}</p>

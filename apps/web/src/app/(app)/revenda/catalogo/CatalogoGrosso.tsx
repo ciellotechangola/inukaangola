@@ -265,12 +265,12 @@ export default function CatalogoGrosso({
   if (confirmado) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-[#1F3D2B] bg-[#0F1F16] p-8 text-center">
-        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#C9A962]/15 text-[#C9A962]">
+        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#D4A017]/15 text-[#D4A017]">
           <Check className="h-6 w-6" />
         </span>
         <h2 className="text-lg font-medium text-[#F5F5F5]">Pedido enviado</h2>
         <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
-          Pedido <span className="font-mono text-[#C9A962]">{confirmado.numero}</span> registado
+          Pedido <span className="font-mono text-[#D4A017]">{confirmado.numero}</span> registado
           por {formatCurrency(confirmado.total)}. A gestão da sua província vai analisar e
           responder com a cotação.
         </p>
@@ -283,7 +283,7 @@ export default function CatalogoGrosso({
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
             href="/revenda/pedidos"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
           >
             Ver os meus pedidos
             <ArrowRight className="h-4 w-4" />
@@ -291,7 +291,7 @@ export default function CatalogoGrosso({
           <button
             type="button"
             onClick={() => setConfirmado(null)}
-            className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="rounded-lg border border-[#333] px-4 py-2 text-sm text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             Continuar a comprar
           </button>
@@ -303,7 +303,7 @@ export default function CatalogoGrosso({
   return (
     <div className="pb-40">
       <header className="mb-6">
-        <Link href="/revenda" className="text-xs text-[#6F6F6F] hover:text-[#C9A962]">
+        <Link href="/revenda" className="text-xs text-[#6F6F6F] hover:text-[#D4A017]">
           ← Área de revenda
         </Link>
         <h1 className="mt-2 text-3xl font-light text-[#F5F5F5]">Catálogo de grosso</h1>
@@ -316,8 +316,8 @@ export default function CatalogoGrosso({
         </p>
 
         {/* A indicação visual que enquadra todos os preços do ecrã. */}
-        <div className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#C9A962]/30 bg-[#C9A962]/5 px-3 py-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A962]">
+        <div className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/5 px-3 py-2">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D4A017]">
             Preço mínimo oficial
           </span>
           <span className="text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">
@@ -327,7 +327,7 @@ export default function CatalogoGrosso({
       </header>
 
       {semMigracao && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0026 (`PATCH_REVENDEDORES.sql`) nesta base.
         </div>
       )}
@@ -340,14 +340,14 @@ export default function CatalogoGrosso({
             value={procura}
             onChange={(e) => setProcura(e.target.value)}
             placeholder="Procurar produto ou SKU"
-            className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#333] bg-[#111111] py-2 pl-9 pr-3 text-sm text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
         <select
           value={categoria}
           onChange={(e) => setCategoria(e.target.value)}
-          className="w-full rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none sm:w-auto"
+          className="w-full rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none sm:w-auto"
         >
           <option value="">Todas as categorias</option>
           {categorias.map((c) => (
@@ -366,13 +366,13 @@ export default function CatalogoGrosso({
 
       {/* ------------------------------------------------- MENSAGEM MOTIVADORA */}
       {linhas.length > 0 && !avisoFechado && (
-        <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#C9A962]/40 bg-gradient-to-r from-[#1A1710] to-[#141414] p-4">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#C9A962]/15 text-[#C9A962]">
+        <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D4A017]/40 bg-gradient-to-r from-[#1A1710] to-[#141414] p-4">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#D4A017]/15 text-[#D4A017]">
             <Lightbulb className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] leading-relaxed text-[#E5E5E5]">
-              <strong className="font-semibold text-[#C9A962]">Boa escolha!</strong> Sabia que
+              <strong className="font-semibold text-[#D4A017]">Boa escolha!</strong> Sabia que
               pode aumentar o seu lucro? O preço apresentado é o preço mínimo oficial recomendado
               pela INUKA. Tem liberdade para definir um preço de venda superior, de acordo com a
               sua estratégia comercial. Quanto maior for a sua margem de venda, maior poderá ser
@@ -421,7 +421,7 @@ export default function CatalogoGrosso({
                 key={p.product_id}
                 className={`flex min-w-0 flex-col rounded-2xl border p-5 transition sm:p-6 ${
                   noCarrinho
-                    ? "border-[#C9A962]/70 bg-[#17150F] shadow-[0_0_30px_-12px_rgba(201,169,98,0.65)]"
+                    ? "border-[#D4A017]/70 bg-[#17150F] shadow-[0_0_30px_-12px_rgba(212,160,23,0.65)]"
                     : "border-[#2A2A2A] bg-[#161616] hover:border-[#3D3D3D]"
                 }`}
               >
@@ -469,10 +469,10 @@ export default function CatalogoGrosso({
                     {/* O preço de aquisição é o número que manda: caixa dourada
                         com brilho, e a pastilha «por unidade» por baixo. */}
                     <div className="relative mt-2 inline-block">
-                      <span className="inline-block rounded-xl border border-[#C9A962] px-3.5 py-1.5 text-2xl font-bold leading-none text-[#E8C766] shadow-[0_0_26px_-8px_rgba(201,169,98,0.85)] sm:text-3xl">
+                      <span className="inline-block rounded-xl border border-[#D4A017] px-3.5 py-1.5 text-2xl font-bold leading-none text-[#E8C766] shadow-[0_0_26px_-8px_rgba(212,160,23,0.85)] sm:text-3xl">
                         {formatCurrency(p.preco_grosso)}
                       </span>
-                      <span className="absolute -bottom-3 left-2 inline-flex items-center gap-1.5 rounded-full bg-[#C9A962] px-2.5 py-1 text-[11px] font-semibold leading-none text-[#141414]">
+                      <span className="absolute -bottom-3 left-2 inline-flex items-center gap-1.5 rounded-full bg-[#D4A017] px-2.5 py-1 text-[11px] font-semibold leading-none text-[#141414]">
                         <ShoppingCart className="h-3 w-3" />
                         por unidade
                       </span>
@@ -501,7 +501,7 @@ export default function CatalogoGrosso({
                             onClick={() => mudar(p, -1)}
                             disabled={qtd <= 1}
                             aria-label="Diminuir"
-                            className="grid h-11 w-14 place-items-center text-[#A3A3A3] transition hover:text-[#C9A962] disabled:opacity-30 disabled:hover:text-[#A3A3A3]"
+                            className="grid h-11 w-14 place-items-center text-[#A3A3A3] transition hover:text-[#D4A017] disabled:opacity-30 disabled:hover:text-[#A3A3A3]"
                           >
                             <Minus className="h-4 w-4" />
                           </button>
@@ -516,7 +516,7 @@ export default function CatalogoGrosso({
                             type="button"
                             onClick={() => mudar(p, 1)}
                             aria-label="Aumentar"
-                            className="grid h-11 w-14 place-items-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+                            className="grid h-11 w-14 place-items-center text-[#A3A3A3] transition hover:text-[#D4A017]"
                           >
                             <Plus className="h-4 w-4" />
                           </button>
@@ -549,8 +549,8 @@ export default function CatalogoGrosso({
                               inputMode="numeric"
                               className={`w-32 rounded-lg border bg-transparent px-3 py-2 text-right text-xl font-semibold focus:outline-none sm:w-36 ${
                                 abaixoDoMinimo
-                                  ? "border-[#7A5A20] text-[#E3D5A7]"
-                                  : "border-[#444] text-[#F5F5F5] focus:border-[#C9A962]"
+                                  ? "border-[#7A5A20] text-[#FFD76A]"
+                                  : "border-[#444] text-[#F5F5F5] focus:border-[#D4A017]"
                               }`}
                             />
                             <span className="text-[13px] text-[#8A8A8A]">Kz</span>
@@ -567,7 +567,7 @@ export default function CatalogoGrosso({
                             </span>
                             <span
                               className={`text-xl font-bold ${
-                                lucro > 0 ? "text-[#4ADE80]" : "text-[#E3D5A7]"
+                                lucro > 0 ? "text-[#4ADE80]" : "text-[#FFD76A]"
                               }`}
                             >
                               {formatCurrency(lucro)}
@@ -579,7 +579,7 @@ export default function CatalogoGrosso({
                             </span>
                             <span
                               className={`text-lg font-bold ${
-                                lucro > 0 ? "text-[#4ADE80]" : "text-[#E3D5A7]"
+                                lucro > 0 ? "text-[#4ADE80]" : "text-[#FFD76A]"
                               }`}
                             >
                               {formatCurrency(lucro * qtd)}
@@ -588,7 +588,7 @@ export default function CatalogoGrosso({
                         </div>
 
                         {abaixoDoMinimo && (
-                          <p className="mt-2.5 text-[11px] leading-relaxed text-[#E3D5A7]">
+                          <p className="mt-2.5 text-[11px] leading-relaxed text-[#FFD76A]">
                             Abaixo do mínimo oficial ({formatCurrency(p.preco_loja)}). Ao sair do
                             campo volta ao mínimo.
                           </p>
@@ -600,7 +600,7 @@ export default function CatalogoGrosso({
                       type="button"
                       onClick={() => adicionar(p)}
                       disabled={semStock}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#C9A962]/50 bg-[#C9A962]/5 px-4 py-3 text-[13px] font-semibold text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#C9A962]/5 disabled:hover:text-[#C9A962]"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#D4A017]/50 bg-[#D4A017]/5 px-4 py-3 text-[13px] font-semibold text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#D4A017]/5 disabled:hover:text-[#D4A017]"
                     >
                       <Plus className="h-4 w-4" />
                       {semStock ? "Sem stock nesta província" : "Adicionar 1 unidade"}
@@ -652,7 +652,7 @@ export default function CatalogoGrosso({
                       <td className="py-2 pr-3">
                         <span className="line-clamp-1">{l.produto.nome}</span>
                       </td>
-                      <td className="py-2 pr-3 text-right text-[#C9A962]">
+                      <td className="py-2 pr-3 text-right text-[#D4A017]">
                         {formatCurrency(l.produto.preco_grosso)}
                       </td>
                       <td className="py-2 pr-3 text-right text-[#8A8A8A]">
@@ -663,7 +663,7 @@ export default function CatalogoGrosso({
                       </td>
                       <td
                         className={`py-2 pr-3 text-right ${
-                          lucro > 0 ? "text-[#4ADE80]" : "text-[#E3D5A7]"
+                          lucro > 0 ? "text-[#4ADE80]" : "text-[#FFD76A]"
                         }`}
                       >
                         {formatCurrency(lucro)}
@@ -674,7 +674,7 @@ export default function CatalogoGrosso({
                       </td>
                       <td
                         className={`py-2 text-right font-medium ${
-                          lucro > 0 ? "text-[#4ADE80]" : "text-[#E3D5A7]"
+                          lucro > 0 ? "text-[#4ADE80]" : "text-[#FFD76A]"
                         }`}
                       >
                         {formatCurrency(lucro * l.quantidade)}
@@ -720,12 +720,12 @@ export default function CatalogoGrosso({
 
       {/* --------------------------------------------------------- BARRA FIXA */}
       {linhas.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#262626] bg-[#0A0A0A]/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#262626] bg-[#111111]/95 backdrop-blur">
           <div className="mx-auto max-w-6xl px-4 py-3">
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-xs text-[#A3A3A3]">
-                  <ShoppingCart className="h-3.5 w-3.5 text-[#C9A962]" />
+                  <ShoppingCart className="h-3.5 w-3.5 text-[#D4A017]" />
                   {linhas.length} {linhas.length === 1 ? "produto" : "produtos"} ·{" "}
                   <span className={faltam === 0 ? "text-[#4ADE80]" : undefined}>
                     {totalUnidades} {totalUnidades === 1 ? "unidade" : "unidades"}
@@ -746,7 +746,7 @@ export default function CatalogoGrosso({
                   <div className="h-1 w-32 overflow-hidden rounded-full bg-[#262626]">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        faltam === 0 ? "bg-[#4ADE80]" : "bg-[#C9A962]"
+                        faltam === 0 ? "bg-[#4ADE80]" : "bg-[#D4A017]"
                       }`}
                       style={{
                         width: `${Math.min(100, Math.round((totalUnidades / Math.max(1, minimo)) * 100))}%`,
@@ -759,7 +759,7 @@ export default function CatalogoGrosso({
                 </div>
 
                 {faltam > 0 ? (
-                  <p className="mt-1 text-[11px] text-[#E3D5A7]">
+                  <p className="mt-1 text-[11px] text-[#FFD76A]">
                     Selecione pelo menos {minimo} unidades para poder finalizar a compra.
                   </p>
                 ) : (
@@ -772,7 +772,7 @@ export default function CatalogoGrosso({
                   onChange={(e) => setMensagem(e.target.value)}
                   placeholder="Nota para a gestão (opcional): prazo, entrega, condições…"
                   maxLength={800}
-                  className="mt-1.5 w-full rounded-lg border border-[#333] bg-[#141414] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#333] bg-[#141414] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
                 />
               </div>
 
@@ -781,7 +781,7 @@ export default function CatalogoGrosso({
                   <p className="text-[10px] uppercase tracking-wide text-[#525252]">
                     Investimento
                   </p>
-                  <p className="text-sm font-medium text-[#C9A962]">
+                  <p className="text-sm font-medium text-[#D4A017]">
                     {formatCurrency(investimento)}
                   </p>
                 </div>
@@ -791,7 +791,7 @@ export default function CatalogoGrosso({
                   </p>
                   <p
                     className={`text-sm font-semibold ${
-                      lucroTotal > 0 ? "text-[#4ADE80]" : "text-[#E3D5A7]"
+                      lucroTotal > 0 ? "text-[#4ADE80]" : "text-[#FFD76A]"
                     }`}
                   >
                     {formatCurrency(lucroTotal)}
@@ -808,7 +808,7 @@ export default function CatalogoGrosso({
                     ? undefined
                     : `Selecione pelo menos ${minimo} unidades para poder finalizar a compra.`
                 }
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#C9A962]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#D4A017]"
               >
                 {aEnviar ? "A enviar…" : "Enviar pedido"}
                 <ArrowRight className="h-4 w-4" />
@@ -836,13 +836,13 @@ function CartaoTotal({
   return (
     <div
       className={`rounded-xl border px-3 py-2.5 ${
-        destaque ? "border-[#C9A962]/40 bg-[#171308]" : "border-[#1F1F1F] bg-[#0A0A0A]"
+        destaque ? "border-[#D4A017]/40 bg-[#171308]" : "border-[#1F1F1F] bg-[#111111]"
       }`}
     >
       <p className="text-[9.5px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
       <p
         className={`mt-0.5 text-sm font-semibold ${
-          destaque ? "text-[#C9A962]" : "text-[#F5F5F5]"
+          destaque ? "text-[#D4A017]" : "text-[#F5F5F5]"
         }`}
       >
         {valor}

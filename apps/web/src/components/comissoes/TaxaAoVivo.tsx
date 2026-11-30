@@ -44,11 +44,11 @@ export default function TaxaAoVivo({ inicial }: { inicial: TaxaComissao }) {
     <div
       className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-3 text-sm transition ${
         mudou
-          ? "border-[#C9A962]/60 bg-[#C9A962]/10"
+          ? "border-[#D4A017]/60 bg-[#D4A017]/10"
           : "border-[#262626] bg-[#1A1A1A]"
       }`}
     >
-      <span className="flex items-center gap-2 text-[#C9A962]">
+      <span className="flex items-center gap-2 text-[#D4A017]">
         <Percent className="h-4 w-4" />
         <span className="font-medium">{formatarTaxa(taxa.efetiva)}</span>
       </span>
@@ -59,7 +59,7 @@ export default function TaxaAoVivo({ inicial }: { inicial: TaxaComissao }) {
           : "taxa da empresa, igual para toda a equipa"}
       </span>
       {mudou && (
-        <span className="rounded-full bg-[#C9A962]/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#E3D5A7]">
+        <span className="rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#FFD76A]">
           actualizada agora
         </span>
       )}

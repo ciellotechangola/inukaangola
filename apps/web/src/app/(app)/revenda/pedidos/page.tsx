@@ -48,7 +48,7 @@ export default async function PedidosGrossoPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/revenda" className="text-xs text-[#6F6F6F] hover:text-[#C9A962]">
+      <Link href="/revenda" className="text-xs text-[#6F6F6F] hover:text-[#D4A017]">
         ← Área de revenda
       </Link>
 
@@ -61,7 +61,7 @@ export default async function PedidosGrossoPage() {
         </div>
         <Link
           href="/revenda/catalogo"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
         >
           Novo pedido
           <ArrowRight className="h-4 w-4" />
@@ -69,7 +69,7 @@ export default async function PedidosGrossoPage() {
       </header>
 
       {semTabela && (
-        <div className="mb-6 rounded-xl border border-[#C9A962]/40 bg-[#C9A962]/10 p-4 text-sm text-[#E3D5A7]">
+        <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 p-4 text-sm text-[#FFD76A]">
           Falta aplicar a migração 0026 (`PATCH_REVENDEDORES.sql`) nesta base.
         </div>
       )}
@@ -86,7 +86,7 @@ export default async function PedidosGrossoPage() {
           <p className="text-sm text-[#A3A3A3]">Ainda não há pedidos.</p>
           <Link
             href="/revenda/catalogo"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#C9A962] hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#D4A017] hover:underline"
           >
             Abrir o catálogo de grosso
             <ArrowRight className="h-3 w-3" />
@@ -116,7 +116,7 @@ export default async function PedidosGrossoPage() {
                     {(p.itens?.length ?? 0) === 1 ? "" : "s"}
                   </p>
                 </div>
-                <p className="text-lg font-light text-[#C9A962]">
+                <p className="text-lg font-light text-[#D4A017]">
                   {formatCurrency(p.valor_estimado)}
                 </p>
               </div>
@@ -128,8 +128,8 @@ export default async function PedidosGrossoPage() {
               )}
 
               {p.resposta && (
-                <div className="mt-3 rounded-lg border border-[#C9A962]/30 bg-[#C9A962]/5 p-3">
-                  <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-[#C9A962]">
+                <div className="mt-3 rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/5 p-3">
+                  <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-[#D4A017]">
                     <MessageSquare className="h-3 w-3" />
                     Resposta da gestão
                     {p.respondido_at
@@ -144,7 +144,7 @@ export default async function PedidosGrossoPage() {
 
               {(p.itens?.length ?? 0) > 0 && (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-[11px] text-[#6F6F6F] hover:text-[#C9A962]">
+                  <summary className="cursor-pointer text-[11px] text-[#6F6F6F] hover:text-[#D4A017]">
                     Ver {p.itens!.length} linha{p.itens!.length === 1 ? "" : "s"} do pedido
                   </summary>
                   <ul className="mt-2 divide-y divide-[#1F1F1F] rounded-lg border border-[#1F1F1F]">
@@ -172,14 +172,14 @@ export default async function PedidosGrossoPage() {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-3">
                 <Link
                   href={`/revenda/conversas?pedido=${p.id}`}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#C9A962] transition hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#D4A017] transition hover:underline"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   Abrir conversa
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 {conversa && conversa.naoLidas > 0 && (
-                  <span className="rounded-full bg-[#C9A962] px-2 py-0.5 text-[10px] font-semibold text-[#0A0A0A]">
+                  <span className="rounded-full bg-[#D4A017] px-2 py-0.5 text-[10px] font-semibold text-[#111111]">
                     {conversa.naoLidas} nova{conversa.naoLidas === 1 ? "" : "s"}
                   </span>
                 )}

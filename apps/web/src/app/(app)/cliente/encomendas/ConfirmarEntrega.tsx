@@ -40,7 +40,7 @@ export default function ConfirmarEntrega({ orderId }: { orderId: string }) {
       <button
         onClick={confirmar}
         disabled={aConfirmar}
-        className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
       >
         <PackageCheck className="h-3.5 w-3.5" />
         {aConfirmar ? "A confirmar…" : "Já recebi a encomenda"}

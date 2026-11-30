@@ -120,7 +120,7 @@ export default async function ClientesPage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
 
@@ -140,11 +140,11 @@ export default async function ClientesPage({
               name="q"
               defaultValue={procura}
               placeholder="Nome ou telefone"
-              className="w-48 rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-48 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-lg border border-[#C9A962] px-4 py-2 text-sm text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+              className="rounded-lg border border-[#D4A017] px-4 py-2 text-sm text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
             >
               Procurar
             </button>

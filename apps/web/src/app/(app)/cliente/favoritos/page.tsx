@@ -55,7 +55,7 @@ export default function FavoritesPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/cliente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]">
+      <Link href="/cliente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Área de cliente
       </Link>
       <h1 className="mb-8 text-3xl font-light text-[#F5F5F5]">Favoritos</h1>
@@ -68,7 +68,7 @@ export default function FavoritesPage() {
           <p className="text-[#A3A3A3]">Ainda não tem favoritos.</p>
           <Link
             href="/catalogo"
-            className="mt-6 inline-flex rounded-lg bg-[#C9A962] px-6 py-2.5 font-medium text-[#0A0A0A]"
+            className="mt-6 inline-flex rounded-lg bg-[#D4A017] px-6 py-2.5 font-medium text-[#111111]"
           >
             Ver catálogo
           </Link>
@@ -94,19 +94,19 @@ export default function FavoritesPage() {
                   respiro="normal"
                   className="shrink-0"
                   vazio={
-                    <span className="text-xs tracking-[0.3em] text-[#C9A962]/35">INUKA</span>
+                    <span className="text-xs tracking-[0.3em] text-[#D4A017]/35">INUKA</span>
                   }
                 />
 
                 <div className="min-w-0 flex-1">
-                  <Link href={`/produto/${p.id}`} className="block truncate text-[#F5F5F5] hover:text-[#C9A962]">
+                  <Link href={`/produto/${p.id}`} className="block truncate text-[#F5F5F5] hover:text-[#D4A017]">
                     {p.name}
                   </Link>
-                  <p className="mb-2 text-sm text-[#C9A962]">{formatCurrency(price)}</p>
+                  <p className="mb-2 text-sm text-[#D4A017]">{formatCurrency(price)}</p>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => add({ product_id: p.id, name: p.name, price, image })}
-                      className="inline-flex items-center gap-1 text-xs text-[#F5F5F5] hover:text-[#C9A962]"
+                      className="inline-flex items-center gap-1 text-xs text-[#F5F5F5] hover:text-[#D4A017]"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" />
                       Adicionar

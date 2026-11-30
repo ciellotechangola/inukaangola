@@ -125,7 +125,7 @@ export default function CentralPedidos({ central }: { central: Central }) {
   return (
     <div>
       <header className="mb-6">
-        <Link href="/gerente" className="text-xs text-[#6F6F6F] hover:text-[#C9A962]">
+        <Link href="/gerente" className="text-xs text-[#6F6F6F] hover:text-[#D4A017]">
           ← Painel de gestão
         </Link>
         <h1 className="mt-2 text-3xl font-light text-[#F5F5F5]">Central de pedidos</h1>
@@ -133,7 +133,7 @@ export default function CentralPedidos({ central }: { central: Central }) {
           Tudo o que chega à gestão num sítio só: encomendas, mensagens, adesões de revendedores
           e candidaturas de colaboradores.
           {totalPendentes > 0 ? (
-            <span className="text-[#E3D5A7]">
+            <span className="text-[#FFD76A]">
               {" "}
               {totalPendentes} {totalPendentes === 1 ? "está à espera" : "estão à espera"} de
               resposta.
@@ -168,20 +168,20 @@ export default function CentralPedidos({ central }: { central: Central }) {
               aria-pressed={escolhida}
               className={`group flex flex-col items-start rounded-xl border p-4 text-left transition ${
                 escolhida
-                  ? "border-[#C9A962]/60 bg-[#171308]"
-                  : "border-[#262626] bg-[#141414] hover:border-[#C9A962]/40"
+                  ? "border-[#D4A017]/60 bg-[#171308]"
+                  : "border-[#262626] bg-[#141414] hover:border-[#D4A017]/40"
               }`}
             >
               <span className="flex w-full items-start justify-between">
                 <span
                   className={`grid h-9 w-9 place-items-center rounded-lg ${
-                    escolhida ? "bg-[#C9A962]/20 text-[#C9A962]" : "bg-[#C9A962]/10 text-[#C9A962]"
+                    escolhida ? "bg-[#D4A017]/20 text-[#D4A017]" : "bg-[#D4A017]/10 text-[#D4A017]"
                   }`}
                 >
                   <c.Icone className="h-4 w-4" />
                 </span>
                 {pendentes > 0 && (
-                  <span className="rounded-full bg-[#C9A962] px-2 py-0.5 text-[10px] font-semibold text-[#0A0A0A]">
+                  <span className="rounded-full bg-[#D4A017] px-2 py-0.5 text-[10px] font-semibold text-[#111111]">
                     {pendentes}
                   </span>
                 )}
@@ -329,7 +329,7 @@ function Cartao({
   return (
     <div
       className={`overflow-hidden rounded-xl border transition ${
-        aberto ? "border-[#C9A962]/50 bg-[#141414]" : "border-[#262626] bg-[#141414]"
+        aberto ? "border-[#D4A017]/50 bg-[#141414]" : "border-[#262626] bg-[#141414]"
       }`}
     >
       <button
@@ -339,7 +339,7 @@ function Cartao({
         className="flex w-full flex-wrap items-center gap-3 px-4 py-3 text-left transition hover:bg-[#181818]"
       >
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#525252] transition ${aberto ? "rotate-180 text-[#C9A962]" : ""}`}
+          className={`h-4 w-4 shrink-0 text-[#525252] transition ${aberto ? "rotate-180 text-[#D4A017]" : ""}`}
         />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -383,7 +383,7 @@ function ItemProduto({
       estado={p.estado}
       etiqueta={p.origem === "grosso" ? "grosso" : "loja"}
       direita={
-        <span className="text-sm text-[#C9A962]">{formatCurrency(p.valor)}</span>
+        <span className="text-sm text-[#D4A017]">{formatCurrency(p.valor)}</span>
       }
     >
       <DetalheProduto p={p} />
@@ -437,7 +437,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
           rotulo="Telefone"
           valor={
             p.telefone ? (
-              <a href={telHref(p.telefone)} className="text-[#C9A962] hover:underline">
+              <a href={telHref(p.telefone)} className="text-[#D4A017] hover:underline">
                 {p.telefone}
               </a>
             ) : (
@@ -457,7 +457,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">
             Mensagem do solicitante
           </p>
-          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] p-3 text-xs leading-relaxed text-[#A3A3A3]">
+          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#111111] p-3 text-xs leading-relaxed text-[#A3A3A3]">
             {p.mensagem}
           </p>
         </div>
@@ -501,7 +501,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
             ? `/gerente/conversas?pedido=${p.id}`
             : `/gerente/conversas?encomenda=${p.id}`
         }
-        className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962]/50 bg-[#C9A962]/10 px-4 py-2 text-xs font-semibold text-[#C9A962] transition hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+        className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017]/50 bg-[#D4A017]/10 px-4 py-2 text-xs font-semibold text-[#D4A017] transition hover:bg-[#D4A017] hover:text-[#111111]"
       >
         <MessageSquare className="h-3.5 w-3.5" />
         Abrir conversa
@@ -510,7 +510,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
 
       <Historico eventos={p.historico} />
 
-      <div className="rounded-lg border border-[#262626] bg-[#0A0A0A] p-3">
+      <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
@@ -522,7 +522,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
                 setEstado(e.target.value);
                 setFeito(false);
               }}
-              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             >
               {opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -544,7 +544,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
               }}
               placeholder="Ex.: cotação enviada, entrega na sexta…"
               maxLength={800}
-              className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
             />
           </label>
 
@@ -552,7 +552,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
             type="button"
             onClick={guardar}
             disabled={ocupado}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
             {feito ? "Guardado" : ocupado ? "A guardar…" : "Responder"}
@@ -585,7 +585,7 @@ function ItemMensagem({
       etiqueta={m.papel ?? undefined}
       direita={
         m.naoLidas > 0 ? (
-          <span className="rounded-full bg-[#C9A962] px-2 py-0.5 text-[10px] font-semibold text-[#0A0A0A]">
+          <span className="rounded-full bg-[#D4A017] px-2 py-0.5 text-[10px] font-semibold text-[#111111]">
             {m.naoLidas} nova{m.naoLidas === 1 ? "" : "s"}
           </span>
         ) : null
@@ -631,7 +631,7 @@ function DetalheMensagem({ m }: { m: PedidoMensagem }) {
     <div className="space-y-3">
       <div>
         <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">Última mensagem</p>
-        <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] p-3 text-xs leading-relaxed text-[#A3A3A3]">
+        <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#111111] p-3 text-xs leading-relaxed text-[#A3A3A3]">
           {m.ultima || "(sem texto)"}
         </p>
         <p className="mt-1 text-[10px] text-[#525252]">
@@ -639,7 +639,7 @@ function DetalheMensagem({ m }: { m: PedidoMensagem }) {
         </p>
       </div>
 
-      <div className="rounded-lg border border-[#262626] bg-[#0A0A0A] p-3">
+      <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
         <label className="block">
           <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
             Responder
@@ -652,7 +652,7 @@ function DetalheMensagem({ m }: { m: PedidoMensagem }) {
             }}
             rows={3}
             placeholder="Escreva a resposta…"
-            className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-2 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -660,14 +660,14 @@ function DetalheMensagem({ m }: { m: PedidoMensagem }) {
             type="button"
             onClick={responder}
             disabled={ocupado}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
             {feito ? "Enviada" : ocupado ? "A enviar…" : "Enviar resposta"}
           </button>
           <Link
             href={`/gerente/conversas?c=${m.id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             Abrir conversa
             <ArrowRight className="h-3.5 w-3.5" />
@@ -742,7 +742,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Dado rotulo="Telefone" valor={
-          <a href={telHref(c.telefone)} className="text-[#C9A962] hover:underline">
+          <a href={telHref(c.telefone)} className="text-[#D4A017] hover:underline">
             {c.telefone}
           </a>
         } />
@@ -756,7 +756,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">
             Mensagem do candidato
           </p>
-          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] p-3 text-xs leading-relaxed text-[#A3A3A3]">
+          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#111111] p-3 text-xs leading-relaxed text-[#A3A3A3]">
             {c.mensagem}
           </p>
         </div>
@@ -771,7 +771,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
         ]}
       />
 
-      <div className="rounded-lg border border-[#262626] bg-[#0A0A0A] p-3">
+      <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
@@ -783,7 +783,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
                 setEstado(e.target.value);
                 setFeito(false);
               }}
-              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             >
               {ESTADOS_CANDIDATURA.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -805,7 +805,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
               }}
               placeholder="Ex.: reunião marcada, documentação em falta…"
               maxLength={1000}
-              className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] placeholder:text-[#4A4A4A] focus:border-[#D4A017] focus:outline-none"
             />
           </label>
 
@@ -813,7 +813,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
             type="button"
             onClick={guardar}
             disabled={ocupado}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
             {feito ? "Guardado" : ocupado ? "A guardar…" : "Responder"}
@@ -822,7 +822,7 @@ function DetalheRevendedor({ c }: { c: SolicitacaoRevendedor }) {
         {erro && <p className="mt-2 text-[11px] text-[#F87171]">{erro}</p>}
         <p className="mt-2 text-[10.5px] leading-relaxed text-[#525252]">
           Aprovar aqui não cria a conta. A conta faz-se em{" "}
-          <Link href="/gerente/revendedores" className="text-[#C9A962] hover:underline">
+          <Link href="/gerente/revendedores" className="text-[#D4A017] hover:underline">
             Revendedores
           </Link>
           .
@@ -901,7 +901,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
         <Dado
           rotulo="Telefone"
           valor={
-            <a href={telHref(c.telefone)} className="text-[#C9A962] hover:underline">
+            <a href={telHref(c.telefone)} className="text-[#D4A017] hover:underline">
               {c.telefone}
             </a>
           }
@@ -916,7 +916,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
           <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">
             Mensagem do candidato
           </p>
-          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] p-3 text-xs leading-relaxed text-[#A3A3A3]">
+          <p className="whitespace-pre-line rounded-lg border border-[#1F1F1F] bg-[#111111] p-3 text-xs leading-relaxed text-[#A3A3A3]">
             {c.mensagem}
           </p>
         </div>
@@ -931,7 +931,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
         ]}
       />
 
-      <div className="rounded-lg border border-[#262626] bg-[#0A0A0A] p-3">
+      <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
@@ -943,7 +943,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
                 setEstado(e.target.value);
                 setFeito(false);
               }}
-              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
             >
               {ESTADOS_CANDIDATURA.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -955,7 +955,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
 
           <a
             href={telHref(c.telefone)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017]"
           >
             <Phone className="h-3.5 w-3.5" />
             Ligar
@@ -965,7 +965,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
             type="button"
             onClick={guardar}
             disabled={ocupado}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
             {feito ? "Guardado" : ocupado ? "A guardar…" : "Registar"}
@@ -985,7 +985,7 @@ function DetalheColaborador({ c }: { c: SolicitacaoColaborador }) {
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-[#1F1F1F] bg-[#0A0A0A] px-3 py-2">
+    <div className="rounded-lg border border-[#1F1F1F] bg-[#111111] px-3 py-2">
       <p className="text-[9.5px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
       <p className="mt-0.5 truncate text-xs text-[#E5E5E5]">{valor}</p>
     </div>

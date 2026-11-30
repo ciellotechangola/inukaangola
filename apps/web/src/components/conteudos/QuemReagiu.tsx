@@ -51,7 +51,7 @@ export function QuemReagiu({ itemId, total }: { itemId: string; total: number | 
         onClick={() => void alternar()}
         aria-expanded={aberto}
         title="Ver quem reagiu"
-        className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] text-[#A3A3A3] transition hover:bg-[#1D1D1D] hover:text-[#C9A962]"
+        className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] text-[#A3A3A3] transition hover:bg-[#1D1D1D] hover:text-[#D4A017]"
       >
         <Users className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">{Number(total) > 0 ? "Quem reagiu" : "Reações"}</span>
@@ -71,7 +71,7 @@ export function QuemReagiu({ itemId, total }: { itemId: string; total: number | 
             <>
               <p className="mb-2 text-[10px] uppercase tracking-wider text-[#6F6F6F]">
                 {dados.total} {dados.total === 1 ? "reacção" : "reações"} ·{" "}
-                <span className="text-[#C9A962]">
+                <span className="text-[#D4A017]">
                   {dados.clientes} {dados.clientes === 1 ? "cliente" : "clientes"}
                 </span>
                 {dados.equipa > 0 && ` · ${dados.equipa} da equipa`}
@@ -83,7 +83,7 @@ export function QuemReagiu({ itemId, total }: { itemId: string; total: number | 
                     key={g.user_id}
                     className="flex items-center gap-2 rounded-lg bg-[#111] px-2.5 py-1.5"
                   >
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#333] text-[9px] text-[#C9A962]">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#333] text-[9px] text-[#D4A017]">
                       {iniciais(g.nome)}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -94,7 +94,7 @@ export function QuemReagiu({ itemId, total }: { itemId: string; total: number | 
                         {g.telefone ? ` · ${g.telefone}` : ""}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded bg-[#1D1A12] px-1.5 py-0.5 text-[9px] text-[#C9A962]">
+                    <span className="shrink-0 rounded bg-[#1D1A12] px-1.5 py-0.5 text-[9px] text-[#D4A017]">
                       {ROTULO[g.reacao] ?? g.reacao}
                     </span>
                   </li>

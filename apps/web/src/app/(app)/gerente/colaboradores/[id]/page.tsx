@@ -191,7 +191,7 @@ export default async function ColaboradorDetalhePage({
     <main className="mx-auto max-w-5xl px-4 py-10">
       <Link
         href="/gerente/colaboradores"
-        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#C9A962]"
+        className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]"
       >
         ← Colaboradores
       </Link>
@@ -223,7 +223,7 @@ export default async function ColaboradorDetalhePage({
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-lg tracking-[0.12em] text-[#C9A962]">
+            <span className="font-mono text-lg tracking-[0.12em] text-[#D4A017]">
               {ficha.referencia ?? "—"}
             </span>
             {ficha.referencia && <CopiarReferencia valor={ficha.referencia} />}
@@ -326,7 +326,7 @@ export default async function ColaboradorDetalhePage({
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-lg border border-[#2A2A2A] bg-[#141414] py-3">
               <dt className="text-[10px] uppercase tracking-wide text-[#525252]">Por fazer</dt>
-              <dd className="mt-1 text-lg font-medium text-[#C9A962]">
+              <dd className="mt-1 text-lg font-medium text-[#D4A017]">
                 {tarefas.filter((t) => t.estado === "pendente").length}
               </dd>
             </div>
@@ -431,7 +431,7 @@ export default async function ColaboradorDetalhePage({
             </h2>
             <Link
               href="/gerente/levantamentos"
-              className="text-[11px] text-[#6F6F6F] transition hover:text-[#C9A962]"
+              className="text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017]"
             >
               gerir todos
             </Link>
@@ -466,7 +466,7 @@ export default async function ColaboradorDetalhePage({
                       </p>
                     )}
                   </div>
-                  <span className="shrink-0 text-sm text-[#C9A962]">
+                  <span className="shrink-0 text-sm text-[#D4A017]">
                     {formatCurrency(Number(l.valor))}
                   </span>
                 </li>
@@ -491,7 +491,7 @@ export default async function ColaboradorDetalhePage({
                 meses={painel.series.meses}
                 valores={painel.series.comissoes.map(numero)}
                 formato={(n) => formatCurrency(n)}
-                cor="#E3D5A7"
+                cor="#FFD76A"
               />
             </div>
             <ProgressoMeta
@@ -565,7 +565,7 @@ function Indicador({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className="text-base font-medium text-[#C9A962]">{valor}</p>
+      <p className="text-base font-medium text-[#D4A017]">{valor}</p>
     </div>
   );
 }
@@ -599,7 +599,7 @@ function Lista({
                 </p>
                 <p className="text-[11px] text-[#525252]">{item.secundario}</p>
               </div>
-              <span className="shrink-0 text-xs text-[#C9A962]">{item.valor}</span>
+              <span className="shrink-0 text-xs text-[#D4A017]">{item.valor}</span>
             </li>
           ))}
         </ul>

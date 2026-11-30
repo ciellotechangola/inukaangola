@@ -19,7 +19,7 @@ import {
 const PATCH = "supabase/PATCH_PAINEL_FINANCEIRO.sql";
 
 const ENTRADA =
-  "w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none disabled:opacity-60";
+  "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none disabled:opacity-60";
 const ROTULO = "mb-1 block text-[10px] uppercase tracking-wider text-[#8A8A8A]";
 
 export interface ProvinciaOpcao {
@@ -232,10 +232,10 @@ export default function PainelFinanceiro({
 
   return (
     <div>
-      <div className="mb-5 rounded-xl border border-[#C9A962]/30 bg-[#121212] p-5">
+      <div className="mb-5 rounded-xl border border-[#D4A017]/30 bg-[#121212] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl">
-            <h2 className="text-sm uppercase tracking-wider text-[#C9A962]">
+            <h2 className="text-sm uppercase tracking-wider text-[#D4A017]">
               Painel financeiro
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
@@ -288,13 +288,13 @@ export default function PainelFinanceiro({
           rotulo="Activo total (caixa)"
           valor={dinheiro(caixaPrev)}
           nota={`Bens à parte: ${dinheiro(bensPrev)}`}
-          cor="text-[#C9A962]"
+          cor="text-[#D4A017]"
         />
         <Resumo
           rotulo="Activo contabilístico"
           valor={dinheiro(bensPrev)}
           nota={`Stock ${dinheiro(painel.total.stock_valor)} · ${painel.total.stock_unidades} un.`}
-          cor="text-[#E3D5A7]"
+          cor="text-[#FFD76A]"
         />
         <Resumo
           rotulo="Valores a pagar"
@@ -328,7 +328,7 @@ export default function PainelFinanceiro({
             <span className="text-[#A3A3A3]">
               Meta financeira · <span className="text-[#F5F5F5]">{nomeAmbito}</span>
             </span>
-            <span className="text-[#C9A962]">
+            <span className="text-[#D4A017]">
               {dinheiro(liquidoPrev)} de {dinheiro(metaPrev)}
             </span>
           </div>
@@ -337,7 +337,7 @@ export default function PainelFinanceiro({
               className={`h-full rounded-full ${
                 liquidoPrev !== null && liquidoPrev < 0
                   ? "bg-[#F87171]"
-                  : "bg-[#C9A962]"
+                  : "bg-[#D4A017]"
               }`}
               style={{
                 width: `${Math.min(Math.max(progressoPrev ?? 0, 0), 100)}%`,
@@ -413,7 +413,7 @@ export default function PainelFinanceiro({
                   {manual !== null && (
                     <>
                       {" · escrito: "}
-                      <span className="text-[#C9A962]">{dinheiro(manual)}</span>
+                      <span className="text-[#D4A017]">{dinheiro(manual)}</span>
                     </>
                   )}
                 </p>
@@ -424,7 +424,7 @@ export default function PainelFinanceiro({
                       <button
                         type="button"
                         onClick={() => usarAutomatico(c.chave)}
-                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#C9A962] hover:underline"
+                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
                       >
                         Automático
                       </button>
@@ -433,7 +433,7 @@ export default function PainelFinanceiro({
                       <button
                         type="button"
                         onClick={() => copiarAutomatico(c.chave)}
-                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#C9A962] hover:underline"
+                        className="text-[11px] text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
                       >
                         Copiar automático
                       </button>
@@ -462,19 +462,19 @@ export default function PainelFinanceiro({
             <button
               onClick={guardar}
               disabled={aGravar}
-              className="rounded-lg bg-[#C9A962] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-50"
+              className="rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
             >
               {aGravar ? "A guardar…" : "GUARDAR INDICADORES"}
             </button>
             <button
               onClick={repor}
               disabled={aGravar}
-              className="rounded-lg border border-[#333333] px-4 py-2.5 text-sm text-[#A3A3A3] transition hover:border-[#C9A962]/40 hover:text-[#C9A962] disabled:opacity-50"
+              className="rounded-lg border border-[#333333] px-4 py-2.5 text-sm text-[#A3A3A3] transition hover:border-[#D4A017]/40 hover:text-[#D4A017] disabled:opacity-50"
             >
               Repor tudo no automático
             </button>
             {porGuardar && (
-              <span className="self-center text-[11px] text-[#C9A962]">
+              <span className="self-center text-[11px] text-[#D4A017]">
                 Alterações por guardar
               </span>
             )}
@@ -521,7 +521,7 @@ export default function PainelFinanceiro({
                 </div>
                 <p className="mt-0.5 text-[12px] text-[#A3A3A3]">
                   {dinheiro(h.valor_anterior)} →{" "}
-                  <span className="text-[#C9A962]">{dinheiro(h.valor_novo)}</span>
+                  <span className="text-[#D4A017]">{dinheiro(h.valor_novo)}</span>
                   {h.valor_novo === null && h.campo !== "todos"
                     ? " (automático)"
                     : ""}
@@ -553,7 +553,7 @@ function Selo({
     <span
       className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] ${
         manual
-          ? "border-[#4A3F1F] bg-[#241E0E] text-[#C9A962]"
+          ? "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]"
           : "border-[#333333] text-[#8A8A8A]"
       }`}
     >

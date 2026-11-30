@@ -34,11 +34,11 @@ export default function ComprarNovamente({ produtos }: { produtos: ProdutoParaRe
   }
 
   return (
-    <section className="mb-8 rounded-xl border border-[#C9A962]/25 bg-[#141414] p-3 sm:p-4">
+    <section className="mb-8 rounded-xl border border-[#D4A017]/25 bg-[#141414] p-3 sm:p-4">
       <div className="mb-3 flex items-end justify-between gap-3 px-1">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
-            <RotateCcw className="h-4 w-4 text-[#C9A962]" />
+            <RotateCcw className="h-4 w-4 text-[#D4A017]" />
             Comprar novamente
           </h2>
           <p className="mt-0.5 text-[11px] text-[#7A7A7A] sm:text-xs">
@@ -63,18 +63,18 @@ export default function ComprarNovamente({ produtos }: { produtos: ProdutoParaRe
                   lado={56}
                   raio="sm"
                   respiro="curto"
-                  vazio={<span className="text-[10px] tracking-[0.3em] text-[#C9A962]/35">INUKA</span>}
+                  vazio={<span className="text-[10px] tracking-[0.3em] text-[#D4A017]/35">INUKA</span>}
                 />
               </Link>
 
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/produto/${p.id}`}
-                  className="line-clamp-2 text-xs font-medium leading-snug text-[#EDEDED] transition hover:text-[#C9A962]"
+                  className="line-clamp-2 text-xs font-medium leading-snug text-[#EDEDED] transition hover:text-[#D4A017]"
                 >
                   {p.name}
                 </Link>
-                <p className="mt-0.5 text-xs text-[#C9A962]">{formatCurrency(p.price)}</p>
+                <p className="mt-0.5 text-xs text-[#D4A017]">{formatCurrency(p.price)}</p>
               </div>
 
               <button
@@ -85,7 +85,7 @@ export default function ComprarNovamente({ produtos }: { produtos: ProdutoParaRe
                     ? "cursor-not-allowed border border-[#333] text-[#5A5A5A]"
                     : feito
                       ? "bg-green-900/40 text-green-200"
-                      : "bg-[#C9A962] text-[#0A0A0A] hover:bg-[#E3D5A7]"
+                      : "bg-[#D4A017] text-[#111111] hover:bg-[#FFD76A]"
                 }`}
                 aria-label={esgotado ? `${p.name} esgotado` : `Repetir compra de ${p.name}`}
               >

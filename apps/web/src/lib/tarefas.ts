@@ -43,7 +43,7 @@ export function corPrioridade(p: PrioridadeTarefa | string): string {
     case "baixa":
       return "border-[#2A2A2A] bg-[#141414] text-[#6F6F6F]";
     default:
-      return "border-[#4A3F1A] bg-[#2A2410] text-[#E3D5A7]";
+      return "border-[#4A3F1A] bg-[#2A2410] text-[#FFD76A]";
   }
 }
 

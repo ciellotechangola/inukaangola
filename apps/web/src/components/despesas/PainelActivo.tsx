@@ -65,7 +65,7 @@ export default function PainelActivo({
       {!doGestor && (
         <p className="mb-3 text-[11px] text-[#6F6F6F]">
           O activo está a ser calculado automaticamente.{" "}
-          <Link href="/gerente/empresa" className="text-[#C9A962] hover:underline">
+          <Link href="/gerente/empresa" className="text-[#D4A017] hover:underline">
             Abrir o painel financeiro →
           </Link>
         </p>
@@ -94,7 +94,7 @@ export default function PainelActivo({
                   total.investimento_pago
                 )}`
           }
-          cor="text-[#C9A962]"
+          cor="text-[#D4A017]"
         />
         <Cartao
           rotulo="Despesas reais"
@@ -135,7 +135,7 @@ export default function PainelActivo({
                   }`
                 : "Sem províncias com movimento"
             }
-            cor="text-[#E3D5A7]"
+            cor="text-[#FFD76A]"
           />
         ) : (
           <Cartao
@@ -144,7 +144,7 @@ export default function PainelActivo({
             nota={`${total.pendentes_count} despesa${
               total.pendentes_count === 1 ? "" : "s"
             } ainda por liquidar`}
-            cor="text-[#C9A962]"
+            cor="text-[#D4A017]"
           />
         )}
       </div>
@@ -181,7 +181,7 @@ export default function PainelActivo({
                   <span className="text-[#F5F5F5]">
                     {l.nome}
                     {maximo?.id === l.id && (
-                      <span className="ml-2 rounded-full border border-[#4A3F1F] bg-[#241E0E] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#C9A962]">
+                      <span className="ml-2 rounded-full border border-[#4A3F1F] bg-[#241E0E] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#D4A017]">
                         Maior
                       </span>
                     )}
@@ -222,11 +222,11 @@ export default function PainelActivo({
                 rotulo: "Activo total",
                 alinhar: "direita",
                 celula: (l) => (
-                  <span className="text-[#C9A962]">
+                  <span className="text-[#D4A017]">
                     {formatCurrency(l.activo_total)}
                     {l.origem === "gestor" && (
                       <span
-                        className="ml-1.5 rounded-full border border-[#4A3F1F] bg-[#241E0E] px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-[#C9A962]"
+                        className="ml-1.5 rounded-full border border-[#4A3F1F] bg-[#241E0E] px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-[#D4A017]"
                         title="Saldo definido pela gestão"
                       >
                         meta

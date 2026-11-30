@@ -72,7 +72,7 @@ export function GestorResponsavel({
   return (
     <section className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
       <h2 className="mb-1 flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-        <UserCheck className="h-4 w-4 text-[#C9A962]" />
+        <UserCheck className="h-4 w-4 text-[#D4A017]" />
         Apoio Inuka Business
       </h2>
       <p className="mb-3 text-[11px] text-[#6F6F6F]">
@@ -88,7 +88,7 @@ export function GestorResponsavel({
       </p>
 
       {falhaLista ? (
-        <p className="rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#E3D5A7]">
+        <p className="rounded-lg border border-[#4A3F1A] bg-[#2A2410] px-3 py-2 text-xs text-[#FFD76A]">
           {falhaLista}
         </p>
       ) : (
@@ -97,7 +97,7 @@ export function GestorResponsavel({
             value={escolhido}
             onChange={(e) => setEscolhido(e.target.value)}
             disabled={aGuardar}
-            className="min-w-0 flex-1 rounded-lg border border-[#333] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-50"
+            className="min-w-0 flex-1 rounded-lg border border-[#333] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
           >
             <option value="">Sem apoio atribuído</option>
             {candidatos.map((c) => (
@@ -117,7 +117,7 @@ export function GestorResponsavel({
             type="button"
             onClick={guardar}
             disabled={aGuardar || !mudou}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A962] px-3 py-2 text-xs font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:bg-[#262626] disabled:text-[#6F6F6F]"
           >
             {aGuardar && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {aGuardar ? "A guardar…" : "Guardar"}

@@ -64,7 +64,7 @@ export default function ProductCard({
   return (
     <Link
       href={`/produto/${product.id}`}
-      className="group flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#232323] bg-[linear-gradient(180deg,#171717_0%,#101010_100%)] shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_18px_38px_-26px_rgba(0,0,0,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C9A962]/45 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_26px_48px_-22px_rgba(201,169,98,0.25)]"
+      className="group flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#232323] bg-[linear-gradient(180deg,#171717_0%,#101010_100%)] shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_18px_38px_-26px_rgba(0,0,0,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#D4A017]/45 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_26px_48px_-22px_rgba(212,160,23,0.25)]"
     >
       {/* A fotografia vive no painel branco de `FotoProduto` — quadrado,
           centrado e com `object-contain`. Antes o fundo era escuro e, como as
@@ -85,26 +85,26 @@ export default function ProductCard({
 
           <div className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1 sm:left-2 sm:top-2">
             {desconto > 0 && (
-              <span className="rounded-full bg-[#C9A962] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-[#0A0A0A] shadow-sm sm:px-2 sm:text-[11px]">
+              <span className="rounded-full bg-[#D4A017] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-[#111111] shadow-sm sm:px-2 sm:text-[11px]">
                 -{desconto}%
               </span>
             )}
             {product.is_new && (
-              <span className="rounded-full bg-[#0A0A0A]/85 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-[#C9A962] backdrop-blur-sm sm:px-2 sm:text-[11px]">
+              <span className="rounded-full bg-[#111111]/85 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-[#D4A017] backdrop-blur-sm sm:px-2 sm:text-[11px]">
                 Novo
               </span>
             )}
           </div>
 
           {jaComprou && !esgotado && (
-            <span className="absolute right-1.5 top-1.5 rounded-full bg-[#0A0A0A]/85 px-1.5 py-0.5 text-[9px] font-medium leading-tight text-[#C9A962] backdrop-blur-sm sm:right-2 sm:top-2 sm:px-2 sm:text-[10px]">
+            <span className="absolute right-1.5 top-1.5 rounded-full bg-[#111111]/85 px-1.5 py-0.5 text-[9px] font-medium leading-tight text-[#D4A017] backdrop-blur-sm sm:right-2 sm:top-2 sm:px-2 sm:text-[10px]">
               Já comprou
             </span>
           )}
 
           {esgotado && (
             <div className="absolute inset-0 flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
-              <span className="rounded-full bg-[#0A0A0A]/85 px-2.5 py-1 text-[11px] font-medium text-[#F5F5F5] sm:px-3 sm:text-xs">
+              <span className="rounded-full bg-[#111111]/85 px-2.5 py-1 text-[11px] font-medium text-[#F5F5F5] sm:px-3 sm:text-xs">
                 Esgotado
               </span>
             </div>
@@ -113,7 +113,7 @@ export default function ProductCard({
           {/* Sinal de que há mais do que uma fotografia — a página do produto
               desliza entre elas. */}
           {variasFotos && (
-            <span className="absolute bottom-1.5 right-1.5 rounded-full bg-[#0A0A0A]/80 px-1.5 py-0.5 text-[9px] font-medium text-[#E5E5E5] backdrop-blur-sm sm:text-[10px]">
+            <span className="absolute bottom-1.5 right-1.5 rounded-full bg-[#111111]/80 px-1.5 py-0.5 text-[9px] font-medium text-[#E5E5E5] backdrop-blur-sm sm:text-[10px]">
               {(product.images ?? []).filter((i) => i.url).length} fotos
             </span>
           )}
@@ -131,11 +131,11 @@ export default function ProductCard({
         {/* Sem altura mínima fixa: em ecrãs estreitos, com letra grande do
             sistema, uma altura imposta empurrava o preço para fora do cartão.
             Duas linhas com reticências chegam para o nome. */}
-        <h3 className="line-clamp-2 break-words text-[13px] font-medium leading-snug text-[#EDEDED] transition group-hover:text-[#C9A962] sm:text-sm">
+        <h3 className="line-clamp-2 break-words text-[13px] font-medium leading-snug text-[#EDEDED] transition group-hover:text-[#D4A017] sm:text-sm">
           {product.name}
         </h3>
         <div className="mt-auto flex min-w-0 flex-wrap items-baseline gap-x-1.5 pt-1.5 sm:gap-x-2 sm:pt-2">
-          <span className="text-sm font-semibold text-[#C9A962] sm:text-[15px]">
+          <span className="text-sm font-semibold text-[#D4A017] sm:text-[15px]">
             {formatCurrency(preco)}
           </span>
           {desconto > 0 && (

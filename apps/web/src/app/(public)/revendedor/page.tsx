@@ -54,13 +54,13 @@ export default async function SerRevendedorPage() {
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:pt-14">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
             INUKA Angola · grosso e revenda
           </p>
 
           <h1 className="mt-4 text-3xl font-light leading-tight tracking-tight text-[#F5F5F5] sm:text-5xl">
             Compre ao preço
-            <span className="block text-[#C9A962]">de grosso.</span>
+            <span className="block text-[#D4A017]">de grosso.</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#A3A3A3] sm:text-base">
@@ -110,7 +110,7 @@ export default async function SerRevendedorPage() {
                 <a
                   key={t}
                   href={telHref(t)}
-                  className="text-[#C9A962] transition hover:text-[#E3D5A7]"
+                  className="text-[#D4A017] transition hover:text-[#FFD76A]"
                 >
                   {t}
                 </a>
@@ -146,7 +146,7 @@ export default async function SerRevendedorPage() {
 
           <p className="mt-4 text-center text-[11px] text-[#525252]">
             Já é cliente INUKA?{" "}
-            <Link href="/login" className="text-[#C9A962] hover:underline">
+            <Link href="/login" className="text-[#D4A017] hover:underline">
               Entre na sua conta
             </Link>{" "}
             — a gestão pode promover a sua conta a revendedor.
@@ -156,12 +156,12 @@ export default async function SerRevendedorPage() {
 
       {/* -------------------------------------------------- PERTENCER À MARCA */}
       <section className="mt-16 border-t border-[#1F1F1F] pt-14 sm:mt-20 sm:pt-16">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#C9A962]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
           INUKA Angola Business
         </p>
 
         <h2 className="mt-4 max-w-3xl text-3xl font-light leading-tight tracking-tight text-[#F5F5F5] sm:text-4xl">
-          Seja revendedor <span className="text-[#C9A962]">INUKA Angola</span>
+          Seja revendedor <span className="text-[#D4A017]">INUKA Angola</span>
         </h2>
 
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#E5E5E5] sm:text-lg">
@@ -174,7 +174,7 @@ export default async function SerRevendedorPage() {
           plataforma digital criada para facilitar o seu trabalho e impulsionar os seus resultados.
         </p>
 
-        <h3 className="mt-12 text-[10px] uppercase tracking-[0.18em] text-[#C9A962]">
+        <h3 className="mt-12 text-[10px] uppercase tracking-[0.18em] text-[#D4A017]">
           Por que ser revendedor INUKA?
         </h3>
 
@@ -238,12 +238,12 @@ export default async function SerRevendedorPage() {
         </div>
 
         {/* ------------------------------------------------------- FECHO */}
-        <div className="mt-12 overflow-hidden rounded-2xl border border-[#C9A962]/25 bg-[#C9A962]/[0.04]">
-          <div className="h-px w-full bg-gradient-to-r from-transparent via-[#C9A962]/60 to-transparent" />
+        <div className="mt-12 overflow-hidden rounded-2xl border border-[#D4A017]/25 bg-[#D4A017]/[0.04]">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-[#D4A017]/60 to-transparent" />
           <div className="p-7 sm:p-10">
             <h3 className="max-w-2xl text-xl font-light leading-snug text-[#F5F5F5] sm:text-2xl">
               O seu negócio. A nossa marca.
-              <span className="block text-[#C9A962]">Uma nova oportunidade.</span>
+              <span className="block text-[#D4A017]">Uma nova oportunidade.</span>
             </h3>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#A3A3A3]">
@@ -262,25 +262,25 @@ export default async function SerRevendedorPage() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="#solicitar"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-6 py-3 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-6 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
               >
                 Quero ser revendedor
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href={telHref(TELEFONES_INUKA[0])}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#C9A962]/40 px-6 py-3 text-sm font-medium text-[#C9A962] transition hover:bg-[#C9A962]/10"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D4A017]/40 px-6 py-3 text-sm font-medium text-[#D4A017] transition hover:bg-[#D4A017]/10"
               >
                 <Headphones className="h-4 w-4" />
                 Falar com a INUKA
               </a>
             </div>
 
-            <div className="mt-10 border-t border-[#C9A962]/15 pt-5">
+            <div className="mt-10 border-t border-[#D4A017]/15 pt-5">
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#8A8A8A]">
                 INUKA Angola
               </p>
-              <p className="mt-1 text-sm italic text-[#C9A962]">
+              <p className="mt-1 text-sm italic text-[#D4A017]">
                 Beleza, oportunidade e crescimento.
               </p>
             </div>
@@ -305,9 +305,9 @@ function Beneficio({
   itens: string[];
 }) {
   return (
-    <article className="rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#C9A962]/35">
+    <article className="rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/35">
       <div className="flex items-center gap-2.5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
           {icone}
         </span>
         <p className="text-[10px] uppercase tracking-[0.16em] text-[#6F6F6F]">{n}</p>
@@ -320,7 +320,7 @@ function Beneficio({
       <ul className="mt-3 space-y-1.5">
         {itens.map((item) => (
           <li key={item} className="flex gap-2 text-xs leading-relaxed text-[#A3A3A3]">
-            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A962]" />
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A017]" />
             <span>{item}</span>
           </li>
         ))}
@@ -340,7 +340,7 @@ function Vantagem({
 }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#C9A962]/10 text-[#C9A962]">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
         {icone}
       </span>
       <div>
@@ -354,7 +354,7 @@ function Vantagem({
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#141414] px-3 py-3">
-      <p className="text-xl font-light text-[#C9A962]">{valor}</p>
+      <p className="text-xl font-light text-[#D4A017]">{valor}</p>
       <p className="mt-0.5 text-[10px] leading-snug text-[#6F6F6F]">{rotulo}</p>
     </div>
   );
@@ -363,7 +363,7 @@ function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
 function Passo({ n, titulo, children }: { n: string; titulo: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-2.5">
-      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#C9A962]/15 text-[10px] font-medium text-[#C9A962]">
+      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#D4A017]/15 text-[10px] font-medium text-[#D4A017]">
         {n}
       </span>
       <span>

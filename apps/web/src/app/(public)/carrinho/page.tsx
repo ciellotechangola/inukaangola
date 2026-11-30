@@ -98,7 +98,7 @@ export default function CartPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-10">
-          <h1 className="mb-3 text-2xl font-light text-[#C9A962]">Encomenda registada</h1>
+          <h1 className="mb-3 text-2xl font-light text-[#D4A017]">Encomenda registada</h1>
           <p className="mb-2 text-[#A3A3A3]">A sua referência é</p>
           <p className="mb-4 text-2xl font-medium tracking-wider text-[#F5F5F5]">{success.reference}</p>
           <p className={success.taxa > 0 ? "text-[#A3A3A3]" : "mb-8 text-[#A3A3A3]"}>
@@ -112,13 +112,13 @@ export default function CartPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/cliente/encomendas"
-              className="rounded-lg bg-[#C9A962] px-6 py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+              className="rounded-lg bg-[#D4A017] px-6 py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A]"
             >
               Acompanhar encomenda
             </Link>
             <Link
               href="/catalogo"
-              className="rounded-lg border border-[#404040] px-6 py-3 font-medium text-[#F5F5F5] transition hover:border-[#C9A962] hover:text-[#C9A962]"
+              className="rounded-lg border border-[#404040] px-6 py-3 font-medium text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
             >
               Continuar a comprar
             </Link>
@@ -143,7 +143,7 @@ export default function CartPage() {
         <p className="mb-8 text-[#A3A3A3]">Explore o catálogo e adicione produtos.</p>
         <Link
           href="/catalogo"
-          className="inline-flex rounded-lg bg-[#C9A962] px-6 py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7]"
+          className="inline-flex rounded-lg bg-[#D4A017] px-6 py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A]"
         >
           Ver catálogo
         </Link>
@@ -194,7 +194,7 @@ export default function CartPage() {
                     respiro="normal"
                     className="h-full w-full"
                     vazio={
-                      <span className="text-xs tracking-[0.3em] text-[#C9A962]/35">INUKA</span>
+                      <span className="text-xs tracking-[0.3em] text-[#D4A017]/35">INUKA</span>
                     }
                   />
                 </Link>
@@ -204,11 +204,11 @@ export default function CartPage() {
                     <div className="min-w-0">
                       <Link
                         href={`/produto/${item.product_id}`}
-                        className="line-clamp-2 text-sm font-medium leading-snug text-[#F5F5F5] transition hover:text-[#C9A962] sm:text-base"
+                        className="line-clamp-2 text-sm font-medium leading-snug text-[#F5F5F5] transition hover:text-[#D4A017] sm:text-base"
                       >
                         {item.name}
                       </Link>
-                      <p className="mt-1 text-sm text-[#C9A962]">{formatCurrency(item.price)}</p>
+                      <p className="mt-1 text-sm text-[#D4A017]">{formatCurrency(item.price)}</p>
                       {item.quantity > 1 && (
                         <p className="text-[11px] text-[#6F6F6F]">
                           {item.quantity} × {formatCurrency(item.price)}
@@ -230,7 +230,7 @@ export default function CartPage() {
                     <div className="flex items-center rounded-lg border border-[#404040]">
                       <button
                         onClick={() => setQuantity(item.product_id, item.quantity - 1)}
-                        className="flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+                        className="flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
                         aria-label="Diminuir quantidade"
                       >
                         −
@@ -240,7 +240,7 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() => setQuantity(item.product_id, item.quantity + 1)}
-                        className="flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#C9A962]"
+                        className="flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
                         aria-label="Aumentar quantidade"
                       >
                         +
@@ -268,7 +268,7 @@ export default function CartPage() {
             <label
               className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition ${
                 deliveryMethod === "pickup"
-                  ? "border-[#C9A962]/60 bg-[#C9A962]/5 text-[#F5F5F5]"
+                  ? "border-[#D4A017]/60 bg-[#D4A017]/5 text-[#F5F5F5]"
                   : "border-[#333] text-[#A3A3A3] hover:border-[#4A4A4A]"
               }`}
             >
@@ -276,9 +276,9 @@ export default function CartPage() {
                 type="radio"
                 checked={deliveryMethod === "pickup"}
                 onChange={() => setDeliveryMethod("pickup")}
-                className="accent-[#C9A962]"
+                className="accent-[#D4A017]"
               />
-              <Store className="h-4 w-4 shrink-0 text-[#C9A962]" />
+              <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
               <span className="flex-1">Levantamento na delegação</span>
               <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">sem taxa</span>
             </label>
@@ -286,7 +286,7 @@ export default function CartPage() {
             <label
               className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition ${
                 deliveryMethod === "delivery"
-                  ? "border-[#C9A962]/60 bg-[#C9A962]/5 text-[#F5F5F5]"
+                  ? "border-[#D4A017]/60 bg-[#D4A017]/5 text-[#F5F5F5]"
                   : "border-[#333] text-[#A3A3A3] hover:border-[#4A4A4A]"
               }`}
             >
@@ -294,11 +294,11 @@ export default function CartPage() {
                 type="radio"
                 checked={deliveryMethod === "delivery"}
                 onChange={() => setDeliveryMethod("delivery")}
-                className="accent-[#C9A962]"
+                className="accent-[#D4A017]"
               />
-              <Truck className="h-4 w-4 shrink-0 text-[#C9A962]" />
+              <Truck className="h-4 w-4 shrink-0 text-[#D4A017]" />
               <span className="flex-1">Entrega ao domicílio</span>
-              <span className="shrink-0 text-[11px] font-medium text-[#C9A962]">
+              <span className="shrink-0 text-[11px] font-medium text-[#D4A017]">
                 {entrega ? etiquetaTaxa(entrega.taxa) : "…"}
               </span>
             </label>
@@ -307,7 +307,7 @@ export default function CartPage() {
           {deliveryMethod === "delivery" && (
             <>
               <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#2A2A2A] bg-[#0F0F0F] p-2.5 text-[11px] leading-relaxed text-[#8A8A8A]">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C9A962]" />
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                 <span>
                   {entrega?.provincia ? (
                     <>
@@ -318,7 +318,7 @@ export default function CartPage() {
                     <>
                       A sua conta ainda não tem província definida. A entrega fica com a taxa{" "}
                       <strong className="text-[#E5E5E5]">por definir</strong> até indicar a província em{" "}
-                      <Link href="/cliente/perfil" className="text-[#C9A962] underline-offset-2 hover:underline">
+                      <Link href="/cliente/perfil" className="text-[#D4A017] underline-offset-2 hover:underline">
                         Perfil
                       </Link>
                       .
@@ -335,7 +335,7 @@ export default function CartPage() {
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Endereço de entrega (bairro, rua, ponto de referência)"
                 rows={2}
-                className="mb-3 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+                className="mb-3 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
               />
             </>
           )}
@@ -345,7 +345,7 @@ export default function CartPage() {
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Telefone de contacto"
             inputMode="tel"
-            className="mb-3 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="mb-3 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
 
           <textarea
@@ -353,7 +353,7 @@ export default function CartPage() {
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Observações (opcional)"
             rows={2}
-            className="mb-4 w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="mb-4 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
 
           <div className="mb-4 space-y-1.5 border-t border-[#262626] pt-4 text-sm">
@@ -373,7 +373,7 @@ export default function CartPage() {
               ) : !entrega ? (
                 <span className="text-[#6F6F6F]">a calcular…</span>
               ) : taxaPorDefinir ? (
-                <span className="text-[11px] font-medium uppercase tracking-wide text-[#C9A962]">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-[#D4A017]">
                   Taxa de entrega por definir
                 </span>
               ) : taxa > 0 ? (
@@ -384,7 +384,7 @@ export default function CartPage() {
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#262626] pt-2.5">
               <span className="text-[#F5F5F5]">Total</span>
-              <span className="text-lg font-medium text-[#C9A962]">
+              <span className="text-lg font-medium text-[#D4A017]">
                 {formatCurrency(totalComEntrega)}
               </span>
             </div>
@@ -401,7 +401,7 @@ export default function CartPage() {
           <button
             onClick={handleCheckout}
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A962] py-3 font-medium text-[#0A0A0A] transition hover:bg-[#E3D5A7] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {submitting ? "A processar..." : "Confirmar encomenda"}
             {!submitting && <ArrowRight className="h-4 w-4" />}

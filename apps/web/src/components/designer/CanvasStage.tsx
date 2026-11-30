@@ -547,7 +547,7 @@ export function CanvasStage({
                   height: el.h,
                   transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
                   transformOrigin: "center center",
-                  outline: `${1.5 / zoom}px solid #C9A962`,
+                  outline: `${1.5 / zoom}px solid #D4A017`,
                   outlineOffset: 0,
                 }}
               />
@@ -579,8 +579,8 @@ export function CanvasStage({
                       height: 12 / zoom,
                       marginLeft: -6 / zoom,
                       marginTop: -6 / zoom,
-                      background: "#0A0A0A",
-                      border: `${1.5 / zoom}px solid #C9A962`,
+                      background: "#111111",
+                      border: `${1.5 / zoom}px solid #D4A017`,
                       borderRadius: 2 / zoom,
                       cursor: CURSOR[lado],
                       pointerEvents: "auto",
@@ -600,8 +600,8 @@ export function CanvasStage({
                     marginLeft: -7 / zoom,
                     marginTop: -28 / zoom,
                     borderRadius: "50%",
-                    background: "#C9A962",
-                    border: `${1.5 / zoom}px solid #0A0A0A`,
+                    background: "#D4A017",
+                    border: `${1.5 / zoom}px solid #111111`,
                     cursor: "grab",
                     pointerEvents: "auto",
                     touchAction: "none",
@@ -662,7 +662,7 @@ export function CanvasStage({
                   whiteSpace: "pre-wrap",
                   overflowWrap: "break-word",
                   outline: "none",
-                  caretColor: "#C9A962",
+                  caretColor: "#D4A017",
                   pointerEvents: "auto",
                   cursor: "text",
                 }}
@@ -682,7 +682,7 @@ export function CanvasStage({
           style={{ touchAction: "manipulation" }}
           className={`absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-lg border backdrop-blur transition ${
             snapAtivo
-              ? "border-[#C9A962]/50 bg-[#1D1A12]/90 text-[#C9A962]"
+              ? "border-[#D4A017]/50 bg-[#1D1A12]/90 text-[#D4A017]"
               : "border-[#2A2A2A] bg-[#101010]/90 text-[#6F6F6F] hover:text-[#A3A3A3]"
           }`}
         >

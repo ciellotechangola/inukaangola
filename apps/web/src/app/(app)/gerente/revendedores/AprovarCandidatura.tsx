@@ -214,7 +214,7 @@ export default function AprovarCandidatura({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A]"
+        className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
       >
         Aprovar e criar conta
       </button>
@@ -247,7 +247,7 @@ export default function AprovarCandidatura({
           <input
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
 
@@ -258,7 +258,7 @@ export default function AprovarCandidatura({
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             placeholder="+244 9xx xxx xxx"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <span
             className={`mt-0.5 block text-[10px] ${
@@ -283,7 +283,7 @@ export default function AprovarCandidatura({
             value={provincia}
             onChange={(e) => setProvincia(e.target.value)}
             disabled={!!provinciaFixa}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none disabled:opacity-60"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-60"
           >
             <option value="">Sem província</option>
             {provincias.map((p) => (
@@ -300,7 +300,7 @@ export default function AprovarCandidatura({
             <button
               type="button"
               onClick={gerarPalavra}
-              className="inline-flex items-center gap-1 text-[10px] text-[#C9A962] hover:text-[#E3D5A7]"
+              className="inline-flex items-center gap-1 text-[10px] text-[#D4A017] hover:text-[#FFD76A]"
             >
               <Wand2 className="h-3 w-3" />
               Gerar
@@ -313,13 +313,13 @@ export default function AprovarCandidatura({
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
               placeholder="Mínimo 6 caracteres"
-              className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 pr-8 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+              className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 pr-8 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setVer((v) => !v)}
               aria-label={ver ? "Esconder" : "Mostrar"}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#C9A962]"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#D4A017]"
             >
               {ver ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </button>
@@ -336,9 +336,9 @@ export default function AprovarCandidatura({
             value={confirmar}
             onChange={(e) => setConfirmar(e.target.value)}
             autoComplete="new-password"
-            className={`w-full rounded-lg border bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:outline-none ${
+            className={`w-full rounded-lg border bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:outline-none ${
               confirmar === ""
-                ? "border-[#404040] focus:border-[#C9A962]"
+                ? "border-[#404040] focus:border-[#D4A017]"
                 : confirmar === password
                   ? "border-[#2F6B45]"
                   : "border-[#4A2020]"
@@ -357,7 +357,7 @@ export default function AprovarCandidatura({
             value={desconto}
             onChange={(e) => setDesconto(e.target.value)}
             placeholder="tabela"
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
           <span className="mt-0.5 block text-[10px] text-[#525252]">
             Em branco, o preço vem da tabela de reduções (3.500 / 4.000 / 5.000 Kz). Preencha
@@ -372,7 +372,7 @@ export default function AprovarCandidatura({
             min={4}
             value={minimo}
             onChange={(e) => setMinimo(e.target.value)}
-            className="w-full rounded-lg border border-[#404040] bg-[#0A0A0A] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#C9A962] focus:outline-none"
+            className="w-full rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
           />
         </label>
       </div>
@@ -382,7 +382,7 @@ export default function AprovarCandidatura({
           type="button"
           onClick={aprovar}
           disabled={aGuardar}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C9A962] px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#D8BC7A] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {aGuardar ? "A criar…" : "Criar revendedor"}
@@ -391,7 +391,7 @@ export default function AprovarCandidatura({
           type="button"
           onClick={() => setAberto(false)}
           disabled={aGuardar}
-          className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#C9A962]/50 hover:text-[#C9A962] disabled:opacity-50"
+          className="rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A3A3A3] transition hover:border-[#D4A017]/50 hover:text-[#D4A017] disabled:opacity-50"
         >
           Cancelar
         </button>

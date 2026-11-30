@@ -75,13 +75,13 @@ export function AulasCurso({
       <div className="mb-5 rounded-xl border border-[#262626] bg-[#141414] p-4">
         <div className="mb-2 flex items-baseline justify-between">
           <p className="text-[10px] uppercase tracking-wider text-[#6F6F6F]">O seu progresso</p>
-          <p className="text-sm text-[#C9A962]">
+          <p className="text-sm text-[#D4A017]">
             {feitas} de {aulas.length} · {pct}%
           </p>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
           <div
-            className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-[#4ADE80]" : "bg-[#C9A962]"}`}
+            className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-[#4ADE80]" : "bg-[#D4A017]"}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -107,7 +107,7 @@ export function AulasCurso({
                   onClick={() => void alternar(aula)}
                   disabled={aProcessar !== null}
                   aria-label={aula.concluida ? "Marcar como não concluída" : "Marcar como concluída"}
-                  className="mt-0.5 shrink-0 text-[#C9A962] disabled:opacity-50"
+                  className="mt-0.5 shrink-0 text-[#D4A017] disabled:opacity-50"
                 >
                   {aProcessar === aula.id ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -183,7 +183,7 @@ export function AulasCurso({
                           href={aula.video_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A962] px-3 py-2 text-xs text-[#C9A962] hover:bg-[#C9A962] hover:text-[#0A0A0A]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017] px-3 py-2 text-xs text-[#D4A017] hover:bg-[#D4A017] hover:text-[#111111]"
                         >
                           <PlayCircle className="h-3.5 w-3.5" /> Abrir vídeo
                         </a>
@@ -196,7 +196,7 @@ export function AulasCurso({
                       href={aula.file_path ?? aula.video_url ?? "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                     >
                       <FileText className="h-3.5 w-3.5" /> {aula.file_name ?? "Abrir documento"}
                     </a>
@@ -207,7 +207,7 @@ export function AulasCurso({
                       href={aula.video_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#C9A962]/50 hover:text-[#C9A962]"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-2 text-xs text-[#D4D4D4] hover:border-[#D4A017]/50 hover:text-[#D4A017]"
                     >
                       <ExternalLink className="h-3.5 w-3.5" /> Abrir ligação
                     </a>
@@ -220,7 +220,7 @@ export function AulasCurso({
                     className={`mt-4 rounded-lg px-3 py-1.5 text-[11px] font-medium transition disabled:opacity-50 ${
                       aula.concluida
                         ? "border border-[#333] text-[#A3A3A3] hover:text-[#F87171]"
-                        : "bg-[#C9A962] text-[#0A0A0A] hover:bg-[#D8BC7A]"
+                        : "bg-[#D4A017] text-[#111111] hover:bg-[#FFD76A]"
                     }`}
                   >
                     {aula.concluida ? "Marcar como não concluída" : "Marcar como concluída"}

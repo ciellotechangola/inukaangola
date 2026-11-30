@@ -88,7 +88,7 @@ export default function FotoProduto({
         />
       ) : (
         (vazio ?? (
-          <span className="select-none text-[10px] tracking-[0.35em] text-[#C9A962]/35">INUKA</span>
+          <span className="select-none text-[10px] tracking-[0.35em] text-[#D4A017]/35">INUKA</span>
         ))
       )}
       {children}
