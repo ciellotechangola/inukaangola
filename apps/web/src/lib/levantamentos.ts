@@ -50,16 +50,34 @@ export const ROTULO_METODO: Record<MetodoRecebimento, string> = {
 export interface ResumoLevantamento {
   seller_id: string;
   /**
-   * Vendas concluídas e pagas — as únicas que contam para desbloquear.
+   * Vendas válidas — concluídas e não anuladas, pagas ou não. É o que conta
+   * para desbloquear o levantamento: quem já passou das 5 não recomeça.
+   */
+  vendas_validas: number;
+  /**
+   * Vendas concluídas **e pagas** — as únicas cujo dinheiro já entrou.
    * **Uma venda = um produto vendido**, não um registo de venda: quem leva um
    * perfume e um creme na mesma operação conta duas.
    */
   vendas_pagas: number;
+  /** Vendas válidas cujo cliente ainda não pagou. */
+  vendas_pendentes: number;
   /** Quantas operações (registos de venda) deram origem a essas vendas. */
   vendas_registadas: number;
   vendas_minimas: number;
   vendas_faltam: number;
+  /** Valor de venda que ainda está na mão do cliente (não é comissão). */
+  valor_pendente: number;
   habilitado: boolean;
+  /** Elegível **e** com dinheiro confirmado por levantar. */
+  pode_levantar: boolean;
+  situacao: SituacaoLevantamento;
+  /** Há comissões de vendas por liquidar. */
+  tem_pendentes: boolean;
+  /** Todas as comissões geradas: confirmadas + por confirmar. */
+  total_ganho: number;
+  /** Comissões confirmadas ainda na conta: ganho − pago. */
+  saldo_contabilistico: number;
   /** Comissões de vendas confirmadas e pagas. */
   comissoes_ganhas: number;
   /** Comissões de vendas ainda por confirmar/pagar — não levantáveis. */
@@ -76,13 +94,32 @@ export interface ResumoLevantamento {
   taxa: number;
 }
 
+/**
+ * Em que ponto do caminho está o colaborador. A base devolve a situação; a
+ * interface só escolhe as palavras — assim o mesmo estado diz o mesmo em todas
+ * as telas.
+ */
+export type SituacaoLevantamento =
+  | "elegivel"
+  | "faltam_vendas"
+  | "pagamentos_pendentes"
+  | "sem_saldo";
+
 const ZERO_RESUMO: ResumoLevantamento = {
   seller_id: "",
+  vendas_validas: 0,
   vendas_pagas: 0,
+  vendas_pendentes: 0,
   vendas_registadas: 0,
   vendas_minimas: 5,
   vendas_faltam: 5,
+  valor_pendente: 0,
   habilitado: false,
+  pode_levantar: false,
+  situacao: "faltam_vendas",
+  tem_pendentes: false,
+  total_ganho: 0,
+  saldo_contabilistico: 0,
   comissoes_ganhas: 0,
   comissoes_pendentes: 0,
   total_pago: 0,
@@ -97,37 +134,88 @@ function num(valor: unknown, omissao = 0): number {
   return Number.isFinite(n) ? n : omissao;
 }
 
+function situacaoValida(bruto: unknown): SituacaoLevantamento | null {
+  return bruto === "elegivel" ||
+    bruto === "faltam_vendas" ||
+    bruto === "pagamentos_pendentes" ||
+    bruto === "sem_saldo"
+    ? bruto
+    : null;
+}
+
 /** Normaliza a resposta de `levantamento_resumo()`. */
 export function normalizarResumo(bruto: unknown): ResumoLevantamento {
   if (!bruto || typeof bruto !== "object") return { ...ZERO_RESUMO };
   const r = bruto as Record<string, unknown>;
   const minimas = num(r.vendas_minimas, 5);
   const pagas = num(r.vendas_pagas);
+  const validas = num(r.vendas_validas, pagas);
+  const disponivel = num(r.disponivel);
+  const habilitado = r.habilitado === true;
+
+  // Uma base anterior à 0038 não devolve `situacao`: deriva-se do que existe,
+  // para a tela não ficar sem mensagem.
+  const situacao =
+    situacaoValida(r.situacao) ??
+    (!habilitado
+      ? "faltam_vendas"
+      : disponivel > 0
+        ? "elegivel"
+        : num(r.comissoes_pendentes) > 0
+          ? "pagamentos_pendentes"
+          : "sem_saldo");
 
   return {
     seller_id: String(r.seller_id ?? ""),
+    vendas_validas: validas,
     vendas_pagas: pagas,
+    vendas_pendentes: num(r.vendas_pendentes, Math.max(validas - pagas, 0)),
     // Uma base antiga (0015 antes desta regra) não devolve o campo: nesse caso
     // uma venda é uma operação, e não vale a pena inventar outra leitura.
     vendas_registadas: num(r.vendas_registadas, pagas),
     vendas_minimas: minimas,
-    vendas_faltam: Math.max(num(r.vendas_faltam, minimas - pagas), 0),
-    habilitado: r.habilitado === true,
+    vendas_faltam: Math.max(num(r.vendas_faltam, minimas - validas), 0),
+    valor_pendente: num(r.valor_pendente),
+    habilitado,
+    pode_levantar: r.pode_levantar === true || (habilitado && disponivel > 0),
+    situacao,
+    tem_pendentes: r.tem_pendentes === true || num(r.comissoes_pendentes) > 0,
+    total_ganho: num(r.total_ganho, num(r.comissoes_ganhas) + num(r.comissoes_pendentes)),
+    saldo_contabilistico: num(
+      r.saldo_contabilistico,
+      Math.max(num(r.comissoes_ganhas) - num(r.total_pago), 0)
+    ),
     comissoes_ganhas: num(r.comissoes_ganhas),
     comissoes_pendentes: num(r.comissoes_pendentes),
     total_pago: num(r.total_pago),
     // Uma base sem a 0021 não devolve o campo: zero é a leitura certa.
     pago_em_despesas: num(r.pago_em_despesas),
     reservado: num(r.reservado),
-    disponivel: num(r.disponivel),
+    disponivel,
     taxa: num(r.taxa, 0.1),
   };
+}
+
+/** «Elegível para levantamento.» — a frase certa para a situação. */
+export function mensagemSituacao(resumo: ResumoLevantamento): string {
+  switch (resumo.situacao) {
+    case "elegivel":
+      return "Elegível para levantamento.";
+    case "faltam_vendas":
+      return `Ainda faltam ${resumo.vendas_faltam} venda${
+        resumo.vendas_faltam === 1 ? "" : "s"
+      } para desbloquear.`;
+    case "pagamentos_pendentes":
+      return "Existem pagamentos de clientes pendentes — só o valor já confirmado pode ser levantado.";
+    default:
+      return "Elegível, mas ainda sem saldo confirmado para levantar.";
+  }
 }
 
 /** 0 → 0 %, 3 de 5 → 60 %, 7 de 5 → 100 %. */
 export function progressoVendas(resumo: ResumoLevantamento): number {
   if (resumo.vendas_minimas <= 0) return 100;
-  return Math.min(Math.round((resumo.vendas_pagas / resumo.vendas_minimas) * 100), 100);
+  return Math.min(Math.round((resumo.vendas_validas / resumo.vendas_minimas) * 100), 100);
 }
 
 export type EstadoComissao = "cancelada" | "pendente" | "paga" | "disponivel";

@@ -13,11 +13,14 @@ import {
 import ColaboradorIdentidade from "@/components/ColaboradorIdentidade";
 import TresSaldos from "@/components/saldos/TresSaldos";
 import TaxaAoVivo from "@/components/comissoes/TaxaAoVivo";
+import PainelFinanceiro from "@/components/vendedor/PainelFinanceiro";
+import SeparadoresColaborador from "@/components/vendedor/SeparadoresColaborador";
 import { MinhasTarefas } from "@/components/tarefas/MinhasTarefas";
 import { ordenarTarefas, type Tarefa } from "@/lib/tarefas";
 import { formatarTaxa, normalizarTaxa } from "@/lib/comissoes";
-import { normalizarResumo, progressoVendas } from "@/lib/levantamentos";
+import { normalizarResumo } from "@/lib/levantamentos";
 import { normalizarSaldo } from "@/lib/vendas";
+import { normalizarMeusPremios, type MeusPremios } from "@/lib/premios";
 import { GraficoEvolucao, ProgressoMeta } from "@/components/Graficos";
 import DadosPessoais from "./DadosPessoais";
 
@@ -26,38 +29,53 @@ export const dynamic = "force-dynamic";
 /**
  * Área de colaborador — a única página do colaborador.
  *
- * Antes havia duas: esta e `/vendedor/perfil`, que repetia a identidade, os
- * indicadores e a referência. Ficou uma só, com os dados pessoais e
- * profissionais no fim. O código de referência aparece **uma vez**, no cartão
- * de identidade — é o que o colaborador mostra ao cliente e à INUKA.
+ * A ordem dos blocos é a ordem das perguntas que ele faz:
+ *   1. quanto ganhei e quanto tenho na conta   (PainelFinanceiro)
+ *   2. o que a gestão me pediu para hoje        (MinhasTarefas)
+ *   3. como estão as minhas vendas              (gráficos e listas)
+ *   4. quem sou eu para a INUKA                 (identidade e dados)
+ *
+ * O dinheiro vem primeiro de propósito: era a última coisa da página, e é a
+ * primeira que ele quer ver. O código de referência aparece **uma vez**, no
+ * cartão de identidade — é o que o colaborador mostra ao cliente e à INUKA.
  */
 export default async function SellerDashboardPage() {
   const profile = await getProfile();
   if (!profile || (profile.role !== "seller" && profile.role !== "manager")) redirect("/");
 
   const supabase = await createClientServer();
-  const [{ data, error }, { data: taxaBruta }, { data: resumoBruto }, fichaRes, tarefasRes, saldoRes] =
-    await Promise.all([
-      supabase.rpc("colaborador_painel"),
-      supabase.rpc("taxa_comissao"),
-      supabase.rpc("levantamento_resumo", { p_seller: profile.id }),
-      // A ficha traz o BI, a morada e a função — o que antes só se via no
-      // perfil. Se falhar, a área abre na mesma: os dados são o menos urgente.
-      supabase.rpc("colaborador_ficha", { p_id: profile.id }),
-      // Tarefas atribuídas pela gestão. Se a migração 0018 ainda não estiver
-      // aplicada a consulta falha e a secção desaparece — o painel abre na mesma.
-      supabase
-        .from("colaborador_tarefas")
-        .select(
-          "id, seller_id, titulo, descricao, prazo, prioridade, estado, criado_por, criado_em, concluida_em, autor:profiles!criado_por(full_name)"
-        )
-        .eq("seller_id", profile.id)
-        .order("prazo", { ascending: true, nullsFirst: false })
-        .limit(50),
-      // Os três saldos (0034). Sem esta migração a secção desaparece e o painel
-      // continua a abrir com o que já havia.
-      supabase.rpc("saldo_colaborador", { p_seller: profile.id }),
-    ]);
+  const [
+    { data, error },
+    { data: taxaBruta },
+    { data: resumoBruto },
+    fichaRes,
+    tarefasRes,
+    saldoRes,
+    premiosRes,
+  ] = await Promise.all([
+    supabase.rpc("colaborador_painel"),
+    supabase.rpc("taxa_comissao"),
+    supabase.rpc("levantamento_resumo", { p_seller: profile.id }),
+    // A ficha traz o BI, a morada e a função — o que antes só se via no
+    // perfil. Se falhar, a área abre na mesma: os dados são o menos urgente.
+    supabase.rpc("colaborador_ficha", { p_id: profile.id }),
+    // Tarefas atribuídas pela gestão. Se a migração 0018 ainda não estiver
+    // aplicada a consulta falha e a secção desaparece — o painel abre na mesma.
+    supabase
+      .from("colaborador_tarefas")
+      .select(
+        "id, seller_id, titulo, descricao, prazo, prioridade, estado, criado_por, criado_em, concluida_em, autor:profiles!criado_por(full_name)"
+      )
+      .eq("seller_id", profile.id)
+      .order("prazo", { ascending: true, nullsFirst: false })
+      .limit(50),
+    // Os três valores de venda (0034). Sem esta migração a secção desaparece
+    // e o painel continua a abrir com o que já havia.
+    supabase.rpc("saldo_colaborador", { p_seller: profile.id }),
+    // Prémios: só o contador serve nesta página (o selo da aba). A lista vive
+    // em `/vendedor/premios`. Sem a 0038 a chamada falha e o selo não aparece.
+    supabase.rpc("meus_premios"),
+  ]);
 
   const taxa = normalizarTaxa(taxaBruta);
   // Se a migração dos levantamentos ainda não estiver aplicada, a RPC devolve
@@ -65,6 +83,9 @@ export default async function SellerDashboardPage() {
   const resumo = normalizarResumo(resumoBruto);
   const saldo = normalizarSaldo(saldoRes.data);
   const ficha = (fichaRes.data ?? null) as FichaColaborador | null;
+  const premios: MeusPremios | null = premiosRes.error
+    ? null
+    : normalizarMeusPremios(premiosRes.data);
 
   if (error) {
     return (
@@ -91,14 +112,15 @@ export default async function SellerDashboardPage() {
     .eq("status", "reservado");
 
   const totalClientes = numero(cartoes.clientes_total) + (porActivar ?? 0);
-
   const tarefas = ordenarTarefas((tarefasRes.data ?? []) as unknown as Tarefa[]);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
       <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-[#6F6F6F]">
         Área de colaborador
       </p>
+
+      <SeparadoresColaborador activo="resumo" premiosNovos={premios?.nao_vistos ?? 0} />
 
       <ColaboradorIdentidade
         nome={identidade.full_name}
@@ -128,59 +150,29 @@ export default async function SellerDashboardPage() {
         }
       />
 
+      {/* ---------- 1. O DINHEIRO, PRIMEIRO ---------- */}
+      <PainelFinanceiro
+        resumo={resumo}
+        vendasValor={vendasValor}
+        vendasCount={numero(cartoes.vendas_count)}
+        premios={
+          premios
+            ? {
+                quantidade: premios.quantidade,
+                nao_vistos: premios.nao_vistos,
+                total: premios.total,
+              }
+            : undefined
+        }
+      />
+
       <div className="mb-4">
         <TaxaAoVivo inicial={taxa} />
       </div>
 
-      {/* O que a gestão pediu. Fica acima do dinheiro: uma tarefa com prazo é
-          para hoje, o saldo já esperou até aqui. */}
+      {/* O que a gestão pediu. Fica acima dos gráficos: uma tarefa com prazo é
+          para hoje, o histórico já esperou até aqui. */}
       <MinhasTarefas tarefas={tarefas} />
-
-      {/* Os três saldos, de propósito separados e com nomes que não se
-          confundem. O erro que isto corrige: um colaborador via 30.000 Kz e
-          achava que tinha 30.000 Kz para levantar. Não tem — o que se levanta
-          é a comissão, e só depois de a gestão confirmar que o dinheiro entrou. */}
-      {saldo && (
-        <section className="mb-4">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#6F6F6F]">Saldos</p>
-          <TresSaldos saldo={saldo} />
-        </section>
-      )}
-
-      {/* Retirar dinheiro: o saldo é a primeira coisa que o colaborador quer ver. */}
-      <div className="mb-6 rounded-xl border border-[#D4A017]/40 bg-[#1A1A1A] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F6F6F]">
-              Retirar dinheiro
-            </p>
-            <p className="mt-1 text-2xl font-light text-[#FFD76A]">
-              {formatCurrency(resumo.disponivel)}
-            </p>
-            <p className="mt-1 text-[11px] text-[#8A8A8A]">
-              {resumo.habilitado
-                ? resumo.reservado > 0
-                  ? `${formatCurrency(resumo.reservado)} reservado num pedido em curso`
-                  : `${resumo.vendas_pagas} produto${resumo.vendas_pagas === 1 ? "" : "s"} vendido${resumo.vendas_pagas === 1 ? "" : "s"} e pago${resumo.vendas_pagas === 1 ? "" : "s"}`
-                : `Faltam ${resumo.vendas_faltam} produto${resumo.vendas_faltam === 1 ? "" : "s"} vendido${resumo.vendas_faltam === 1 ? "" : "s"} e pago${resumo.vendas_faltam === 1 ? "" : "s"} para desbloquear (${resumo.vendas_pagas}/${resumo.vendas_minimas})`}
-            </p>
-            {!resumo.habilitado && (
-              <div className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-[#262626]">
-                <div
-                  className="h-full rounded-full bg-[#D4A017]"
-                  style={{ width: `${progressoVendas(resumo)}%` }}
-                />
-              </div>
-            )}
-          </div>
-          <Link
-            href="/vendedor/levantamentos"
-            className="rounded-lg bg-[#D4A017] px-6 py-2.5 text-xs font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A]"
-          >
-            RETIRAR DINHEIRO
-          </Link>
-        </div>
-      </div>
 
       {alertas.length > 0 && (
         <div className="mb-6 space-y-2">
@@ -201,48 +193,9 @@ export default async function SellerDashboardPage() {
         </div>
       )}
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao
-          rotulo="Clientes conquistados"
-          valor={String(totalClientes)}
-          detalhe={porActivar ? `${porActivar} por activar` : undefined}
-        />
-        <Cartao rotulo="Vendas realizadas" valor={String(cartoes.vendas_count)} />
-        <Cartao rotulo="Volume vendido" valor={formatCurrency(vendasValor)} />
-        <Cartao
-          rotulo="Clientes ativos"
-          valor={String(cartoes.clientes_ativos)}
-          detalhe={`${totalClientes} no total`}
-        />
-        <Cartao rotulo="Comissão acumulada" valor={formatCurrency(numero(cartoes.comissao_total))} />
-        <Cartao
-          rotulo="Comissão já paga"
-          valor={formatCurrency(numero(cartoes.comissao_paga))}
-          detalhe="entregue"
-        />
-        <Cartao
-          rotulo="Comissão pendente"
-          valor={formatCurrency(numero(cartoes.comissao_pendente))}
-          detalhe="por receber"
-          destaque={numero(cartoes.comissao_pendente) > 0}
-        />
-        <Cartao
-          rotulo="Meta mensal"
-          valor={
-            numero(cartoes.meta_valor) > 0
-              ? formatCurrency(numero(cartoes.meta_valor))
-              : "—"
-          }
-          detalhe={
-            numero(cartoes.meta_valor) > 0
-              ? `${Number(cartoes.meta_pct).toFixed(0)}% cumprido`
-              : "sem meta definida"
-          }
-        />
-      </div>
-
+      {/* ---------- 2. DESEMPENHO: meta, evolução e carteira ---------- */}
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
           <GraficoEvolucao
             titulo="Evolução das vendas"
             meses={series.meses}
@@ -264,6 +217,41 @@ export default async function SellerDashboardPage() {
           origem={cartoes.meta_origem}
         />
       </div>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Cartao
+          rotulo="Clientes conquistados"
+          valor={String(totalClientes)}
+          detalhe={porActivar ? `${porActivar} por activar` : undefined}
+        />
+        <Cartao rotulo="Vendas realizadas" valor={String(cartoes.vendas_count)} />
+        <Cartao rotulo="Volume vendido" valor={formatCurrency(vendasValor)} />
+        <Cartao
+          rotulo="Clientes ativos"
+          valor={String(cartoes.clientes_ativos)}
+          detalhe={`${totalClientes} no total`}
+        />
+      </div>
+
+      {/* Os valores de VENDA (não de comissão), separados dos de cima de
+          propósito: um colaborador que via 30.000 Kz de volume achava que tinha
+          30.000 Kz para levantar. */}
+      {saldo && (
+        <section className="mb-6">
+          <div className="mb-2 flex items-baseline justify-between">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F6F6F]">
+              As suas vendas
+            </p>
+            <Link
+              href="/vendedor/vendas"
+              className="text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017]"
+            >
+              ver histórico
+            </Link>
+          </div>
+          <TresSaldos saldo={saldo} />
+        </section>
+      )}
 
       <div className="mb-8 grid gap-4 lg:grid-cols-3">
         <Lista
@@ -310,6 +298,15 @@ export default async function SellerDashboardPage() {
           titulo="Retirar dinheiro"
           descricao="Comissões e levantamentos"
         />
+        <Acao
+          href="/vendedor/premios"
+          titulo="Bónus & Prémios"
+          descricao={
+            premios && premios.quantidade > 0
+              ? `${premios.quantidade} prémio${premios.quantidade === 1 ? "" : "s"} recebido${premios.quantidade === 1 ? "" : "s"}`
+              : "Reconhecimentos da INUKA"
+          }
+        />
         <Acao href="/vendedor/clientes" titulo="Meus clientes" descricao="Gerir associações" />
         <Acao href="/vendedor/encomendas" titulo="Encomendas" descricao="Pedidos da carteira" />
         <Acao href="/cliente/conversas" titulo="Mensagens" descricao="Falar com clientes" />
@@ -321,7 +318,7 @@ export default async function SellerDashboardPage() {
         <Acao href="/vendedor#perfil" titulo="Perfil" descricao="Dados pessoais e profissionais" />
       </div>
 
-      {/* ---------- Dados pessoais e profissionais (o antigo «perfil») ---------- */}
+      {/* ---------- 3. Dados pessoais e profissionais (o antigo «perfil») ---------- */}
       {ficha && (
         // `id="perfil"` é o destino do botão «Perfil» do menu: como a tela do
         // perfil foi fundida nesta, o menu leva à secção em vez de abrir outra

@@ -209,6 +209,16 @@ export default async function ColaboradorDetalhePage({
         ativo={ficha.is_active}
         userId={ficha.id}
         podeEditarFoto
+        acoes={
+          // Atribuir um prémio já com esta pessoa escolhida: o gestor vem da
+          // ficha, não de uma lista de 40 nomes.
+          <Link
+            href={`/gerente/premios?seller=${ficha.id}`}
+            className="rounded-lg border border-[#D4A017]/40 bg-[#241E0E] px-3 py-1.5 text-xs font-medium text-[#FFD76A] transition hover:border-[#D4A017]"
+          >
+            Atribuir prémio
+          </Link>
+        }
         nota={`Taxa de comissão: ${formatarTaxa(taxa.efetiva)} ${
           taxa.origem === "pessoal" ? "(pessoal)" : "(da empresa)"
         } · Apoio Inuka Business: ${ficha.manager_name ?? "não definido"}`}

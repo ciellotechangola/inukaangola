@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BadgeCheck, Clock3 } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { formatCurrency } from "@/lib/utils";
 import { mensagemDeErro } from "@/lib/erros";
@@ -16,6 +17,7 @@ import {
   XPRESS_VAZIO,
   bancoDe,
   limparDados,
+  mensagemSituacao,
   normalizarComissoes,
   normalizarDadosRecebimento,
   normalizarMeusLevantamentos,
@@ -146,7 +148,7 @@ export default function AreaLevantamento() {
     [historico]
   );
 
-  const podePedir = resumo.habilitado && resumo.disponivel > 0 && !pedidoAberto;
+  const podePedir = resumo.pode_levantar && !pedidoAberto;
   const progresso = progressoVendas(resumo);
 
   /** A despesa escolhida, quando o destino é a empresa. */
@@ -318,8 +320,23 @@ export default function AreaLevantamento() {
         </div>
       )}
 
-      {/* ---------- Saldo ---------- */}
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* ---------- Os cinco valores, do maior para o mais líquido ----------
+          Total (tudo o que as vendas geraram) → contabilístico (confirmado e
+          ainda na conta) → disponível (o que se pode pedir). Os pendentes e o
+          já levantado explicam a diferença entre eles. */}
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Cartao
+          rotulo="Total de comissões"
+          valor={formatCurrency(resumo.total_ganho)}
+          detalhe="tudo o que já gerou"
+          grande
+        />
+        <Cartao
+          rotulo="Saldo contabilístico"
+          valor={formatCurrency(resumo.saldo_contabilistico)}
+          detalhe="confirmado, na conta"
+          grande
+        />
         <Cartao
           rotulo="Disponível para levantar"
           valor={formatCurrency(resumo.disponivel)}
@@ -331,9 +348,13 @@ export default function AreaLevantamento() {
           destaque
         />
         <Cartao
-          rotulo="Comissões ganhas"
-          valor={formatCurrency(resumo.comissoes_ganhas)}
-          detalhe="vendas confirmadas e pagas"
+          rotulo="Por confirmar"
+          valor={formatCurrency(resumo.comissoes_pendentes)}
+          detalhe={
+            resumo.vendas_pendentes > 0
+              ? `${resumo.vendas_pendentes} venda${resumo.vendas_pendentes === 1 ? "" : "s"} por liquidar`
+              : "vendas ainda não pagas"
+          }
         />
         <Cartao
           rotulo="Já levantado"
@@ -344,65 +365,76 @@ export default function AreaLevantamento() {
               : "total pago pela gestão"
           }
         />
-        <Cartao
-          rotulo="Por confirmar"
-          valor={formatCurrency(resumo.comissoes_pendentes)}
-          detalhe="vendas ainda não pagas"
-        />
       </div>
 
       {/* ---------- Desbloqueio / botão ---------- */}
       <div className="mb-8 rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
         {resumo.habilitado ? (
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm text-[#F5F5F5]">
-                {resumo.vendas_pagas} produto{resumo.vendas_pagas === 1 ? "" : "s"} vendido
-                {resumo.vendas_pagas === 1 ? "" : "s"} e pago
-                {resumo.vendas_pagas === 1 ? "" : "s"} · levantamento desbloqueado
-              </p>
-              {resumo.vendas_registadas !== resumo.vendas_pagas && (
-                <p className="mt-1 text-xs text-[#D4A017]">
-                  {resumo.vendas_registadas} operaç
-                  {resumo.vendas_registadas === 1 ? "ão" : "ões"} registada
-                  {resumo.vendas_registadas === 1 ? "" : "s"} · cada produto conta como uma
-                  venda
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm text-[#4ADE80]">
+                  <BadgeCheck size={14} />
+                  {mensagemSituacao(resumo)}
                 </p>
-              )}
-              <p className="mt-1 text-xs text-[#8A8A8A]">
-                {pedidoAberto
-                  ? `Tem o pedido ${pedidoAberto.referencia ?? ""} em curso (${ROTULO_ESTADO[pedidoAberto.estado].toLowerCase()}). O saldo fica reservado até à decisão.`
-                  : resumo.disponivel > 0
-                    ? "Pode levantar o valor que quiser, até ao saldo disponível."
-                    : "Ainda não tem saldo disponível para levantar."}
-              </p>
+                <p className="mt-1 text-xs text-[#8A8A8A]">
+                  {resumo.vendas_validas} venda{resumo.vendas_validas === 1 ? "" : "s"} válida
+                  {resumo.vendas_validas === 1 ? "" : "s"} · {resumo.vendas_pagas} já paga
+                  {resumo.vendas_pagas === 1 ? "" : "s"} pelo cliente
+                  {resumo.vendas_registadas !== resumo.vendas_validas
+                    ? ` · ${resumo.vendas_registadas} operaç${resumo.vendas_registadas === 1 ? "ão" : "ões"} registada${resumo.vendas_registadas === 1 ? "" : "s"}`
+                    : ""}
+                </p>
+                <p className="mt-1 text-xs text-[#8A8A8A]">
+                  {pedidoAberto
+                    ? `Tem o pedido ${pedidoAberto.referencia ?? ""} em curso (${ROTULO_ESTADO[pedidoAberto.estado].toLowerCase()}). O saldo fica reservado até à decisão.`
+                    : resumo.disponivel > 0
+                      ? "Pode levantar o valor que quiser, até ao saldo disponível."
+                      : "Ainda não tem saldo confirmado para levantar."}
+                </p>
+              </div>
+              <button
+                onClick={abrir}
+                disabled={!podePedir}
+                title={
+                  pedidoAberto
+                    ? "Já tem um levantamento em curso"
+                    : resumo.disponivel <= 0
+                      ? "Sem saldo disponível"
+                      : undefined
+                }
+                className="rounded-lg bg-[#D4A017] px-8 py-3 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                SACAR
+              </button>
             </div>
-            <button
-              onClick={abrir}
-              disabled={!podePedir}
-              title={
-                pedidoAberto
-                  ? "Já tem um levantamento em curso"
-                  : resumo.disponivel <= 0
-                    ? "Sem saldo disponível"
-                    : undefined
-              }
-              className="rounded-lg bg-[#D4A017] px-8 py-3 text-sm font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              SACAR
-            </button>
+
+            {/* Vendas por liquidar: avisa-se, mas não se congela o que já está
+                confirmado. O dinheiro do cliente que ainda não pagou nunca
+                entrou no disponível — é por isso que a frase fala em «parte
+                confirmada» e não em «bloqueado». */}
+            {resumo.tem_pendentes && (
+              <p className="mt-3 rounded-lg border border-[#4A3F1F] bg-[#241E0E]/60 px-3 py-2 text-[11px] leading-relaxed text-[#D4A017]">
+                Existem pagamentos de clientes pendentes:{" "}
+                {formatCurrency(resumo.comissoes_pendentes)} em comissões ainda por
+                confirmar{resumo.vendas_pendentes > 0
+                  ? ` (${resumo.vendas_pendentes} venda${resumo.vendas_pendentes === 1 ? "" : "s"})`
+                  : ""}
+                . Só a parte confirmada — {formatCurrency(resumo.disponivel)} — pode ser
+                levantada agora.
+              </p>
+            )}
           </div>
         ) : (
           <div>
-            <p className="text-sm text-[#FFD76A]">
-              Faltam {resumo.vendas_faltam} produto{resumo.vendas_faltam === 1 ? "" : "s"}{" "}
-              vendido{resumo.vendas_faltam === 1 ? "" : "s"} e pago
-              {resumo.vendas_faltam === 1 ? "" : "s"} para poder levantar.
+            <p className="flex items-center gap-1.5 text-sm text-[#FFD76A]">
+              <Clock3 size={14} />
+              {mensagemSituacao(resumo)}
             </p>
             <p className="mt-1 text-xs text-[#8A8A8A]">
-              O primeiro levantamento abre aos {resumo.vendas_minimas} produtos vendidos. Já
-              tem {resumo.vendas_pagas}
-              {resumo.vendas_registadas !== resumo.vendas_pagas
+              O primeiro levantamento abre aos {resumo.vendas_minimas} produtos vendidos e
+              válidos — uma venda anulada não conta. Já tem {resumo.vendas_validas}
+              {resumo.vendas_registadas !== resumo.vendas_validas
                 ? ` (em ${resumo.vendas_registadas} operações)`
                 : ""}
               .
@@ -416,7 +448,7 @@ export default function AreaLevantamento() {
             <div className="mt-1 flex justify-between text-[10px] text-[#6F6F6F]">
               <span>{progresso} %</span>
               <span>
-                {resumo.vendas_pagas} / {resumo.vendas_minimas} vendas
+                {resumo.vendas_validas} / {resumo.vendas_minimas} vendas
               </span>
             </div>
             <button
@@ -782,11 +814,27 @@ export default function AreaLevantamento() {
                     {l.estado === "rejeitado" && l.motivo && (
                       <p className="mt-1 text-[11px] text-[#F87171]">Motivo: {l.motivo}</p>
                     )}
-                    {l.estado === "pendente" && (
-                      <p className="mt-1 text-[11px] text-[#6F6F6F]">
-                        O valor está reservado e não pode ser pedido outra vez.
-                      </p>
-                    )}
+                    {/* O estado em linguagem de quem espera pelo dinheiro:
+                        «pendente» não diz nada a ninguém. */}
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        l.estado === "pago"
+                          ? "text-[#4ADE80]"
+                          : l.estado === "rejeitado"
+                            ? "text-[#F87171]"
+                            : "text-[#6F6F6F]"
+                      }`}
+                    >
+                      {l.estado === "pendente"
+                        ? "Levantamento solicitado — aguarda aprovação da gestão. O valor está reservado e não pode ser pedido outra vez."
+                        : l.estado === "aprovado"
+                          ? "Levantamento aprovado — a caminho do pagamento."
+                          : l.estado === "em_processamento"
+                            ? "Levantamento em processamento."
+                            : l.estado === "pago"
+                              ? "Levantamento concluído — dinheiro entregue."
+                              : "Levantamento recusado."}
+                    </p>
                   </div>
                   <span className="shrink-0 text-sm text-[#D4A017]">
                     {formatCurrency(l.valor)}
@@ -859,16 +907,23 @@ function Cartao({
   valor,
   detalhe,
   destaque,
+  grande,
 }: {
   rotulo: string;
   valor: string;
   detalhe?: string;
   destaque?: boolean;
+  /** Os dois primeiros números são a hierarquia: valem mais um tamanho. */
+  grande?: boolean;
 }) {
   return (
     <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
       <p className="mb-1 text-[10px] uppercase tracking-wide text-[#525252]">{rotulo}</p>
-      <p className={`text-lg font-medium ${destaque ? "text-[#FFD76A]" : "text-[#D4A017]"}`}>
+      <p
+        className={`${grande ? "text-xl" : "text-lg"} font-medium ${
+          destaque ? "text-[#FFD76A]" : "text-[#D4A017]"
+        }`}
+      >
         {valor}
       </p>
       {detalhe && <p className="mt-0.5 text-[11px] text-[#525252]">{detalhe}</p>}

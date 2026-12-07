@@ -144,6 +144,10 @@ export default function Header() {
           // ecrãs largos: o menu da gestão já vai longo.
           { href: "/vendedor/comunicados", label: "Feed Inuka", desde: "lg" as const },
           { href: "/gerente/formacao", label: "Formação" },
+          // Prémios da equipa: atribuir e acompanhar. Fica junto da formação
+          // (é o outro lado do mesmo assunto: desenvolver pessoas) e só em
+          // ecrãs largos, porque o menu da gestão já vai longo.
+          { href: "/gerente/premios", label: "Prémios", desde: "lg" as const },
           { href: "/gerente/perfis", label: "Perfis" },
         ]
       : []),
@@ -154,6 +158,10 @@ export default function Header() {
           // indicadores e a mesma referência), mas o colaborador continua a
           // precisar de chegar lá num clique.
           { href: "/vendedor#perfil", label: "Perfil" },
+          // Os prémios são uma conquista pessoal: têm de estar no menu, não
+          // escondidos dentro do painel. É o que faz alguém voltar à app num
+          // mês em que ainda não vendeu.
+          { href: "/vendedor/premios", label: "Prémios" },
           { href: "/vendedor/comunicados", label: "Feed Inuka" },
           { href: "/vendedor/formacao", label: "Formação" },
         ]

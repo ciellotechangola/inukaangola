@@ -52,6 +52,7 @@ const PARTES = [
   { ficheiro: "migrations/0035_catalogo_grosso_por_unidades.sql", titulo: "GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO" },
   { ficheiro: "migrations/0036_conversas_de_pedidos.sql", titulo: "CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA" },
   { ficheiro: "migrations/0037_apoio_inuka_business.sql", titulo: "APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA" },
+  { ficheiro: "migrations/0038_area_do_colaborador_e_premios.sql", titulo: "ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS" },
 ];
 
 const cabecalho = `-- =============================================================================

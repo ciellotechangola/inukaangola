@@ -6,7 +6,8 @@
   "scripts": {
     "validate": "node validate.mjs ..",
     "test": "node functional.test.mjs ..",
-    "check": "node validate.mjs .. && node functional.test.mjs .."
+    "premios": "node premios.test.mjs ..",
+    "check": "node validate.mjs .. && node functional.test.mjs .. && node premios.test.mjs .."
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17"

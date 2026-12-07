@@ -138,6 +138,7 @@ export default async function ManagerDashboardPage() {
           <Action href="/gerente/produtos" title="Produtos e stock" />
           <Action href="/gerente/promocoes" title="Promoções por província" />
           <Action href="/gerente/levantamentos" title="Levantamentos de comissões" />
+          <Action href="/gerente/premios" title="Bónus e prémios da equipa" />
           <Action href="/gerente/despesas" title="Despesas e investimento" />
           <Action href="/gerente/empresa" title="Painel financeiro e empresa" />
           <Action href="/gerente/lojas" title="Lojas (stock, caixa e saldo)" />

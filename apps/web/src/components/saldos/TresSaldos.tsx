@@ -3,14 +3,19 @@ import { formatCurrency } from "@/lib/utils";
 import type { SaldoColaborador } from "@/lib/vendas";
 
 /**
- * Os três saldos de um colaborador, lado a lado e com nomes que não se
- * confundem.
+ * Os três valores de VENDA de um colaborador — não de comissão.
  *
  * O erro que isto corrige: um colaborador via 30.000 Kz no ecrã e achava que
  * tinha 30.000 Kz para levantar. Não tinha — o que se levanta é a comissão, e
  * só depois de a gestão confirmar que o dinheiro entrou. Por isso o volume
- * vendido diz explicitamente «não é dinheiro para levantar», o pendente diz
- * «ainda não entrou» e o confirmado é o único pintado de verde.
+ * vendido diz explicitamente «não é dinheiro para levantar», o que falta
+ * receber diz «ainda não entrou» e o confirmado é o único pintado de verde.
+ *
+ * Nota de nomenclatura (0038): estes cartões chamavam-se «saldo
+ * contabilístico / pendente / activo» e passaram a «volume vendido / por
+ * receber / recebido». O nome «saldo contabilístico» passou a ser do dinheiro
+ * do colaborador (comissões confirmadas), e dois números diferentes com o
+ * mesmo nome era precisamente a confusão que se queria acabar.
  *
  * Cores por significado, iguais em todo o sistema: dourado = à espera, verde =
  * dinheiro dentro, cinza = referência.
@@ -26,7 +31,7 @@ export default function TresSaldos({
   return (
     <div className={`grid gap-3 ${compacto ? "sm:grid-cols-3" : "sm:grid-cols-3"}`}>
       <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
-        <p className="text-[10px] uppercase tracking-wide text-[#525252]">Saldo contabilístico</p>
+        <p className="text-[10px] uppercase tracking-wide text-[#525252]">Volume vendido</p>
         <p className="mt-1 text-lg font-medium text-[#E5E5E5]">
           {formatCurrency(saldo.vendas.contabilistico)}
         </p>
@@ -39,7 +44,7 @@ export default function TresSaldos({
       <div className="rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
         <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-[#8A7A3F]">
           <Clock3 size={11} />
-          Saldo pendente
+          Por receber do cliente
         </p>
         <p className="mt-1 text-lg font-medium text-[#D4A017]">
           {formatCurrency(saldo.vendas.pendente)}
@@ -54,7 +59,7 @@ export default function TresSaldos({
       <div className="rounded-xl border border-[#1F4D2E] bg-[#0E2417]/60 p-4">
         <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-[#3F7A54]">
           <BadgeCheck size={11} />
-          Saldo activo (recebido)
+          Recebido do cliente
         </p>
         <p className="mt-1 text-lg font-medium text-[#4ADE80]">
           {formatCurrency(saldo.vendas.activo)}
