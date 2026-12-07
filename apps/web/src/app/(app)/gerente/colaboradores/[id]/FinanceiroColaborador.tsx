@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowDownToLine,
   BadgeCheck,
@@ -412,27 +413,35 @@ export default function FinanceiroColaborador({
             </div>
           </div>
 
-          <div className="flex rounded-lg border border-[#262626] bg-[#141414] p-0.5">
-            {(
-              [
-                ["todas", "Todas", vendas.length],
-                ["pendente", "Por pagar", porConfirmar],
-                ["pago", "Pagas", vendas.filter((v) => v.payment_status === "paid").length],
-              ] as const
-            ).map(([chave, rotulo, n]) => (
-              <button
-                key={chave}
-                type="button"
-                onClick={() => setFiltro(chave)}
-                className={`rounded-md px-3 py-1.5 text-[11px] transition ${
-                  filtro === chave
-                    ? "bg-[#D4A017] font-semibold text-[#111111]"
-                    : "text-[#A3A3A3] hover:text-[#E5E5E5]"
-                }`}
-              >
-                {rotulo} <span className="opacity-60">{n}</span>
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/vendedor/vendas?seller=${sellerId}`}
+              className="text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017]"
+            >
+              histórico completo
+            </Link>
+            <div className="flex rounded-lg border border-[#262626] bg-[#141414] p-0.5">
+              {(
+                [
+                  ["todas", "Todas", vendas.length],
+                  ["pendente", "Por pagar", porConfirmar],
+                  ["pago", "Pagas", vendas.filter((v) => v.payment_status === "paid").length],
+                ] as const
+              ).map(([chave, rotulo, n]) => (
+                <button
+                  key={chave}
+                  type="button"
+                  onClick={() => setFiltro(chave)}
+                  className={`rounded-md px-3 py-1.5 text-[11px] transition ${
+                    filtro === chave
+                      ? "bg-[#D4A017] font-semibold text-[#111111]"
+                      : "text-[#A3A3A3] hover:text-[#E5E5E5]"
+                  }`}
+                >
+                  {rotulo} <span className="opacity-60">{n}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

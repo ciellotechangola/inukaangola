@@ -4,6 +4,7 @@ import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
 import { COR_PAGAMENTO, ROTULO_PAGAMENTO, type EstadoPagamento } from "@/lib/vendas";
+import AcoesVenda from "./AcoesVenda";
 
 export const dynamic = "force-dynamic";
 
@@ -15,23 +16,50 @@ export const dynamic = "force-dynamic";
  * dinheiro ainda não entrou e que não conta para o que pode levantar; «Pago»
  * diz que a gestão já confirmou.
  *
- * O colaborador vê o estado e não o muda — quem confirma o recebimento é a
- * gestão. Isso é uma regra da base (`sales_update_manager`), não uma omissão
- * desta página.
+ * Quem confirma o recebimento é a gestão — é uma regra da base
+ * (`confirmar_pagamento_venda` e a política `sales_update_manager`), não uma
+ * omissão desta página. Por isso o controlo só é montado para gestores: um
+ * colaborador a ver as suas próprias vendas não tem ali botão nenhum, porque o
+ * servidor o recusaria de qualquer maneira.
  */
-export default async function SellerSalesPage() {
+export default async function SellerSalesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ seller?: string }>;
+}) {
   const profile = await getProfile();
   if (!profile || (profile.role !== "seller" && profile.role !== "manager")) redirect("/");
 
   const supabase = await createClientServer();
-  const { data: sales } = await supabase
-    .from("sales")
-    .select(
-      "id, reference, total_amount, payment_status, status, payment_method, created_at, payment_confirmed_at, items:sale_items(quantity, unit_price, product_snapshot)"
-    )
-    .eq("seller_id", profile.id)
-    .order("created_at", { ascending: false })
-    .limit(100);
+
+  // Só a gestão pode mexer no estado — e a base é que manda. Isto decide
+  // apenas se o botão chega a aparecer.
+  const podeEditar = profile.role === "manager";
+
+  // A gestão pode abrir o histórico de outra pessoa (`?seller=<uuid>`). Sem
+  // isto, o botão de confirmar nunca teria onde aparecer: um gestor não tem
+  // vendas próprias para confirmar. O RLS continua a filtrar por província.
+  const { seller } = await searchParams;
+  const alvo = podeEditar && seller ? seller : profile.id;
+  const aVerOutro = alvo !== profile.id;
+
+  const [{ data: sales }, { data: dono }] = await Promise.all([
+    supabase
+      .from("sales")
+      .select(
+        "id, reference, total_amount, payment_status, status, payment_method, created_at, payment_confirmed_at, items:sale_items(quantity, unit_price, product_snapshot)"
+      )
+      .eq("seller_id", alvo)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    aVerOutro
+      ? supabase.from("profiles").select("full_name").eq("id", alvo).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const nomeDono = aVerOutro
+    ? ((dono as { full_name?: string } | null)?.full_name ?? "Colaborador")
+    : null;
 
   const lista = (sales ?? []) as unknown as {
     id: string;
@@ -55,12 +83,20 @@ export default async function SellerSalesPage() {
   return (
     <>
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
-          ← Área do colaborador
+        <Link
+          href={aVerOutro ? `/gerente/colaboradores/${alvo}` : "/vendedor"}
+          className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]"
+        >
+          {aVerOutro ? "← Ficha do colaborador" : "← Área do colaborador"}
         </Link>
         <h1 className="mb-2 text-3xl font-light text-[#F5F5F5]">Histórico de vendas</h1>
+        {aVerOutro && (
+          <p className="mb-2 text-sm text-[#FFD76A]">Vendas de {nomeDono}</p>
+        )}
         <p className="mb-6 text-sm text-[#A3A3A3]">
-          O que está pendente ainda não entrou; o que está pago já foi confirmado pela gestão.
+          {podeEditar
+            ? "O que está pendente ainda não entrou. Pode confirmar o pagamento aqui — o saldo do colaborador actualiza-se no mesmo instante."
+            : "O que está pendente ainda não entrou; o que está pago já foi confirmado pela gestão."}
         </p>
 
         {lista.length > 0 && (
@@ -84,13 +120,17 @@ export default async function SellerSalesPage() {
 
         {lista.length === 0 ? (
           <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-10 text-center">
-            <p className="text-[#A3A3A3]">Ainda não registou vendas.</p>
-            <Link
-              href="/vendedor/vendas/registar"
-              className="mt-6 inline-flex rounded-lg bg-[#D4A017] px-6 py-2.5 font-medium text-[#111111]"
-            >
-              Registar venda
-            </Link>
+            <p className="text-[#A3A3A3]">
+              {aVerOutro ? `${nomeDono} ainda não tem vendas.` : "Ainda não registou vendas."}
+            </p>
+            {!aVerOutro && (
+              <Link
+                href="/vendedor/vendas/registar"
+                className="mt-6 inline-flex rounded-lg bg-[#D4A017] px-6 py-2.5 font-medium text-[#111111]"
+              >
+                Registar venda
+              </Link>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
@@ -130,6 +170,15 @@ export default async function SellerSalesPage() {
                       </li>
                     ))}
                   </ul>
+
+                  {podeEditar && (
+                    <AcoesVenda
+                      id={sale.id}
+                      referencia={sale.reference}
+                      paga={sale.payment_status === "paid"}
+                      anulada={anulada}
+                    />
+                  )}
                 </div>
               );
             })}
