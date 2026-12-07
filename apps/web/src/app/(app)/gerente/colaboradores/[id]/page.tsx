@@ -21,11 +21,12 @@ import GestaoColaborador from "./GestaoColaborador";
 import EliminarColaborador from "./EliminarColaborador";
 import { TarefasColaborador } from "./TarefasColaborador";
 import { GestorResponsavel, type CandidatoGestor } from "./GestorResponsavel";
-import { CorrigirVendas, type VendaCorrigivel } from "./CorrigirVendas";
+import FinanceiroColaborador, { type VendaColaborador } from "./FinanceiroColaborador";
 import {
   COR_ESTADO,
   ROTULO_ESTADO,
   ROTULO_METODO,
+  normalizarResumo,
   resumoDestino,
   type EstadoLevantamento,
   type MetodoRecebimento,
@@ -45,7 +46,7 @@ export default async function ColaboradorDetalhePage({
 
   const supabase = await createClientServer();
 
-  const [fichaRes, painelRes, metaRes, provincias, taxaRes, levantamentosRes, pagamentoRes, impactoRes, tarefasRes, gestoresRes, vendasRes] =
+  const [fichaRes, painelRes, metaRes, provincias, taxaRes, levantamentosRes, pagamentoRes, impactoRes, tarefasRes, gestoresRes, vendasRes, resumoRes] =
     await Promise.all([
       supabase.rpc("colaborador_ficha", { p_id: id }),
       supabase.rpc("colaborador_painel", { p_id: id }),
@@ -102,11 +103,14 @@ export default async function ColaboradorDetalhePage({
       supabase
         .from("sales")
         .select(
-          "id, reference, total_amount, status, payment_status, created_at, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
+          "id, reference, total_amount, status, payment_status, payment_method, created_at, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
         )
         .eq("seller_id", id)
         .order("created_at", { ascending: false })
-        .limit(15),
+        .limit(20),
+      // O dinheiro desta pessoa, tal como ela o vê. A função já deixa a gestão
+      // ler o saldo de outra conta; o RLS trata do resto.
+      supabase.rpc("levantamento_resumo", { p_seller: id }),
     ]);
 
   // A RPC recusa com 42501 quem não pode ver; o RLS esconde o resto. Em ambos
@@ -158,6 +162,7 @@ export default async function ColaboradorDetalhePage({
       total_amount: number;
       status: string;
       payment_status: string;
+      payment_method: string | null;
       created_at: string;
       sale_items: {
         id: string;
@@ -167,12 +172,13 @@ export default async function ColaboradorDetalhePage({
         product_snapshot: Record<string, unknown> | null;
       }[] | null;
     }[]
-  ).map<VendaCorrigivel>((v) => ({
+  ).map<VendaColaborador>((v) => ({
     id: v.id,
     reference: v.reference,
     total_amount: Number(v.total_amount),
     status: v.status,
     payment_status: v.payment_status,
+    payment_method: v.payment_method,
     created_at: v.created_at,
     linhas: (v.sale_items ?? []).map((l) => ({
       id: l.id,
@@ -185,6 +191,13 @@ export default async function ColaboradorDetalhePage({
   }));
   const falhaVendas = vendasRes.error
     ? mensagemDeErro(vendasRes.error, "supabase/PATCH_TAREFAS_GESTOR.sql")
+    : null;
+
+  // Sem a 0038 a função antiga não devolve os cinco valores e o resumo vem a
+  // zeros — a ficha abre na mesma, mas diz que não há dinheiro nenhum.
+  const resumo = normalizarResumo(resumoRes.data);
+  const falhaResumo = resumoRes.error
+    ? mensagemDeErro(resumoRes.error, "supabase/migrations/0038_area_do_colaborador_e_premios.sql")
     : null;
 
   return (
@@ -222,6 +235,20 @@ export default async function ColaboradorDetalhePage({
         nota={`Taxa de comissão: ${formatarTaxa(taxa.efetiva)} ${
           taxa.origem === "pessoal" ? "(pessoal)" : "(da empresa)"
         } · Apoio Inuka Business: ${ficha.manager_name ?? "não definido"}`}
+      />
+
+      {/* ---------------------------------------------------------------
+          O DINHEIRO, PRIMEIRO
+          A mesma ordem da área do colaborador: total de comissões, saldo
+          contabilístico e disponível antes de tudo o resto. As vendas por
+          confirmar ficam aqui dentro — é daqui que a gestão as marca como
+          pagas, sem sair da ficha.
+          --------------------------------------------------------------- */}
+      <FinanceiroColaborador
+        sellerId={ficha.id}
+        resumoInicial={resumo}
+        vendasIniciais={vendas}
+        falhaLeitura={falhaResumo ?? falhaVendas}
       />
 
       <div className="mb-6 rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
@@ -296,15 +323,15 @@ export default async function ColaboradorDetalhePage({
         />
       </div>
 
+      {/* Só desempenho. As comissões saíram daqui: aparecem uma vez, no bloco
+          financeiro acima, com a hierarquia certa — três cartões iguais com
+          «acumuladas», «pagas» e «pendentes» era o que baralhava a leitura. */}
       {cartoes && (
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Indicador rotulo="Clientes conquistados" valor={String(cartoes.clientes_total)} />
           <Indicador rotulo="Clientes ativos" valor={String(cartoes.clientes_ativos)} />
           <Indicador rotulo="Vendas realizadas" valor={String(cartoes.vendas_count)} />
           <Indicador rotulo="Volume vendido" valor={formatCurrency(numero(cartoes.vendas_valor))} />
-          <Indicador rotulo="Comissões acumuladas" valor={formatCurrency(numero(cartoes.comissao_total))} />
-          <Indicador rotulo="Comissões pagas" valor={formatCurrency(numero(cartoes.comissao_paga))} />
-          <Indicador rotulo="Comissões pendentes" valor={formatCurrency(numero(cartoes.comissao_pendente))} />
           <Indicador
             rotulo="Cumprimento da meta"
             valor={numero(cartoes.meta_valor) > 0 ? `${Number(cartoes.meta_pct).toFixed(0)}%` : "—"}
@@ -356,7 +383,8 @@ export default async function ColaboradorDetalhePage({
         </section>
       </div>
 
-      <CorrigirVendas vendas={vendas} falhaLeitura={falhaVendas} />
+      {/* As vendas, com a correcção de valores, vivem agora no bloco
+          financeiro lá em cima — não se repetem aqui. */}
 
       <div className="mb-6 grid gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-6">
