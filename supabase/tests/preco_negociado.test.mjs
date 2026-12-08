@@ -63,8 +63,20 @@ async function vender(uid, itens, sellerId = null) {
   });
 }
 
+/**
+ * Valida e confirma o pagamento de uma venda, como a gestão faz desde a 0042.
+ * Sem isto a venda fica pendente de validação e não gera comissão nenhuma.
+ */
+async function aprovar(saleId) {
+  return asUser(MANAGER, async () => {
+    await db.query(`SELECT public.validar_venda($1, 'validada', NULL)`, [saleId]);
+    await db.query(`SELECT public.confirmar_pagamento_venda($1)`, [saleId]);
+  });
+}
+
 /* ------------------------------------------------------------------ setup */
 const dir = path.join(root, "migrations");
+
 for (const rel of [
   "tests/00_stub_supabase.sql",
   ...fs
@@ -106,6 +118,8 @@ await exec(`
 /* ------------------------- 1. sem preço na linha: catálogo, como sempre */
 const normal = await vender(SELLER, [{ product_id: PROD, quantity: 1 }]);
 check("1. o colaborador regista ao preço de catálogo", normal.ok?.total == 10000, JSON.stringify(normal));
+check("1. nasce por validar", normal.ok?.estado === "pendente_validacao", String(normal.ok?.estado));
+await aprovar(normal.ok.sale_id);
 const linhaNormal = await um(`
   SELECT unit_price, product_snapshot->>'preco_tabela' AS tabela,
          product_snapshot->>'preco_negociado' AS negociado
@@ -121,6 +135,7 @@ check("1. a comissão é 10 % de 10 000", Number(comissaoNormal.amount) === 1000
 /* ---------------------- 2. o colaborador escreve o preço que praticou */
 const negociadaColab = await vender(SELLER, [{ product_id: PROD, quantity: 1, unit_price: 15000 }]);
 check("2. o colaborador também negocia", negociadaColab.ok?.total == 15000, JSON.stringify(negociadaColab));
+await aprovar(negociadaColab.ok.sale_id);
 const linhaColab = await um(`
   SELECT unit_price, product_snapshot->>'preco_tabela' AS tabela,
          product_snapshot->>'preco_negociado' AS negociado
@@ -141,6 +156,7 @@ const negociada = await vender(
   SELLER
 );
 check("3. a gestão regista ao preço combinado", negociada.ok?.total == 30000, JSON.stringify(negociada));
+await aprovar(negociada.ok.sale_id);
 
 const linhaNeg = await um(`
   SELECT unit_price, total_price,

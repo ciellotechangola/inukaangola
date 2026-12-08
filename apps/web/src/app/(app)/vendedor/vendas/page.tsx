@@ -3,7 +3,12 @@ import Link from "next/link";
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
-import { COR_PAGAMENTO, ROTULO_PAGAMENTO, type EstadoPagamento } from "@/lib/vendas";
+import {
+  COR_ESTADO_VENDA,
+  ROTULO_ESTADO_VENDA,
+  estadoVendaDe,
+  type EstadoVenda,
+} from "@/lib/vendas";
 import AcoesVenda from "./AcoesVenda";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +16,13 @@ export const dynamic = "force-dynamic";
 /**
  * Histórico de vendas do colaborador.
  *
- * A situação aparece como selo, não como texto técnico: `pending` e `paid` são
- * nomes da base de dados e não dizem nada a quem vende. «Pendente» diz que o
- * dinheiro ainda não entrou e que não conta para o que pode levantar; «Pago»
- * diz que a gestão já confirmou.
+ * O estado aparece como selo, não como texto técnico. Uma venda registada fica
+ * «Pendente de validação»: ainda não conta como venda nem como comissão. Só
+ * depois de a gestão a validar é que entra na conta, e só depois de confirmar
+ * o pagamento é que a comissão fica disponível.
  *
- * Quem confirma o recebimento é a gestão — é uma regra da base
- * (`confirmar_pagamento_venda` e a política `sales_update_manager`), não uma
+ * Quem muda o estado é a gestão — é uma regra da base (`validar_venda`,
+ * `confirmar_pagamento_venda` e a política `sales_update_manager`), não uma
  * omissão desta página. Por isso o controlo só é montado para gestores: um
  * colaborador a ver as suas próprias vendas não tem ali botão nenhum, porque o
  * servidor o recusaria de qualquer maneira.
@@ -37,8 +42,8 @@ export default async function SellerSalesPage({
   const podeEditar = profile.role === "manager";
 
   // A gestão pode abrir o histórico de outra pessoa (`?seller=<uuid>`). Sem
-  // isto, o botão de confirmar nunca teria onde aparecer: um gestor não tem
-  // vendas próprias para confirmar. O RLS continua a filtrar por província.
+  // isto, o botão de validar nunca teria onde aparecer: um gestor não tem
+  // vendas próprias para validar. O RLS continua a filtrar por província.
   const { seller } = await searchParams;
   const alvo = podeEditar && seller ? seller : profile.id;
   const aVerOutro = alvo !== profile.id;
@@ -47,7 +52,7 @@ export default async function SellerSalesPage({
     supabase
       .from("sales")
       .select(
-        "id, reference, total_amount, payment_status, status, payment_method, created_at, payment_confirmed_at, items:sale_items(quantity, unit_price, product_snapshot)"
+        "id, reference, total_amount, payment_status, status, estado_venda, payment_method, created_at, payment_confirmed_at, items:sale_items(quantity, unit_price, product_snapshot)"
       )
       .eq("seller_id", alvo)
       .order("created_at", { ascending: false })
@@ -65,20 +70,23 @@ export default async function SellerSalesPage({
     id: string;
     reference: string;
     total_amount: number;
-    payment_status: EstadoPagamento;
+    payment_status: string;
     status: "completed" | "cancelled";
+    estado_venda: string;
     payment_method: string | null;
     created_at: string;
     payment_confirmed_at: string | null;
     items: { quantity: number; unit_price: number; product_snapshot: { name?: string } }[] | null;
   }[];
 
-  const porConfirmar = lista
-    .filter((s) => s.status !== "cancelled" && s.payment_status !== "paid")
-    .reduce((soma, s) => soma + Number(s.total_amount), 0);
-  const confirmado = lista
-    .filter((s) => s.status !== "cancelled" && s.payment_status === "paid")
-    .reduce((soma, s) => soma + Number(s.total_amount), 0);
+  const soma = (f: (s: (typeof lista)[number]) => boolean) =>
+    lista.filter((s) => s.status !== "cancelled" && f(s)).reduce((t, s) => t + Number(s.total_amount), 0);
+
+  const porValidar = soma((s) => s.estado_venda === "pendente_validacao");
+  const porConfirmar = soma(
+    (s) => s.estado_venda === "validada" || s.estado_venda === "pendente_pagamento"
+  );
+  const confirmado = soma((s) => s.estado_venda === "pago");
 
   return (
     <>
@@ -95,25 +103,26 @@ export default async function SellerSalesPage({
         )}
         <p className="mb-6 text-sm text-[#A3A3A3]">
           {podeEditar
-            ? "O que está pendente ainda não entrou. Pode confirmar o pagamento aqui — o saldo do colaborador actualiza-se no mesmo instante."
-            : "O que está pendente ainda não entrou; o que está pago já foi confirmado pela gestão."}
+            ? "Valide o registo, e só depois confirme o pagamento — o saldo do colaborador actualiza-se no mesmo instante."
+            : "As vendas que registar ficam pendentes de validação: só contam depois de a gestão as validar, e a comissão só fica disponível depois de o pagamento ser confirmado."}
         </p>
 
         {lista.length > 0 && (
           <div className="mb-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
-              <p className="text-[10px] uppercase tracking-wide text-[#525252]">Volume vendido</p>
-              <p className="mt-1 text-lg text-[#E5E5E5]">
-                {formatCurrency(porConfirmar + confirmado)}
-              </p>
-            </div>
             <div className="rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
-              <p className="text-[10px] uppercase tracking-wide text-[#8A7A3F]">Por confirmar</p>
-              <p className="mt-1 text-lg text-[#D4A017]">{formatCurrency(porConfirmar)}</p>
+              <p className="text-[10px] uppercase tracking-wide text-[#8A7A3F]">Por validar</p>
+              <p className="mt-1 text-lg text-[#FFD76A]">{formatCurrency(porValidar)}</p>
+              <p className="mt-1 text-[10px] text-[#6F6F6F]">ainda não conta</p>
+            </div>
+            <div className="rounded-xl border border-[#2A3F4A] bg-[#0E1E24]/60 p-4">
+              <p className="text-[10px] uppercase tracking-wide text-[#3F6A7A]">A aguardar pagamento</p>
+              <p className="mt-1 text-lg text-[#7DD3FC]">{formatCurrency(porConfirmar)}</p>
+              <p className="mt-1 text-[10px] text-[#6F6F6F]">validada, dinheiro por entrar</p>
             </div>
             <div className="rounded-xl border border-[#1F4D2E] bg-[#0E2417]/60 p-4">
-              <p className="text-[10px] uppercase tracking-wide text-[#3F7A54]">Confirmado</p>
+              <p className="text-[10px] uppercase tracking-wide text-[#3F7A54]">Pago</p>
               <p className="mt-1 text-lg text-[#4ADE80]">{formatCurrency(confirmado)}</p>
+              <p className="mt-1 text-[10px] text-[#6F6F6F]">confirmado pela gestão</p>
             </div>
           </div>
         )}
@@ -136,6 +145,7 @@ export default async function SellerSalesPage({
           <div className="space-y-3">
             {lista.map((sale) => {
               const anulada = sale.status === "cancelled";
+              const estado: EstadoVenda = estadoVendaDe(sale.estado_venda);
               return (
                 <div key={sale.id} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -145,10 +155,10 @@ export default async function SellerSalesPage({
                         className={`rounded-full border px-2 py-0.5 text-[10px] ${
                           anulada
                             ? "border-[#4A2020] bg-[#2A1010] text-[#F87171]"
-                            : COR_PAGAMENTO[sale.payment_status]
+                            : COR_ESTADO_VENDA[estado]
                         }`}
                       >
-                        {anulada ? "Anulada" : ROTULO_PAGAMENTO[sale.payment_status]}
+                        {anulada ? "Anulada" : ROTULO_ESTADO_VENDA[estado]}
                       </span>
                     </div>
                     <span className="text-[#D4A017]">{formatCurrency(Number(sale.total_amount))}</span>
@@ -156,7 +166,7 @@ export default async function SellerSalesPage({
                   <p className="mb-2 text-xs text-[#525252]">
                     {new Date(sale.created_at).toLocaleString("pt-PT")} ·{" "}
                     {sale.payment_method ?? "—"}
-                    {sale.payment_status === "paid" && sale.payment_confirmed_at
+                    {estado === "pago" && sale.payment_confirmed_at
                       ? ` · confirmado a ${new Date(sale.payment_confirmed_at).toLocaleDateString("pt-PT")}`
                       : ""}
                   </p>
@@ -175,7 +185,7 @@ export default async function SellerSalesPage({
                     <AcoesVenda
                       id={sale.id}
                       referencia={sale.reference}
-                      paga={sale.payment_status === "paid"}
+                      estado={estado}
                       anulada={anulada}
                     />
                   )}

@@ -46,6 +46,58 @@ export const COR_PAGAMENTO: Record<EstadoPagamento, string> = {
   refunded: "border-[#4A2020] bg-[#2A1010] text-[#F87171]",
 };
 
+/* ------------------------------------------------------------ estado (0042) */
+
+/**
+ * O estado da venda depois da validação pela gestão.
+ *
+ * `pendente_validacao` é o único que não conta para nada: nem como venda, nem
+ * como comissão, nem para desbloquear o levantamento. Só a gestão o muda, e
+ * só pelas RPC — esconder o botão não é a regra, é só não mostrar uma porta
+ * que a base vai fechar.
+ */
+export type EstadoVenda =
+  | "pendente_validacao"
+  | "validada"
+  | "pendente_pagamento"
+  | "pago"
+  | "rejeitada";
+
+export const ROTULO_ESTADO_VENDA: Record<EstadoVenda, string> = {
+  pendente_validacao: "Pendente de validação",
+  validada: "Validada",
+  pendente_pagamento: "Pendente de pagamento",
+  pago: "Pago",
+  rejeitada: "Rejeitada",
+};
+
+export const COR_ESTADO_VENDA: Record<EstadoVenda, string> = {
+  pendente_validacao: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
+  validada: "border-[#2A3F4A] bg-[#0E1E24] text-[#7DD3FC]",
+  pendente_pagamento: "border-[#2A3F4A] bg-[#0E1E24] text-[#7DD3FC]",
+  pago: "border-[#1F4D2E] bg-[#0E2417] text-[#4ADE80]",
+  rejeitada: "border-[#4A2020] bg-[#2A1010] text-[#F87171]",
+};
+
+/** O que a gestão pode fazer a seguir, dado o estado. */
+export function proximoPasso(estado: EstadoVenda): "validar" | "confirmar" | "nada" {
+  if (estado === "pendente_validacao") return "validar";
+  if (estado === "validada" || estado === "pendente_pagamento") return "confirmar";
+  return "nada";
+}
+
+export function estadoVendaDe(v: string | null | undefined): EstadoVenda {
+  switch (v) {
+    case "validada":
+    case "pendente_pagamento":
+    case "pago":
+    case "rejeitada":
+      return v;
+    default:
+      return "pendente_validacao";
+  }
+}
+
 export function situacaoDe(status: string | null | undefined): SituacaoVenda {
   return status === "paid" ? "pago" : "pendente";
 }
@@ -64,9 +116,15 @@ export interface VendaLinha {
   total_amount: number;
   payment_status: EstadoPagamento;
   status: "completed" | "cancelled";
+  estado_venda: EstadoVenda;
   created_at: string;
   payment_method: string | null;
   payment_confirmed_at: string | null;
+  validada_em: string | null;
+  validada_por: string | null;
+  rejeitada_em: string | null;
+  rejeitada_por: string | null;
+  motivo_rejeicao: string | null;
   seller_id: string;
   seller_nome: string;
   seller_telefone: string | null;
@@ -78,10 +136,15 @@ export interface VendaLinha {
 export interface TotaisVendas {
   vendas: number;
   valor: number;
+  por_validar: number;
+  valor_por_validar: number;
+  validadas: number;
+  valor_validada: number;
   pendentes: number;
   valor_pendente: number;
   pagas: number;
   valor_pago: number;
+  rejeitadas: number;
 }
 
 export interface VendasGestao {
@@ -99,10 +162,15 @@ export function normalizarVendasGestao(bruto: unknown): VendasGestao {
     totais: {
       vendas: num(t.vendas),
       valor: num(t.valor),
+      por_validar: num(t.por_validar),
+      valor_por_validar: num(t.valor_por_validar),
+      validadas: num(t.validadas),
+      valor_validada: num(t.valor_validada),
       pendentes: num(t.pendentes),
       valor_pendente: num(t.valor_pendente),
       pagas: num(t.pagas),
       valor_pago: num(t.valor_pago),
+      rejeitadas: num(t.rejeitadas),
     },
     linhas: linhas.map((l) => ({
       id: String(l.id),
@@ -110,9 +178,15 @@ export function normalizarVendasGestao(bruto: unknown): VendasGestao {
       total_amount: num(l.total_amount),
       payment_status: (l.payment_status as EstadoPagamento) ?? "pending",
       status: l.status === "cancelled" ? "cancelled" : "completed",
+      estado_venda: estadoVendaDe(l.estado_venda as string | null),
       created_at: String(l.created_at ?? ""),
       payment_method: (l.payment_method as string | null) ?? null,
       payment_confirmed_at: (l.payment_confirmed_at as string | null) ?? null,
+      validada_em: (l.validada_em as string | null) ?? null,
+      validada_por: (l.validada_por as string | null) ?? null,
+      rejeitada_em: (l.rejeitada_em as string | null) ?? null,
+      rejeitada_por: (l.rejeitada_por as string | null) ?? null,
+      motivo_rejeicao: (l.motivo_rejeicao as string | null) ?? null,
       seller_id: String(l.seller_id),
       seller_nome: String(l.seller_nome ?? ""),
       seller_telefone: (l.seller_telefone as string | null) ?? null,
@@ -132,9 +206,11 @@ export interface SaldoColaborador {
     contabilistico: number;
     pendente: number;
     activo: number;
+    por_validar: number;
     count: number;
     count_pendente: number;
     count_activo: number;
+    count_por_validar: number;
   };
   comissoes: {
     por_pagar: number;
@@ -164,9 +240,11 @@ export function normalizarSaldo(bruto: unknown): SaldoColaborador | null {
       contabilistico: num(v.contabilistico),
       pendente: num(v.pendente),
       activo: num(v.activo),
+      por_validar: num(v.por_validar),
       count: num(v.count),
       count_pendente: num(v.count_pendente),
       count_activo: num(v.count_activo),
+      count_por_validar: num(v.count_por_validar),
     },
     comissoes: {
       por_pagar: num(c.por_pagar),
@@ -200,6 +278,8 @@ export interface SaldoEquipa {
   activo: number;
   count_pendente: number;
   count_activo: number;
+  count_por_validar: number;
+  valor_por_validar: number;
   comissao_ganha: number;
   comissao_por_pagar: number;
   comissao_paga: number;
@@ -217,6 +297,8 @@ export interface SaldosEquipa {
     disponivel: number;
     pago: number;
     por_confirmar: number;
+    por_validar: number;
+    valor_por_validar: number;
   };
   linhas: SaldoEquipa[];
 }
@@ -235,6 +317,8 @@ export function normalizarSaldosEquipa(bruto: unknown): SaldosEquipa {
       disponivel: num(t.disponivel),
       pago: num(t.pago),
       por_confirmar: num(t.por_confirmar),
+      por_validar: num(t.por_validar),
+      valor_por_validar: num(t.valor_por_validar),
     },
     linhas: linhas.map((l) => ({
       seller_id: String(l.seller_id),
@@ -250,6 +334,8 @@ export function normalizarSaldosEquipa(bruto: unknown): SaldosEquipa {
       activo: num(l.activo),
       count_pendente: num(l.count_pendente),
       count_activo: num(l.count_activo),
+      count_por_validar: num(l.count_por_validar),
+      valor_por_validar: num(l.valor_por_validar),
       comissao_ganha: num(l.comissao_ganha),
       comissao_por_pagar: num(l.comissao_por_pagar),
       comissao_paga: num(l.comissao_paga),
@@ -263,7 +349,17 @@ export function normalizarSaldosEquipa(bruto: unknown): SaldosEquipa {
 
 export interface EventoVenda {
   id: string;
-  tipo: "registo" | "pagamento_confirmado" | "pagamento_reaberto" | "correcao" | "anulacao" | "reabertura";
+  tipo:
+    | "registo"
+    | "validacao"
+    | "rejeicao"
+    | "validacao_reaberta"
+    | "pagamento_pendente"
+    | "pagamento_confirmado"
+    | "pagamento_reaberto"
+    | "correcao"
+    | "anulacao"
+    | "reabertura";
   de: string | null;
   para: string | null;
   detalhe: string | null;
@@ -273,6 +369,10 @@ export interface EventoVenda {
 
 export const ROTULO_EVENTO: Record<EventoVenda["tipo"], string> = {
   registo: "Venda registada",
+  validacao: "Venda validada",
+  rejeicao: "Venda rejeitada",
+  validacao_reaberta: "Validação reaberta",
+  pagamento_pendente: "Pagamento reaberto",
   pagamento_confirmado: "Pagamento confirmado",
   pagamento_reaberto: "Pagamento reaberto",
   correcao: "Valor corrigido",

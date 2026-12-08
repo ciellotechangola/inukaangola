@@ -8,7 +8,8 @@
     "test": "node functional.test.mjs ..",
     "premios": "node premios.test.mjs ..",
     "preco": "node preco_negociado.test.mjs ..",
-    "check": "node validate.mjs .. && node functional.test.mjs .. && node premios.test.mjs .. && node preco_negociado.test.mjs .."
+    "validacao": "node validacao_vendas.test.mjs ..",
+    "check": "node validate.mjs .. && node functional.test.mjs .. && node premios.test.mjs .. && node preco_negociado.test.mjs .. && node validacao_vendas.test.mjs .."
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17"

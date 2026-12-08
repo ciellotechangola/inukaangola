@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Check, Clock3, Plus, Trash2, UserCheck, Wallet } from "lucide-react";
+import { Check, Clock3, Plus, Trash2, UserCheck } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { registerSale, registerSaleByPhone, type PaymentStatus } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
@@ -73,7 +73,6 @@ export default function FormularioVenda({
    * campo vazio obriga a uma decisão consciente e é o que dá sentido aos três
    * saldos — pendente é dinheiro possível, pago é dinheiro recebido.
    */
-  const [situacao, setSituacao] = useState<"" | "pendente" | "pago">("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -145,11 +144,6 @@ export default function FormularioVenda({
       setError("O preço de cada produto tem de ser maior que zero.");
       return;
     }
-    if (!situacao) {
-      setError("Escolha a situação da venda: pendente ou paga.");
-      return;
-    }
-
     setSaving(true);
     try {
       const telefone = customerPhone.trim();
@@ -162,7 +156,9 @@ export default function FormularioVenda({
       }));
       const detalhes = {
         paymentMethod,
-        paymentStatus: (situacao === "pago" ? "paid" : "pending") as PaymentStatus,
+        // A venda nasce sempre por validar (0042): quem confirma o pagamento é
+        // a gestão, depois de validar, e só pela RPC.
+        paymentStatus: "pending" as PaymentStatus,
         notes: notes || undefined,
         sellerId: vendedor || null,
       };
@@ -182,9 +178,9 @@ export default function FormularioVenda({
           sale.duplicated
             ? "Operação já registada anteriormente."
             : `${sale.conquistado
-                ? `Venda registada. ${nome} entrou nos clientes conquistados${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""}.`
-                : `Venda registada. ${nome} ficou por activar na carteira${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""} — recebe esta compra quando abrir conta com o número ${telefone}.`}${
-                colaboradorEscolhido ? ` A comissão é de ${colaboradorEscolhido.nome}.` : ""
+                ? `Venda registada e pendente de validação. ${nome} entrou nos clientes conquistados${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""}.`
+                : `Venda registada e pendente de validação. ${nome} ficou por activar na carteira${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""} — recebe esta compra quando abrir conta com o número ${telefone}.`}${
+                colaboradorEscolhido ? ` A comissão será de ${colaboradorEscolhido.nome}, depois de validada.` : ""
               }`
         );
       } else {
@@ -194,8 +190,8 @@ export default function FormularioVenda({
           sale.duplicated
             ? "Operação já registada anteriormente."
             : colaboradorEscolhido
-              ? `Venda registada. A comissão é de ${colaboradorEscolhido.nome}.`
-              : "Venda registada com sucesso."
+              ? `Venda registada e pendente de validação. A comissão será de ${colaboradorEscolhido.nome}, depois de validada.`
+              : "Venda registada e pendente de validação."
         );
       }
 
@@ -203,7 +199,6 @@ export default function FormularioVenda({
       setNotes("");
       setCustomerName("");
       setCustomerPhone("");
-      setSituacao("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível registar a venda.");
     } finally {
@@ -397,76 +392,16 @@ export default function FormularioVenda({
           </p>
         </div>
 
-        <div className="mb-5 rounded-xl border border-[#2A2A2A] bg-[#141414] p-4">
-          <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#8A8A8A]">
-            <Wallet className="h-3.5 w-3.5 text-[#D4A017]" />
-            Situação da venda
-            <span className="text-[#D4A017]">*</span>
+        <div className="mb-5 rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
+          <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#B9A15A]">
+            <Clock3 className="h-3.5 w-3.5 text-[#D4A017]" />
+            Estado da venda
           </p>
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setSituacao("pendente")}
-              aria-pressed={situacao === "pendente"}
-              className={`rounded-lg border px-3 py-2.5 text-left transition ${
-                situacao === "pendente"
-                  ? "border-[#D4A017] bg-[#241E0E]"
-                  : "border-[#404040] bg-[#111111] hover:border-[#5A5A5A]"
-              }`}
-            >
-              <span className="flex items-center gap-2 text-sm text-[#F5F5F5]">
-                <Clock3
-                  className={`h-4 w-4 ${situacao === "pendente" ? "text-[#D4A017]" : "text-[#6F6F6F]"}`}
-                />
-                Pendente
-              </span>
-              <span className="mt-1 block text-[11px] leading-snug text-[#6F6F6F]">
-                O dinheiro ainda não entrou. Fica por confirmar e não conta como disponível.
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSituacao("pago")}
-              aria-pressed={situacao === "pago"}
-              className={`rounded-lg border px-3 py-2.5 text-left transition ${
-                situacao === "pago"
-                  ? "border-[#D4A017] bg-[#241E0E]"
-                  : "border-[#404040] bg-[#111111] hover:border-[#5A5A5A]"
-              }`}
-            >
-              <span className="flex items-center gap-2 text-sm text-[#F5F5F5]">
-                <BadgeCheck
-                  className={`h-4 w-4 ${situacao === "pago" ? "text-[#4ADE80]" : "text-[#6F6F6F]"}`}
-                />
-                Pago
-              </span>
-              <span className="mt-1 block text-[11px] leading-snug text-[#6F6F6F]">
-                O dinheiro já entrou. Entra no saldo confirmado e fica disponível para levantamento.
-              </span>
-            </button>
-          </div>
-
-          <p className="mt-2 text-[11px] leading-relaxed text-[#6F6F6F]">
-            {situacao === "pendente" ? (
-              <>
-                A venda fica em <span className="text-[#D4A017]">por confirmar</span>. O valor conta
-                para o desempenho, mas não para o saldo disponível — quem confirma que o dinheiro
-                entrou é a gestão.
-              </>
-            ) : situacao === "pago" ? (
-              <>
-                A venda fica <span className="text-[#4ADE80]">confirmada</span> com o seu nome e a
-                data de hoje. Se o dinheiro não entrou, escolha «Pendente» — a gestão confirma depois.
-              </>
-            ) : (
-              <>
-                Escolha uma das duas. Só há duas situações: <span className="text-[#D4A017]">pendente</span>{" "}
-                (por receber) ou <span className="text-[#4ADE80]">pago</span> (recebido). Não há valor
-                por omissão porque esta resposta muda o saldo de alguém.
-              </>
-            )}
+          <p className="text-sm text-[#F5F5F5]">Pendente de validação</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#8A8A8A]">
+            A venda fica à espera da gestão e ainda não conta como venda nem como comissão. A
+            gestão valida o registo e confirma o pagamento quando os valores entrarem — quem
+            regista não confirma nada sozinho.
           </p>
         </div>
 

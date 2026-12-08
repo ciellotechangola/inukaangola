@@ -26,9 +26,10 @@ import {
   type ResumoLevantamento,
 } from "@/lib/levantamentos";
 import {
-  COR_PAGAMENTO,
-  ROTULO_PAGAMENTO,
-  type EstadoPagamento,
+  COR_ESTADO_VENDA,
+  ROTULO_ESTADO_VENDA,
+  estadoVendaDe,
+  type EstadoVenda,
 } from "@/lib/vendas";
 
 export interface LinhaVendaColaborador {
@@ -45,6 +46,7 @@ export interface VendaColaborador {
   total_amount: number;
   status: string;
   payment_status: string;
+  estado_venda: string;
   created_at: string;
   payment_method: string | null;
   linhas: LinhaVendaColaborador[];
@@ -85,26 +87,42 @@ export default function FinanceiroColaborador({
 
   const [resumo, setResumo] = useState(resumoInicial);
   const [vendas, setVendas] = useState(vendasIniciais);
-  const [filtro, setFiltro] = useState<"todas" | "pendente" | "pago">("todas");
+  const [filtro, setFiltro] = useState<"todas" | "por_validar" | "pendente" | "pago">("todas");
   const [aberta, setAberta] = useState<string | null>(null);
   const [ocupada, setOcupada] = useState<string | null>(null);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [aCorrigir, setACorrigir] = useState<string | null>(null);
+  const [aRejeitar, setARejeitar] = useState<string | null>(null);
+  const [motivoRejeicao, setMotivoRejeicao] = useState("");
   const [edicoes, setEdicoes] = useState<Record<string, { qtd: string; preco: string }>>({});
 
   const progresso = progressoVendas(resumo);
 
+  const porValidar = useMemo(
+    () => vendas.filter((v) => v.estado_venda === "pendente_validacao").length,
+    [vendas]
+  );
+
   const porConfirmar = useMemo(
-    () => vendas.filter((v) => v.status !== "cancelled" && v.payment_status !== "paid").length,
+    () =>
+      vendas.filter(
+        (v) =>
+          v.status !== "cancelled" &&
+          (v.estado_venda === "validada" || v.estado_venda === "pendente_pagamento")
+      ).length,
     [vendas]
   );
 
   const linhas = useMemo(() => {
     return vendas.filter((v) => {
       if (filtro === "todas") return true;
-      if (filtro === "pago") return v.payment_status === "paid";
-      return v.status !== "cancelled" && v.payment_status !== "paid";
+      if (filtro === "por_validar") return v.estado_venda === "pendente_validacao";
+      if (filtro === "pago") return v.estado_venda === "pago";
+      return (
+        v.status !== "cancelled" &&
+        (v.estado_venda === "validada" || v.estado_venda === "pendente_pagamento")
+      );
     });
   }, [vendas, filtro]);
 
@@ -116,7 +134,7 @@ export default function FinanceiroColaborador({
       supabase
         .from("sales")
         .select(
-          "id, reference, total_amount, status, payment_status, created_at, payment_method, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
+          "id, reference, total_amount, status, payment_status, estado_venda, created_at, payment_method, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
         )
         .eq("seller_id", sellerId)
         .order("created_at", { ascending: false })
@@ -131,6 +149,39 @@ export default function FinanceiroColaborador({
   function irParaPendentes() {
     setFiltro("pendente");
     listaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /** Validar ou rejeitar o registo (0042). */
+  async function validar(
+    v: VendaColaborador,
+    decisao: "validada" | "rejeitada",
+    motivo: string | null
+  ) {
+    setErro("");
+    setAviso("");
+    setOcupada(v.id);
+    const supabase = createClientBrowser();
+    const { error } = await supabase.rpc("validar_venda", {
+      p_venda: v.id,
+      p_decisao: decisao,
+      p_motivo: motivo,
+    });
+
+    if (error) {
+      setErro(mensagemDeErro(error, "supabase/migrations/0042_validacao_das_vendas.sql"));
+      setOcupada(null);
+      return;
+    }
+
+    setAviso(
+      decisao === "validada"
+        ? `${v.reference} validada. Fica a aguardar o pagamento.`
+        : `${v.reference} rejeitada. O stock voltou ao inventário.`
+    );
+    setARejeitar(null);
+    setMotivoRejeicao("");
+    setOcupada(null);
+    await sincronizar();
   }
 
   async function confirmar(v: VendaColaborador) {
@@ -424,8 +475,9 @@ export default function FinanceiroColaborador({
               {(
                 [
                   ["todas", "Todas", vendas.length],
+                  ["por_validar", "Por validar", porValidar],
                   ["pendente", "Por pagar", porConfirmar],
-                  ["pago", "Pagas", vendas.filter((v) => v.payment_status === "paid").length],
+                  ["pago", "Pagas", vendas.filter((v) => v.estado_venda === "pago").length],
                 ] as const
               ).map(([chave, rotulo, n]) => (
                 <button
@@ -464,21 +516,22 @@ export default function FinanceiroColaborador({
 
           {linhas.length === 0 ? (
             <p className="py-4 text-center text-sm text-[#525252]">
-              {filtro === "pendente"
-                ? "Não há vendas por pagar."
-                : filtro === "pago"
-                  ? "Ainda não há vendas pagas."
-                  : "Sem vendas registadas."}
+              {filtro === "por_validar"
+                ? "Não há vendas por validar."
+                : filtro === "pendente"
+                  ? "Não há vendas por pagar."
+                  : filtro === "pago"
+                    ? "Ainda não há vendas pagas."
+                    : "Sem vendas registadas."}
             </p>
           ) : (
             <ul className="space-y-2">
               {linhas.map((v) => {
                 const cancelada = v.status === "cancelled";
-                const paga = v.payment_status === "paid";
+                const estado: EstadoVenda = estadoVendaDe(v.estado_venda);
                 const abertaAgora = aberta === v.id;
-                const selo = COR_PAGAMENTO[v.payment_status as EstadoPagamento] ?? COR_PAGAMENTO.pending;
-                const rotulo =
-                  ROTULO_PAGAMENTO[v.payment_status as EstadoPagamento] ?? v.payment_status;
+                const selo = COR_ESTADO_VENDA[estado];
+                const rotulo = ROTULO_ESTADO_VENDA[estado];
 
                 return (
                   <li
@@ -522,10 +575,10 @@ export default function FinanceiroColaborador({
                         )}
                       </button>
 
-                      {!cancelada && !paga && (
+                      {!cancelada && estado === "pendente_validacao" && (
                         <button
                           type="button"
-                          onClick={() => confirmar(v)}
+                          onClick={() => validar(v, "validada", null)}
                           disabled={ocupada === v.id}
                           className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[10px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
                         >
@@ -534,9 +587,26 @@ export default function FinanceiroColaborador({
                           ) : (
                             <BadgeCheck className="h-3 w-3" />
                           )}
-                          {ocupada === v.id ? "A confirmar…" : "Marcar como pago"}
+                          {ocupada === v.id ? "A validar…" : "Validar"}
                         </button>
                       )}
+
+                      {!cancelada &&
+                        (estado === "validada" || estado === "pendente_pagamento") && (
+                          <button
+                            type="button"
+                            onClick={() => confirmar(v)}
+                            disabled={ocupada === v.id}
+                            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[10px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+                          >
+                            {ocupada === v.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <BadgeCheck className="h-3 w-3" />
+                            )}
+                            {ocupada === v.id ? "A confirmar…" : "Marcar como pago"}
+                          </button>
+                        )}
                     </div>
 
                     {abertaAgora && (
@@ -642,23 +712,51 @@ export default function FinanceiroColaborador({
                             </ul>
 
                             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#232323] pt-3">
-                              {!cancelada && !paga && (
-                                <button
-                                  type="button"
-                                  onClick={() => confirmar(v)}
-                                  disabled={ocupada === v.id}
-                                  className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
-                                >
-                                  {ocupada === v.id ? (
-                                    <Loader2 className="h-3 w-3 animate-spin" />
-                                  ) : (
-                                    <BadgeCheck className="h-3 w-3" />
-                                  )}
-                                  Marcar como pago
-                                </button>
+                              {!cancelada && estado === "pendente_validacao" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => validar(v, "validada", null)}
+                                    disabled={ocupada === v.id}
+                                    className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+                                  >
+                                    {ocupada === v.id ? (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                      <BadgeCheck className="h-3 w-3" />
+                                    )}
+                                    Validar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setARejeitar(aRejeitar === v.id ? null : v.id)
+                                    }
+                                    className="flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-[11px] text-[#A3A3A3] transition hover:border-[#F87171]/60 hover:text-[#F87171]"
+                                  >
+                                    <Ban className="h-3 w-3" /> Rejeitar
+                                  </button>
+                                </>
                               )}
 
-                              {!cancelada && paga && (
+                              {!cancelada &&
+                                (estado === "validada" || estado === "pendente_pagamento") && (
+                                  <button
+                                    type="button"
+                                    onClick={() => confirmar(v)}
+                                    disabled={ocupada === v.id}
+                                    className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+                                  >
+                                    {ocupada === v.id ? (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                      <BadgeCheck className="h-3 w-3" />
+                                    )}
+                                    Marcar como pago
+                                  </button>
+                                )}
+
+                              {!cancelada && estado === "pago" && (
                                 <button
                                   type="button"
                                   onClick={() => reabrir(v)}
@@ -679,7 +777,7 @@ export default function FinanceiroColaborador({
                                 </button>
                               )}
 
-                              {!cancelada && (
+                              {!cancelada && estado !== "pendente_validacao" && (
                                 <button
                                   type="button"
                                   onClick={() => anular(v)}
@@ -690,6 +788,31 @@ export default function FinanceiroColaborador({
                                 </button>
                               )}
                             </div>
+
+                            {!cancelada && aRejeitar === v.id && (
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <input
+                                  value={motivoRejeicao}
+                                  onChange={(e) => setMotivoRejeicao(e.target.value)}
+                                  placeholder="Motivo da rejeição (obrigatório, fica no histórico)"
+                                  className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#111111] px-3 py-1.5 text-[11px] text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#F87171]/60 focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!motivoRejeicao.trim()) {
+                                      setErro("Escreva o motivo da rejeição.");
+                                      return;
+                                    }
+                                    void validar(v, "rejeitada", motivoRejeicao.trim());
+                                  }}
+                                  disabled={ocupada === v.id}
+                                  className="rounded-lg border border-[#4A2020] bg-[#2A1010] px-3 py-1.5 text-[11px] text-[#F87171] transition hover:bg-[#3A1616] disabled:opacity-50"
+                                >
+                                  Confirmar rejeição
+                                </button>
+                              </div>
+                            )}
                           </>
                         )}
                       </div>
@@ -701,8 +824,9 @@ export default function FinanceiroColaborador({
           )}
 
           <p className="mt-3 text-[10px] leading-relaxed text-[#4A4A4A]">
-            Confirmar não cria venda nenhuma: move a venda de «por pagar» para «paga» e a
-            comissão de «pendente» para «confirmada». O total vendido fica igual.
+            Uma venda registada fica pendente de validação e não conta para nada. Validar aceita o
+            registo; confirmar o pagamento declara que os valores entraram — só aí a comissão fica
+            disponível. Rejeitar devolve o stock ao inventário.
           </p>
         </div>
       </div>
@@ -722,6 +846,7 @@ function normalizarVendas(bruto: unknown): VendaColaborador[] {
       total_amount: Number(v.total_amount) || 0,
       status: String(v.status ?? "completed"),
       payment_status: String(v.payment_status ?? "pending"),
+      estado_venda: String(v.estado_venda ?? "pendente_validacao"),
       created_at: String(v.created_at ?? ""),
       payment_method: (v.payment_method as string | null) ?? null,
       linhas: itens.map((l) => {

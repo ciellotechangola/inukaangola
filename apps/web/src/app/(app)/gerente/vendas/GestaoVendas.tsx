@@ -16,10 +16,11 @@ import { createClientBrowser } from "@/lib/supabase-browser";
 import { formatCurrency } from "@/lib/utils";
 import { dataCurta, mensagemErro } from "@/lib/colaborador";
 import {
-  COR_PAGAMENTO,
+  COR_ESTADO_VENDA,
+  ROTULO_ESTADO_VENDA,
   ROTULO_EVENTO,
-  ROTULO_PAGAMENTO,
   normalizarItens,
+  proximoPasso,
   type EventoVenda,
   type ItemVenda,
   type SaldosEquipa,
@@ -31,15 +32,16 @@ import {
  * A área de vendas da gestão.
  *
  * Três coisas, e nada mais:
- *   1. os números do topo — quanto se vendeu, quanto falta confirmar, quanto já
- *      entrou e quanto os colaboradores podem levantar;
+ *   1. os números do topo — quanto está por validar, quanto se vendeu, quanto
+ *      falta confirmar, quanto já entrou e quanto os colaboradores podem
+ *      levantar;
  *   2. quem é quem — uma linha por colaborador, com os três saldos lado a lado
  *      para nunca se confundir «vendeu» com «recebeu»;
- *   3. as vendas — filtrar por estado, abrir uma, confirmar o pagamento.
+ *   3. as vendas — filtrar por estado, abrir uma, validar, rejeitar, confirmar.
  *
- * Confirmar é uma transferência de estado, não uma venda nova: o valor sai de
- * «por confirmar» e entra em «confirmado», e o total vendido fica na mesma. É a
- * base que garante isso (`confirmar_pagamento_venda`); aqui só se mostra.
+ * A venda nasce «pendente de validação» e não conta para nada até a gestão a
+ * validar (0042). Validar e confirmar o pagamento são dois actos diferentes:
+ * o primeiro aceita o registo, o segundo declara que os valores entraram.
  */
 export default function GestaoVendas({
   saldos,
@@ -50,7 +52,9 @@ export default function GestaoVendas({
 }) {
   const router = useRouter();
   const [procuraColab, setProcuraColab] = useState("");
-  const [filtro, setFiltro] = useState<"todas" | "pendente" | "pago">("todas");
+  const [filtro, setFiltro] = useState<
+    "todas" | "por_validar" | "validada" | "pago" | "rejeitada"
+  >("todas");
   const [procuraVenda, setProcuraVenda] = useState("");
   const [colaborador, setColaborador] = useState<string | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);
@@ -79,8 +83,11 @@ export default function GestaoVendas({
     return vendas.linhas.filter((v) => {
       const casaEstado =
         filtro === "todas" ||
-        (filtro === "pago" && v.payment_status === "paid") ||
-        (filtro === "pendente" && v.payment_status !== "paid");
+        (filtro === "por_validar" && v.estado_venda === "pendente_validacao") ||
+        (filtro === "validada" &&
+          (v.estado_venda === "validada" || v.estado_venda === "pendente_pagamento")) ||
+        (filtro === "pago" && v.estado_venda === "pago") ||
+        (filtro === "rejeitada" && v.estado_venda === "rejeitada");
       const casaColab = colaborador === null || v.seller_id === colaborador;
       const casaTexto =
         termo === "" ||
@@ -90,7 +97,12 @@ export default function GestaoVendas({
     });
   }, [vendas.linhas, filtro, colaborador, procuraVenda]);
 
-  const porConfirmar = vendas.linhas.filter((v) => v.payment_status !== "paid").length;
+  const porValidar = vendas.linhas.filter(
+    (v) => v.estado_venda === "pendente_validacao"
+  ).length;
+  const porConfirmar = vendas.linhas.filter(
+    (v) => v.estado_venda === "validada" || v.estado_venda === "pendente_pagamento"
+  ).length;
 
   async function confirmar(v: VendaLinha) {
     setErro("");
@@ -98,6 +110,25 @@ export default function GestaoVendas({
     try {
       const supabase = createClientBrowser();
       const { error } = await supabase.rpc("confirmar_pagamento_venda", { p_venda: v.id });
+      if (error) throw new Error(error.message);
+      router.refresh();
+    } catch (e) {
+      setErro(mensagemErro(e));
+    } finally {
+      setAConfirmar(null);
+    }
+  }
+
+  async function validar(v: VendaLinha, decisao: "validada" | "rejeitada", motivo: string | null) {
+    setErro("");
+    setAConfirmar(v.id);
+    try {
+      const supabase = createClientBrowser();
+      const { error } = await supabase.rpc("validar_venda", {
+        p_venda: v.id,
+        p_decisao: decisao,
+        p_motivo: motivo,
+      });
       if (error) throw new Error(error.message);
       router.refresh();
     } catch (e) {
@@ -169,7 +200,13 @@ export default function GestaoVendas({
   return (
     <div className="space-y-8">
       {/* ---------------------------------------------------------- números */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Numero
+          rotulo="Por validar"
+          valor={formatCurrency(vendas.totais.valor_por_validar)}
+          nota={`${vendas.totais.por_validar} registo${vendas.totais.por_validar === 1 ? "" : "s"} à espera — não contam para nada`}
+          cor="text-[#FFD76A]"
+        />
         <Numero
           rotulo="Volume vendido"
           valor={formatCurrency(saldos.totais.contabilistico)}
@@ -178,7 +215,7 @@ export default function GestaoVendas({
         <Numero
           rotulo="Por confirmar"
           valor={formatCurrency(saldos.totais.pendente)}
-          nota={`${vendas.totais.pendentes} à espera de confirmação`}
+          nota={`${vendas.totais.pendentes} validada${vendas.totais.pendentes === 1 ? "" : "s"} à espera de pagamento`}
           cor="text-[#D4A017]"
         />
         <Numero
@@ -271,8 +308,14 @@ export default function GestaoVendas({
                         </p>
                       </div>
 
-                      <div className="grid shrink-0 grid-cols-3 gap-x-5 gap-y-1 text-right sm:gap-x-8">
+                      <div className="grid shrink-0 grid-cols-3 gap-x-5 gap-y-1 text-right sm:grid-cols-4 sm:gap-x-8">
                         <Mini rotulo="Vendeu" valor={c.contabilistico} cor="text-[#A3A3A3]" />
+                        <Mini
+                          rotulo="Por validar"
+                          valor={c.valor_por_validar}
+                          cor={c.count_por_validar > 0 ? "text-[#FFD76A]" : "text-[#525252]"}
+                          conta={c.count_por_validar}
+                        />
                         <Mini
                           rotulo="Por confirmar"
                           valor={c.pendente}
@@ -317,19 +360,23 @@ export default function GestaoVendas({
           <div>
             <h2 className="text-sm font-medium text-[#F5F5F5]">Vendas</h2>
             <p className="mt-0.5 text-[11px] text-[#6F6F6F]">
-              {porConfirmar > 0
-                ? `${porConfirmar} por confirmar · confirmar move o valor de «pendente» para «activo», sem somar outra vez`
-                : "Tudo confirmado."}
+              {porValidar > 0
+                ? `${porValidar} por validar · uma venda por validar não conta como venda nem como comissão`
+                : porConfirmar > 0
+                  ? `${porConfirmar} validada${porConfirmar === 1 ? "" : "s"} à espera de pagamento`
+                  : "Nada pendente."}
             </p>
           </div>
 
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="flex rounded-lg border border-[#262626] bg-[#141414] p-0.5">
+            <div className="flex flex-wrap rounded-lg border border-[#262626] bg-[#141414] p-0.5">
               {(
                 [
                   ["todas", "Todas", vendas.totais.vendas],
-                  ["pendente", "Pendentes", vendas.totais.pendentes],
+                  ["por_validar", "Por validar", vendas.totais.por_validar],
+                  ["validada", "A aguardar", vendas.totais.pendentes],
                   ["pago", "Pagas", vendas.totais.pagas],
+                  ["rejeitada", "Rejeitadas", vendas.totais.rejeitadas],
                 ] as const
               ).map(([chave, rotulo, n]) => (
                 <button
@@ -374,6 +421,7 @@ export default function GestaoVendas({
                 detalhe={detalhes[v.id] ?? null}
                 onAbrir={() => abrir(v)}
                 onConfirmar={() => confirmar(v)}
+                onValidar={(decisao, motivo) => validar(v, decisao, motivo)}
                 onErro={setErro}
                 onFeito={() => {
                   setAberta(null);
@@ -391,10 +439,10 @@ export default function GestaoVendas({
       </section>
 
       <p className="text-[11px] leading-relaxed text-[#525252]">
-        «Volume vendido» é desempenho — não é dinheiro do colaborador. O que ele recebe é a
-        comissão, e é isso que aparece em «disponível para levantar». Uma venda confirmada
-        passa de «por confirmar» para «confirmado»: o total vendido não muda, porque não
-        houve venda nova.
+        Uma venda só conta depois de validada: nem como venda, nem como comissão, nem para
+        desbloquear o levantamento. Validar aceita o registo; confirmar o pagamento declara que
+        os valores entraram — e só aí a comissão fica disponível. «Volume vendido» é
+        desempenho: o que o colaborador recebe é a comissão.
       </p>
     </div>
   );
@@ -454,6 +502,7 @@ function LinhaVenda({
   detalhe,
   onAbrir,
   onConfirmar,
+  onValidar,
   onErro,
   onFeito,
 }: {
@@ -464,11 +513,12 @@ function LinhaVenda({
   detalhe: { itens: ItemVenda[]; eventos: EventoVenda[] } | null;
   onAbrir: () => void;
   onConfirmar: () => void;
+  onValidar: (decisao: "validada" | "rejeitada", motivo: string | null) => void;
   onErro: (m: string) => void;
   onFeito: () => void;
 }) {
-  const paga = venda.payment_status === "paid";
   const anulada = venda.status === "cancelled";
+  const passo = proximoPasso(venda.estado_venda);
 
   return (
     <li
@@ -494,12 +544,12 @@ function LinhaVenda({
                 className={`rounded-full border px-2 py-0.5 text-[10px] ${
                   anulada
                     ? "border-[#4A2020] bg-[#2A1010] text-[#F87171]"
-                    : COR_PAGAMENTO[venda.payment_status]
+                    : COR_ESTADO_VENDA[venda.estado_venda]
                 }`}
               >
-                {anulada ? "Anulada" : ROTULO_PAGAMENTO[venda.payment_status]}
+                {anulada ? "Anulada" : ROTULO_ESTADO_VENDA[venda.estado_venda]}
               </span>
-              {paga && venda.payment_confirmed_at && (
+              {venda.estado_venda === "pago" && venda.payment_confirmed_at && (
                 <span className="flex items-center gap-1 text-[10px] text-[#525252]">
                   <BadgeCheck size={10} className="text-[#4ADE80]" />
                   {venda.confirmado_por ?? "gestão"} · {dataCurta(venda.payment_confirmed_at)}
@@ -517,7 +567,18 @@ function LinhaVenda({
           <span className="text-sm tabular-nums text-[#F5F5F5]">
             {formatCurrency(venda.total_amount)}
           </span>
-          {!paga && !anulada && (
+          {!anulada && passo === "validar" && (
+            <button
+              type="button"
+              onClick={() => onValidar("validada", null)}
+              disabled={aConfirmar}
+              className="flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+            >
+              {aConfirmar ? <Clock3 size={12} className="animate-pulse" /> : <BadgeCheck size={12} />}
+              {aConfirmar ? "A validar…" : "Validar"}
+            </button>
+          )}
+          {!anulada && passo === "confirmar" && (
             <button
               type="button"
               onClick={onConfirmar}
@@ -529,7 +590,7 @@ function LinhaVenda({
               ) : (
                 <BadgeCheck size={12} />
               )}
-              {aConfirmar ? "A confirmar…" : "Confirmar"}
+              {aConfirmar ? "A confirmar…" : "Confirmar pagamento"}
             </button>
           )}
         </div>
@@ -540,6 +601,7 @@ function LinhaVenda({
           venda={venda}
           detalhe={detalhe}
           aCarregar={aCarregar}
+          onValidar={onValidar}
           onErro={onErro}
           onFeito={onFeito}
         />
@@ -552,21 +614,25 @@ function DetalheVenda({
   venda,
   detalhe,
   aCarregar,
+  onValidar,
   onErro,
   onFeito,
 }: {
   venda: VendaLinha;
   detalhe: { itens: ItemVenda[]; eventos: EventoVenda[] } | null;
   aCarregar: boolean;
+  onValidar: (decisao: "validada" | "rejeitada", motivo: string | null) => void;
   onErro: (m: string) => void;
   onFeito: () => void;
 }) {
   const [aReabrir, setAReabrir] = useState(false);
+  const [aRejeitar, setARejeitar] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [aGravar, setAGravar] = useState(false);
 
   const itens = detalhe?.itens ?? null;
   const eventos = detalhe?.eventos ?? null;
+  const anulada = venda.status === "cancelled";
 
   async function reabrir() {
     onErro("");
@@ -574,6 +640,24 @@ function DetalheVenda({
     try {
       const supabase = createClientBrowser();
       const { error } = await supabase.rpc("reabrir_pagamento_venda", {
+        p_venda: venda.id,
+        p_motivo: motivo.trim() || null,
+      });
+      if (error) throw new Error(error.message);
+      onFeito();
+    } catch (e) {
+      onErro(mensagemErro(e));
+    } finally {
+      setAGravar(false);
+    }
+  }
+
+  async function reabrirValidacao() {
+    onErro("");
+    setAGravar(true);
+    try {
+      const supabase = createClientBrowser();
+      const { error } = await supabase.rpc("reabrir_validacao", {
         p_venda: venda.id,
         p_motivo: motivo.trim() || null,
       });
@@ -636,7 +720,75 @@ function DetalheVenda({
         </div>
       </div>
 
-      {venda.payment_status === "paid" && venda.status !== "cancelled" && (
+      {!anulada && venda.estado_venda === "pendente_validacao" && (
+        <div className="mt-4 border-t border-[#232323] pt-3">
+          {aRejeitar ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                placeholder="Motivo da rejeição (obrigatório, fica no histórico)"
+                className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#1A1A1A] px-3 py-1.5 text-xs text-[#E5E5E5] placeholder:text-[#525252] focus:border-[#F87171]/60 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!motivo.trim()) {
+                    onErro("Escreva o motivo da rejeição.");
+                    return;
+                  }
+                  onValidar("rejeitada", motivo.trim());
+                  setARejeitar(false);
+                }}
+                disabled={aGravar}
+                className="rounded-lg border border-[#4A2020] bg-[#2A1010] px-3 py-1.5 text-[11px] text-[#F87171] transition hover:bg-[#3A1616] disabled:opacity-50"
+              >
+                Rejeitar venda
+              </button>
+              <button
+                type="button"
+                onClick={() => setARejeitar(false)}
+                className="rounded-lg px-2 py-1.5 text-[11px] text-[#6F6F6F] hover:text-[#A3A3A3]"
+              >
+                cancelar
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setARejeitar(true)}
+              className="flex items-center gap-1.5 text-[11px] text-[#6F6F6F] transition hover:text-[#F87171]"
+            >
+              <X size={11} />
+              rejeitar este registo
+            </button>
+          )}
+          <p className="mt-1 text-[10px] text-[#4A4A4A]">
+            Rejeitar devolve o stock ao inventário e a venda deixa de contar. Validar aceita o
+            registo; o pagamento confirma-se depois, quando os valores entrarem.
+          </p>
+        </div>
+      )}
+
+      {!anulada &&
+        (venda.estado_venda === "validada" || venda.estado_venda === "rejeitada") && (
+          <div className="mt-4 border-t border-[#232323] pt-3">
+            <button
+              type="button"
+              onClick={reabrirValidacao}
+              disabled={aGravar}
+              className="flex items-center gap-1.5 text-[11px] text-[#6F6F6F] transition hover:text-[#D4A017] disabled:opacity-50"
+            >
+              <RotateCcw size={11} />
+              {aGravar ? "a reabrir…" : "voltar a pôr em validação"}
+            </button>
+            <p className="mt-1 text-[10px] text-[#4A4A4A]">
+              Devolve a venda à fila de validação. A comissão volta a não contar.
+            </p>
+          </div>
+        )}
+
+      {venda.estado_venda === "pago" && !anulada && (
         <div className="mt-4 border-t border-[#232323] pt-3">
           {aReabrir ? (
             <div className="flex flex-wrap items-center gap-2">

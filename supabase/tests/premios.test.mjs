@@ -120,11 +120,16 @@ await exec(`
 /** Uma venda de 10.000 Kz por unidade → comissão de 1.000 Kz por unidade. */
 async function venda(ref, seller, { pago = true, cancelada = false, unidades = 1 } = {}) {
   const estado = cancelada ? "cancelled" : "completed";
-  const pagamento = pago ? "paid" : "pending";
+  // Desde a 0042 o estado da venda decide o pagamento: «pago» é a única
+  // situação em que o dinheiro entrou. Estas vendas são fixtures de vendas já
+  // validadas — o fluxo de validação tem os seus próprios testes.
+  const estadoVenda = pago ? "pago" : "validada";
   const total = 10000 * unidades;
   await exec(`
-    INSERT INTO public.sales (reference, seller_id, provincia_id, total_amount, payment_status, status)
-    VALUES ('${ref}', '${seller}', '${PROV}', ${total}, '${pagamento}', '${estado}');
+    INSERT INTO public.sales (reference, seller_id, provincia_id, total_amount,
+                              payment_status, status, estado_venda)
+    VALUES ('${ref}', '${seller}', '${PROV}', ${total}, '${pago ? "paid" : "pending"}',
+            '${estado}', '${estadoVenda}');
     INSERT INTO public.sale_items (sale_id, product_id, quantity, unit_price, total_price)
     SELECT id, 'bbbbbbbb-0000-0000-0000-000000000001', ${unidades}, 10000, ${total}
     FROM public.sales WHERE reference = '${ref}';

@@ -269,6 +269,9 @@ export default function Balcao({
             </p>
             <p className="font-mono">{recibo.reference}</p>
             <p>{formatCurrency(recibo.total)}</p>
+            <p className="mt-1 text-[11px] text-[#8A8A8A]">
+              Fica pendente de validação da gestão.
+            </p>
           </div>
         )}
 

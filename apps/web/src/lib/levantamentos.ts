@@ -68,6 +68,14 @@ export interface ResumoLevantamento {
   vendas_faltam: number;
   /** Valor de venda que ainda está na mão do cliente (não é comissão). */
   valor_pendente: number;
+  /**
+   * Vendas registadas que a gestão ainda não validou (0042). Não contam como
+   * venda nem como comissão — são a razão pela qual o total ainda não é maior.
+   */
+  vendas_por_validar: number;
+  valor_por_validar: number;
+  vendas_rejeitadas: number;
+  valor_rejeitado: number;
   habilitado: boolean;
   /** Elegível **e** com dinheiro confirmado por levantar. */
   pode_levantar: boolean;
@@ -114,6 +122,10 @@ const ZERO_RESUMO: ResumoLevantamento = {
   vendas_minimas: 5,
   vendas_faltam: 5,
   valor_pendente: 0,
+  vendas_por_validar: 0,
+  valor_por_validar: 0,
+  vendas_rejeitadas: 0,
+  valor_rejeitado: 0,
   habilitado: false,
   pode_levantar: false,
   situacao: "faltam_vendas",
@@ -176,6 +188,10 @@ export function normalizarResumo(bruto: unknown): ResumoLevantamento {
     vendas_minimas: minimas,
     vendas_faltam: Math.max(num(r.vendas_faltam, minimas - validas), 0),
     valor_pendente: num(r.valor_pendente),
+    vendas_por_validar: num(r.vendas_por_validar),
+    valor_por_validar: num(r.valor_por_validar),
+    vendas_rejeitadas: num(r.vendas_rejeitadas),
+    valor_rejeitado: num(r.valor_rejeitado),
     habilitado,
     pode_levantar: r.pode_levantar === true || (habilitado && disponivel > 0),
     situacao,

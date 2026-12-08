@@ -152,6 +152,16 @@ export default function PainelFinanceiro({
         />
       </div>
 
+      {/* ---------- À espera da gestão (0042) ---------- */}
+      {resumo.vendas_por_validar > 0 && (
+        <p className="mt-3 rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 px-4 py-3 text-[11px] leading-relaxed text-[#FFD76A]">
+          Tens {resumo.vendas_por_validar} produto
+          {resumo.vendas_por_validar === 1 ? "" : "s"} à espera de validação da gestão (
+          {formatCurrency(resumo.valor_por_validar)}). Ainda não contam como venda nem como
+          comissão.
+        </p>
+      )}
+
       {/* ---------- O botão: a única acção desta secção ---------- */}
       <div className="mt-3 rounded-2xl border border-[#D4A017]/40 bg-[#1A1A1A] p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
