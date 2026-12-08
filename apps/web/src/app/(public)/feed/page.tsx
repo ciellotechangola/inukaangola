@@ -30,16 +30,21 @@ export const metadata: Metadata = {
 export default async function FeedPublicoPage() {
   const [supabase, perfil] = await Promise.all([createClientServer(), getProfile()]);
 
-  // Duas chamadas porque a RPC filtra por tipo. Pedir `null` traria também os
+  // Três chamadas porque a RPC filtra por tipo. Pedir `null` traria também os
   // comunicados a quem é da equipa — e esta página é do cliente.
-  const [promocoes, testemunhos] = await Promise.all([
+  const [promocoes, testemunhos, premios] = await Promise.all([
     supabase.rpc("conteudo_feed", { p_kind: "promocao", p_limit: 40 }),
     supabase.rpc("conteudo_feed", { p_kind: "testemunho", p_limit: 40 }),
+    supabase.rpc("conteudo_feed", { p_kind: "premio", p_limit: 40 }),
   ]);
 
-  const erro = promocoes.error ?? testemunhos.error ?? null;
+  const erro = promocoes.error ?? testemunhos.error ?? premios.error ?? null;
 
-  const itens = [...((promocoes.data ?? []) as Conteudo[]), ...((testemunhos.data ?? []) as Conteudo[])]
+  const itens = [
+    ...((promocoes.data ?? []) as Conteudo[]),
+    ...((testemunhos.data ?? []) as Conteudo[]),
+    ...((premios.data ?? []) as Conteudo[]),
+  ]
     // Fixado primeiro, depois o mais recente — a mesma ordem da RPC.
     .sort((a, b) => {
       if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;

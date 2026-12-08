@@ -345,6 +345,91 @@ const final = (await como(SELLER, `SELECT public.levantamento_resumo('${SELLER}'
 check("12. prémios não entram no disponível", Number(final.disponivel) === 3500, String(final.disponivel));
 check("12. prémios não entram no total de comissões", Number(final.total_ganho) === 7000, String(final.total_ganho));
 
+/* --------------------------------- 13. o prémio vai para os dois feeds */
+const feeds = await q(`
+  SELECT id, kind, title, subtitle, body, provincia_id, status, allow_comments
+  FROM public.content_items
+  WHERE metadata->>'premio_id' = '${premio.id}'
+  ORDER BY kind
+`);
+check("13. um prémio publica 2 conteúdos", feeds.length === 2, String(feeds.length));
+
+const interno = feeds.find((f) => f.kind === "comunicado");
+const publico = feeds.find((f) => f.kind === "premio");
+
+check("13. um deles é comunicado (Feed Inuka)", !!interno);
+check("13. o outro é do tipo premio (Feed Clientes)", !!publico);
+check("13. ambos publicados", feeds.every((f) => f.status === "publicado"));
+check(
+  "13. o interno fica na província do colaborador",
+  interno?.provincia_id === PROV,
+  String(interno?.provincia_id)
+);
+check(
+  "13. o público é nacional (sem província)",
+  publico?.provincia_id === null,
+  String(publico?.provincia_id)
+);
+check(
+  "13. o interno traz o nome completo",
+  String(interno?.body ?? "").includes("Ana Vendedora")
+);
+check(
+  "13. o público traz só o primeiro nome",
+  String(publico?.body ?? "").includes("Ana") &&
+    !String(publico?.body ?? "").includes("Vendedora")
+);
+check(
+  "13. o título diz o prémio e o mês",
+  String(publico?.title ?? "").includes("Prémio de Desempenho") &&
+    String(publico?.title ?? "").includes("novembro de 2026"),
+  String(publico?.title)
+);
+check("13. o público não aceita comentários", publico?.allow_comments === false);
+
+// O que um visitante sem conta vê. É o teste que importa: o feed público é
+// aberto e é lá que o reconhecimento tem de aparecer. `SET ROLE` vai em
+// `exec` e não na mesma consulta — o PGlite recusa dois comandos num
+// prepared statement.
+async function comoAnon(sql) {
+  await exec("SET ROLE anon;");
+  try {
+    return await um(sql);
+  } finally {
+    await exec("RESET ROLE;");
+  }
+}
+
+const anonPremios = await comoAnon(`
+  SELECT count(*)::int AS n
+  FROM jsonb_array_elements(public.conteudo_feed('premio', 20)) AS e
+  WHERE e->>'id' = '${publico.id}'
+`);
+check("13. o visitante sem sessão vê o prémio", anonPremios.n === 1, String(anonPremios.n));
+
+const anonComunicados = await comoAnon(`
+  SELECT count(*)::int AS n
+  FROM jsonb_array_elements(public.conteudo_feed('comunicado', 20)) AS e
+  WHERE e->>'id' = '${interno.id}'
+`);
+check("13. o comunicado continua interno", anonComunicados.n === 0, String(anonComunicados.n));
+
+// Apagar o prémio tira-o do feed — arquivado, não apagado, para não levar atrás
+// as reacções e os comentários que já tenha.
+const apagavel = (
+  await como(
+    MANAGER,
+    `SELECT public.atribuir_premio('${OUTRO}', '2026-08-01', 'Prémio Descartável',
+       3000, NULL, 'Para testar o arquivo', NULL) AS p`
+  )
+).p;
+await como(MANAGER, `SELECT public.eliminar_premio('${apagavel.id}')`);
+const arquivados = await um(`
+  SELECT count(*)::int AS n FROM public.content_items
+  WHERE metadata->>'premio_id' = '${apagavel.id}' AND status = 'arquivado'
+`);
+check("13. apagar o prémio arquiva os conteúdos", arquivados.n === 2, String(arquivados.n));
+
 /* ------------------------------------------------------------- resultado */
 console.log(
   failures === 0

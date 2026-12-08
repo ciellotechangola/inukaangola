@@ -9,7 +9,7 @@ import { FeedClientes } from "@/components/conteudos/FeedClientes";
 export const dynamic = "force-dynamic";
 
 /** O que o cliente pode ver aqui. A base de dados já o garante; isto é a rede. */
-const DO_CLIENTE = new Set(["promocao", "testemunho"]);
+const DO_CLIENTE = new Set(["promocao", "testemunho", "premio"]);
 
 /**
  * Feed Clientes — o feed do cliente.
@@ -34,8 +34,8 @@ export default async function FeedClientesPage() {
     p_limit: 40,
   });
 
-  // A gestão recebe o feed inteiro (é gestora) — aqui só entram os dois tipos
-  // que o cliente vê, para as duas vistas serem o mesmo ecrã.
+  // A gestão recebe o feed inteiro (é gestora) — aqui só entram os tipos que o
+  // cliente vê, para as duas vistas serem o mesmo ecrã.
   const publicacoes = ((data ?? []) as Conteudo[]).filter((c) => DO_CLIENTE.has(c.kind));
   const gestor = profile.role === "manager";
 
@@ -46,7 +46,8 @@ export default async function FeedClientesPage() {
       </p>
       <h1 className="text-3xl font-light text-[#F5F5F5]">Feed Clientes</h1>
       <p className="mb-6 mt-2 max-w-xl text-sm text-[#A3A3A3]">
-        Promoções em curso e testemunhos de quem já usa INUKA. Reaja e comente — a equipa lê.
+        Promoções em curso, testemunhos de quem já usa INUKA e os prémios que a marca
+        atribui à sua equipa. Reaja e comente — a equipa lê.
       </p>
 
       {error && (

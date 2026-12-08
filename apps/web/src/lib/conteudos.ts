@@ -8,7 +8,7 @@
 
 import { createClientBrowser } from "@/lib/supabase-browser";
 
-export type TipoConteudo = "comunicado" | "testemunho" | "promocao" | "formacao";
+export type TipoConteudo = "comunicado" | "testemunho" | "promocao" | "formacao" | "premio";
 
 export type EstadoConteudo =
   | "rascunho"
@@ -80,6 +80,13 @@ export const TIPOS: { key: TipoConteudo; label: string; descricao: string; desti
     descricao: "Só a equipa vê: fica na área de formação dos colaboradores.",
     destino: "/vendedor/formacao",
   },
+  {
+    key: "premio",
+    label: "Prémio / reconhecimento",
+    descricao:
+      "Nasce sozinho ao atribuir um prémio: um aviso no Feed Inuka e um cartão no Feed Clientes.",
+    destino: "/feed",
+  },
 ];
 
 /** Rótulo de uma linha, para o cartaz do feed quando não há fotografia. */
@@ -88,6 +95,7 @@ const ROTULO_CURTO: Record<TipoConteudo, string> = {
   testemunho: "Testemunho",
   promocao: "Promoção",
   formacao: "Formação",
+  premio: "Prémio",
 };
 
 export function rotuloCurto(kind: TipoConteudo | string): string {

@@ -7,9 +7,10 @@ import type { Conteudo } from "@/lib/conteudos";
 /**
  * O Feed Clientes com filtros.
  *
- * São dois filtros e não quatro: o cliente só tem promoções e testemunhos para
- * ver. Os comunicados e a formação são da equipa — não é uma questão de esconder
- * no menu, é a base de dados que os não devolve (migração 0019).
+ * O cliente vê promoções, testemunhos e prémios. Os comunicados e a formação
+ * são da equipa — não é uma questão de esconder no menu, é a base de dados que
+ * os não devolve (migração 0019). O prémio é o único tipo que nasce de outro
+ * sítio: ao atribuir um prémio a um colaborador (migração 0039).
  *
  * O mesmo componente serve o feed dentro da área de cliente e o feed público
  * (`/feed`), que qualquer visitante abre sem sessão. A diferença é `soLeitura`:
@@ -20,6 +21,7 @@ const FILTROS = [
   { valor: "tudo", etiqueta: "Tudo" },
   { valor: "promocao", etiqueta: "Promoções" },
   { valor: "testemunho", etiqueta: "Testemunhos" },
+  { valor: "premio", etiqueta: "Prémios" },
 ] as const;
 
 export function FeedClientes({

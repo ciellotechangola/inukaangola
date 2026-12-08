@@ -29,6 +29,7 @@ const DEPOIS: Record<TipoConteudo, string> = {
   promocao: "/cliente/conteudo",
   testemunho: "/cliente/conteudo",
   formacao: "/vendedor/formacao",
+  premio: "/cliente/conteudo",
 };
 
 const EXEMPLO: Record<TipoConteudo, string> = {
@@ -36,6 +37,7 @@ const EXEMPLO: Record<TipoConteudo, string> = {
   promocao: "Ex.: 20% em toda a linha de cuidados faciais",
   testemunho: "Ex.: A minha pele mudou em três meses",
   formacao: "Ex.: Como apresentar o catálogo em cinco minutos",
+  premio: "Ex.: Prémio de Desempenho — dezembro de 2026",
 };
 
 const AUTOR: Record<TipoConteudo, { rotulo: string; exemplo: string }> = {
@@ -43,6 +45,7 @@ const AUTOR: Record<TipoConteudo, { rotulo: string; exemplo: string }> = {
   promocao: { rotulo: "Assina (opcional)", exemplo: "INUKA Angola" },
   testemunho: { rotulo: "Quem deu o testemunho", exemplo: "Dona Maria, Uíge" },
   formacao: { rotulo: "Assina (opcional)", exemplo: "Equipa de formação" },
+  premio: { rotulo: "Assina (opcional)", exemplo: "INUKA Angola" },
 };
 
 export function FormularioConteudo({

@@ -8,7 +8,13 @@ import { FormularioConteudo } from "./FormularioConteudo";
 
 export const dynamic = "force-dynamic";
 
-const TIPOS_VALIDOS: TipoConteudo[] = ["comunicado", "promocao", "testemunho", "formacao"];
+const TIPOS_VALIDOS: TipoConteudo[] = [
+  "comunicado",
+  "promocao",
+  "testemunho",
+  "formacao",
+  "premio",
+];
 
 const TITULO: Record<TipoConteudo, { titulo: string; ajuda: string }> = {
   comunicado: {
@@ -27,6 +33,11 @@ const TITULO: Record<TipoConteudo, { titulo: string; ajuda: string }> = {
   formacao: {
     titulo: "Nova formação",
     ajuda: "Fica na área de formação dos colaboradores. Os clientes não a vêem.",
+  },
+  premio: {
+    titulo: "Novo prémio",
+    ajuda:
+      "Aparece no Feed Clientes. Os prémios atribuídos em «Bónus & Prémios» publicam-se sozinhos — use isto só para um reconhecimento solto.",
   },
 };
 
