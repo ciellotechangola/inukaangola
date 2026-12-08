@@ -14,6 +14,12 @@ export type PaymentStatus = "pending" | "partial" | "paid" | "refunded";
 export interface CartLine {
   product_id: string;
   quantity: number;
+  /**
+   * Preço unitário praticado. Só a gestão o envia e só a gestão o pode
+   * desviar do catálogo (`register_sale` recusa com 42501 quem não for
+   * gestor). As encomendas e reservas ignoram o campo.
+   */
+  unit_price?: number;
 }
 
 export interface PlaceOrderResult {

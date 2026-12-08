@@ -18,6 +18,8 @@ interface ProductOption {
 interface Line {
   product_id: string;
   quantity: number;
+  /** Preço unitário escrito pela gestão. Vazio = preço de catálogo. */
+  preco?: string;
 }
 
 /** Um colaborador a quem a gestão pode atribuir a venda. */
@@ -39,12 +41,19 @@ export interface ColaboradorDaVenda {
 export default function FormularioVenda({
   colaboradores = [],
   podeEscolherColaborador = false,
+  podeEditarPreco = false,
   voltar,
   titulo = "Registar venda",
 }: {
   colaboradores?: ColaboradorDaVenda[];
   /** Só a gestão escolhe o colaborador — o colaborador vende em nome próprio. */
   podeEscolherColaborador?: boolean;
+  /**
+   * Só a gestão escreve o preço. A comissão é uma percentagem do total da
+   * venda: quem vende não pode escolher o número que multiplica a própria
+   * comissão. A base recusa (42501) o que for diferente do catálogo.
+   */
+  podeEditarPreco?: boolean;
   voltar: { href: string; label: string };
   titulo?: string;
 }) {
@@ -83,13 +92,19 @@ export default function FormularioVenda({
   const priceOf = (p?: ProductOption) =>
     p ? Number(p.promotional_price ?? p.official_price) : 0;
 
+  /** O preço que a linha vai levar: o que a gestão escreveu, ou o de catálogo. */
+  const precoDaLinha = (line: Line) => {
+    const escrito = line.preco?.trim();
+    if (!podeEditarPreco || !escrito) {
+      return priceOf(products.find((x) => x.id === line.product_id));
+    }
+    return Number(escrito.replace(",", ".")) || 0;
+  };
+
   const total = useMemo(
-    () =>
-      lines.reduce((sum, line) => {
-        const p = products.find((x) => x.id === line.product_id);
-        return sum + priceOf(p) * line.quantity;
-      }, 0),
-    [lines, products]
+    () => lines.reduce((sum, line) => sum + precoDaLinha(line) * line.quantity, 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lines, products, podeEditarPreco]
   );
 
   const colaboradorEscolhido = colaboradores.find((c) => c.id === vendedor) ?? null;
@@ -97,7 +112,16 @@ export default function FormularioVenda({
   function addLine() {
     const available = products.find((p) => !lines.some((l) => l.product_id === p.id));
     if (!available) return;
-    setLines((prev) => [...prev, { product_id: available.id, quantity: 1 }]);
+    setLines((prev) => [
+      ...prev,
+      {
+        product_id: available.id,
+        quantity: 1,
+        // A gestão vê o preço de catálogo já preenchido — é a partir dele que
+        // escreve o que combinou com o cliente.
+        preco: podeEditarPreco ? String(priceOf(available)) : undefined,
+      },
+    ]);
   }
 
   function updateLine(index: number, patch: Partial<Line>) {
@@ -116,6 +140,10 @@ export default function FormularioVenda({
       setError("As quantidades devem ser superiores a zero.");
       return;
     }
+    if (podeEditarPreco && lines.some((l) => precoDaLinha(l) <= 0)) {
+      setError("O preço de cada produto tem de ser maior que zero.");
+      return;
+    }
     if (!situacao) {
       setError("Escolha a situação da venda: pendente ou paga.");
       return;
@@ -124,6 +152,13 @@ export default function FormularioVenda({
     setSaving(true);
     try {
       const telefone = customerPhone.trim();
+      const itens = lines.map((l) => ({
+        product_id: l.product_id,
+        quantity: l.quantity,
+        ...(podeEditarPreco && l.preco?.trim()
+          ? { unit_price: Number(l.preco.trim().replace(",", ".")) }
+          : {}),
+      }));
       const detalhes = {
         paymentMethod,
         paymentStatus: (situacao === "pago" ? "paid" : "pending") as PaymentStatus,
@@ -135,7 +170,7 @@ export default function FormularioVenda({
       // tem conta (entra na carteira) ou não (fica reservado). Não há aqui
       // passo nenhum de «associar primeiro».
       if (telefone) {
-        const sale = await registerSaleByPhone(lines, telefone, {
+        const sale = await registerSaleByPhone(itens, telefone, {
           ...detalhes,
           customerName,
         });
@@ -152,7 +187,7 @@ export default function FormularioVenda({
               }`
         );
       } else {
-        const sale = await registerSale(lines, detalhes);
+        const sale = await registerSale(itens, detalhes);
         setResult({ reference: sale.reference, total: Number(sale.total) });
         setInfo(
           sale.duplicated
@@ -251,7 +286,15 @@ export default function FormularioVenda({
             <div key={index} className="flex flex-wrap items-center gap-3">
               <select
                 value={line.product_id}
-                onChange={(e) => updateLine(index, { product_id: e.target.value })}
+                onChange={(e) => {
+                  const novo = products.find((p) => p.id === e.target.value);
+                  // Trocar de produto repõe o preço no de catálogo: o que a
+                  // gestão escreveu era para o produto anterior.
+                  updateLine(index, {
+                    product_id: e.target.value,
+                    preco: podeEditarPreco && novo ? String(priceOf(novo)) : undefined,
+                  });
+                }}
                 className="min-w-0 flex-1 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
               >
                 {products.map((p) => (
@@ -267,10 +310,24 @@ export default function FormularioVenda({
                 value={line.quantity}
                 onChange={(e) => updateLine(index, { quantity: Math.max(1, Number(e.target.value) || 1) })}
                 className="w-20 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                aria-label="Quantidade"
               />
 
+              {podeEditarPreco && (
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={line.preco ?? ""}
+                  onChange={(e) => updateLine(index, { preco: e.target.value })}
+                  className="w-32 rounded-lg border border-[#D4A017]/40 bg-[#111111] px-3 py-2 text-sm text-[#FFD76A] focus:border-[#D4A017] focus:outline-none"
+                  aria-label="Preço unitário praticado"
+                  title="Preço unitário praticado nesta venda"
+                />
+              )}
+
               <span className="w-28 text-right text-sm text-[#D4A017]">
-                {formatCurrency(priceOf(products.find((p) => p.id === line.product_id)) * line.quantity)}
+                {formatCurrency(precoDaLinha(line) * line.quantity)}
               </span>
 
               <button
@@ -283,6 +340,15 @@ export default function FormularioVenda({
             </div>
           ))}
         </div>
+
+        {podeEditarPreco && lines.length > 0 && (
+          <p className="mb-4 text-[11px] leading-relaxed text-[#6F6F6F]">
+            O campo a dourado é o{" "}
+            <span className="text-[#FFD76A]">preço unitário praticado</span>. Deixe o valor de
+            catálogo ou escreva o que combinou com o cliente — o total, a comissão e o saldo do
+            colaborador saem todos deste número.
+          </p>
+        )}
 
         <button
           onClick={addLine}

@@ -54,6 +54,7 @@ const PARTES = [
   { ficheiro: "migrations/0037_apoio_inuka_business.sql", titulo: "APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA" },
   { ficheiro: "migrations/0038_area_do_colaborador_e_premios.sql", titulo: "ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS" },
   { ficheiro: "migrations/0039_premios_no_feed.sql", titulo: "PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES" },
+  { ficheiro: "migrations/0040_preco_negociado_na_venda.sql", titulo: "PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)" },
 ];
 
 const cabecalho = `-- =============================================================================
