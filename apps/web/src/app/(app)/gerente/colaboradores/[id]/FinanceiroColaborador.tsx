@@ -13,6 +13,7 @@ import {
   Coins,
   Loader2,
   Pencil,
+  Percent,
   RotateCcw,
   Wallet,
 } from "lucide-react";
@@ -49,6 +50,11 @@ export interface VendaColaborador {
   estado_venda: string;
   created_at: string;
   payment_method: string | null;
+  /** Percentagem definida só para esta venda; nula = taxa do ciclo. */
+  taxa_comissao_manual: number | null;
+  taxa: number | null;
+  comissao: number | null;
+  comissao_status: string | null;
   linhas: LinhaVendaColaborador[];
 }
 
@@ -93,6 +99,8 @@ export default function FinanceiroColaborador({
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [aCorrigir, setACorrigir] = useState<string | null>(null);
+  const [aTaxa, setATaxa] = useState<string | null>(null);
+  const [taxaEdicoes, setTaxaEdicoes] = useState<Record<string, string>>({});
   const [aRejeitar, setARejeitar] = useState<string | null>(null);
   const [motivoRejeicao, setMotivoRejeicao] = useState("");
   const [edicoes, setEdicoes] = useState<Record<string, { qtd: string; preco: string }>>({});
@@ -134,7 +142,7 @@ export default function FinanceiroColaborador({
       supabase
         .from("sales")
         .select(
-          "id, reference, total_amount, status, payment_status, estado_venda, created_at, payment_method, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
+          "id, reference, total_amount, status, payment_status, estado_venda, created_at, payment_method, taxa_comissao_manual, taxa, comissao, comissao_status, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
         )
         .eq("seller_id", sellerId)
         .order("created_at", { ascending: false })
@@ -307,6 +315,46 @@ export default function FinanceiroColaborador({
     setOcupada(null);
   }
 
+  /**
+   * Percentagem a pagar SÓ nesta venda (0043). Vazia = voltar à taxa do ciclo.
+   * A RPC recusa comissões já pagas e tudo o que não seja gestão; a base é a
+   * regra, aqui só se mostra o erro e se volta a ler o saldo.
+   */
+  async function guardarTaxa(v: VendaColaborador) {
+    const texto = (taxaEdicoes[v.id] ?? "").trim().replace(",", ".");
+    if (texto !== "" && (!Number.isFinite(Number(texto)) || Number(texto) < 0 || Number(texto) > 100)) {
+      setErro("A percentagem tem de estar entre 0 e 100. Deixe vazio para voltar à taxa do ciclo.");
+      return;
+    }
+
+    setErro("");
+    setAviso("");
+    setOcupada(v.id);
+    const supabase = createClientBrowser();
+    const { data, error } = await supabase.rpc("definir_taxa_venda", {
+      p_venda: v.id,
+      p_taxa: texto === "" ? null : Number(texto) / 100,
+      p_motivo: `Ficha do colaborador · ${v.reference}`,
+    });
+
+    if (error) {
+      setErro(mensagemDeErro(error, "supabase/migrations/0043_ciclo_mensal_e_taxa_por_venda.sql"));
+      setOcupada(null);
+      return;
+    }
+
+    const r = data as { taxa?: number; comissao?: number } | null;
+    setAviso(
+      texto === ""
+        ? `${v.reference} voltou à taxa do ciclo.`
+        : `${v.reference} passa a pagar ${(Number(r?.taxa ?? Number(texto) / 100) * 100).toFixed(1).replace(".", ",")} % — comissão ${formatCurrency(Number(r?.comissao ?? 0))}.`
+    );
+    setATaxa(null);
+    setAberta(null);
+    await sincronizar();
+    setOcupada(null);
+  }
+
   function abrir(v: VendaColaborador) {
     setErro("");
     setAviso("");
@@ -319,7 +367,12 @@ export default function FinanceiroColaborador({
       inicial[l.id] = { qtd: String(l.quantity), preco: String(Number(l.unit_price)) };
     }
     setEdicoes((antes) => ({ ...antes, ...inicial }));
+    setTaxaEdicoes((antes) => ({
+      ...antes,
+      [v.id]: v.taxa_comissao_manual === null ? "" : String(Number(v.taxa_comissao_manual) * 100),
+    }));
     setACorrigir(null);
+    setATaxa(null);
     setAberta(v.id);
   }
 
@@ -347,8 +400,24 @@ export default function FinanceiroColaborador({
 
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3A3220] bg-[#1F1A0B] px-2.5 py-1 text-[10px] text-[#D4A017]">
+                {(resumo.taxa * 100).toFixed(1).replace(".", ",")} % neste ciclo
+              </span>
+              {resumo.ciclo_inicio && resumo.ciclo_fim && (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-[10px] text-[#8A8A8A]"
+                  title="O ciclo começa ao dia 8; a contagem e a percentagem renovam-se automaticamente"
+                >
+                  {new Date(resumo.ciclo_inicio).toLocaleDateString("pt-PT")} →{" "}
+                  {new Date(resumo.ciclo_fim).toLocaleDateString("pt-PT")}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3A3220] bg-[#1F1A0B] px-2.5 py-1 text-[10px] text-[#D4A017]">
+                {resumo.vendas_ciclo} venda{resumo.vendas_ciclo === 1 ? "" : "s"} no ciclo
+                {resumo.ciclo_inicio && ` · ${formatCurrency(resumo.valor_ciclo)}`}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-[10px] text-[#8A8A8A]">
                 {resumo.vendas_validas} venda{resumo.vendas_validas === 1 ? "" : "s"} válida
-                {resumo.vendas_validas === 1 ? "" : "s"}
+                {resumo.vendas_validas === 1 ? "" : "s"} no total
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-[10px] text-[#8A8A8A]">
                 {resumo.vendas_pagas} já paga{resumo.vendas_pagas === 1 ? "" : "s"} pelo cliente
@@ -777,6 +846,22 @@ export default function FinanceiroColaborador({
                                 </button>
                               )}
 
+                              {!cancelada && (
+                                <button
+                                  type="button"
+                                  onClick={() => setATaxa(aTaxa === v.id ? null : v.id)}
+                                  title="Alterar a percentagem paga nesta venda, sem mexer na dos outros nem no catálogo"
+                                  className="flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-[11px] text-[#A3A3A3] transition hover:border-[#D4A017]/60 hover:text-[#D4A017]"
+                                >
+                                  <Percent className="h-3 w-3" /> Percentagem
+                                  {v.taxa_comissao_manual !== null && (
+                                    <span className="rounded bg-[#3A3220] px-1.5 py-0.5 text-[9px] text-[#FFD76A]">
+                                      {(Number(v.taxa_comissao_manual) * 100).toFixed(0)} %
+                                    </span>
+                                  )}
+                                </button>
+                              )}
+
                               {!cancelada && estado !== "pendente_validacao" && (
                                 <button
                                   type="button"
@@ -788,6 +873,64 @@ export default function FinanceiroColaborador({
                                 </button>
                               )}
                             </div>
+
+                            {!cancelada && aTaxa === v.id && (
+                              <div className="mt-2 rounded-lg border border-[#3A3220] bg-[#1B1810] p-3">
+                                <p className="text-[11px] leading-relaxed text-[#B9A15A]">
+                                  Percentagem a pagar <strong>só nesta venda</strong>
+                                  {v.taxa !== null && v.taxa_comissao_manual === null
+                                    ? ` — a taxa do ciclo é ${(Number(v.taxa) * 100).toFixed(1).replace(".", ",")} %.`
+                                    : "."}
+                                </p>
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                  <div className="flex items-center gap-1.5">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={100}
+                                      step="0.1"
+                                      value={taxaEdicoes[v.id] ?? ""}
+                                      onChange={(e) =>
+                                        setTaxaEdicoes({
+                                          ...taxaEdicoes,
+                                          [v.id]: e.target.value,
+                                        })
+                                      }
+                                      placeholder="automática"
+                                      className="w-28 rounded-lg border border-[#3A3220] bg-[#111111] px-2 py-1.5 text-xs text-[#FFD76A] placeholder:text-[#6F6231] focus:border-[#D4A017] focus:outline-none"
+                                      aria-label="Percentagem a pagar nesta venda"
+                                    />
+                                    <span className="text-xs text-[#8A7A3F]">%</span>
+                                  </div>
+                                  <span className="text-[10px] text-[#6F6231]">
+                                    {formatCurrency(Number(v.total_amount))} × percentagem = comissão
+                                  </span>
+                                  <div className="ml-auto flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setATaxa(null)}
+                                      className="rounded-lg px-2 py-1.5 text-[11px] text-[#6F6F6F] hover:text-[#A3A3A3]"
+                                    >
+                                      cancelar
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => void guardarTaxa(v)}
+                                      disabled={ocupada === v.id}
+                                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-3 py-1.5 text-[11px] font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+                                    >
+                                      {ocupada === v.id && <Loader2 className="h-3 w-3 animate-spin" />}
+                                      Atualizar
+                                    </button>
+                                  </div>
+                                </div>
+                                <p className="mt-2 text-[10px] leading-relaxed text-[#6F6231]">
+                                  Deixe vazio para voltar à percentagem do ciclo. Não altera a taxa
+                                  do colaborador nem o preço do catálogo. A alteração fica no
+                                  histórico com o seu nome e a data.
+                                </p>
+                              </div>
+                            )}
 
                             {!cancelada && aRejeitar === v.id && (
                               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -849,6 +992,13 @@ function normalizarVendas(bruto: unknown): VendaColaborador[] {
       estado_venda: String(v.estado_venda ?? "pendente_validacao"),
       created_at: String(v.created_at ?? ""),
       payment_method: (v.payment_method as string | null) ?? null,
+      taxa_comissao_manual:
+        v.taxa_comissao_manual === null || v.taxa_comissao_manual === undefined
+          ? null
+          : Number(v.taxa_comissao_manual),
+      taxa: v.taxa === null || v.taxa === undefined ? null : Number(v.taxa),
+      comissao: v.comissao === null || v.comissao === undefined ? null : Number(v.comissao),
+      comissao_status: (v.comissao_status as string | null) ?? null,
       linhas: itens.map((l) => {
         const snap = (l.product_snapshot ?? {}) as Record<string, unknown>;
         return {

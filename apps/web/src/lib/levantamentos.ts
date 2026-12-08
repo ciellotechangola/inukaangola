@@ -100,6 +100,13 @@ export interface ResumoLevantamento {
   reservado: number;
   disponivel: number;
   taxa: number;
+  /** Ciclo corrente: começa ao dia 8 depois do corte (0043). */
+  ciclo_inicio: string | null;
+  ciclo_fim: string | null;
+  vendas_ciclo: number;
+  valor_ciclo: number;
+  comissao_ciclo: number;
+  ciclo_renovado: boolean;
 }
 
 /**
@@ -139,6 +146,12 @@ const ZERO_RESUMO: ResumoLevantamento = {
   reservado: 0,
   disponivel: 0,
   taxa: 0.1,
+  ciclo_inicio: null,
+  ciclo_fim: null,
+  vendas_ciclo: 0,
+  valor_ciclo: 0,
+  comissao_ciclo: 0,
+  ciclo_renovado: false,
 };
 
 function num(valor: unknown, omissao = 0): number {
@@ -209,6 +222,12 @@ export function normalizarResumo(bruto: unknown): ResumoLevantamento {
     reservado: num(r.reservado),
     disponivel,
     taxa: num(r.taxa, 0.1),
+    ciclo_inicio: (r.ciclo_inicio as string | null) ?? null,
+    ciclo_fim: (r.ciclo_fim as string | null) ?? null,
+    vendas_ciclo: num(r.vendas_ciclo),
+    valor_ciclo: num(r.valor_ciclo),
+    comissao_ciclo: num(r.comissao_ciclo),
+    ciclo_renovado: r.ciclo_renovado === true,
   };
 }
 

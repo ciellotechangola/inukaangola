@@ -125,6 +125,12 @@ export interface VendaLinha {
   rejeitada_em: string | null;
   rejeitada_por: string | null;
   motivo_rejeicao: string | null;
+  /** Percentagem da gestão só nesta venda; nula = taxa do ciclo (0043). */
+  taxa_comissao_manual: number | null;
+  /** Taxa aplicada e valor da comissão, já calculados na base. */
+  taxa: number | null;
+  comissao: number | null;
+  comissao_status: string | null;
   seller_id: string;
   seller_nome: string;
   seller_telefone: string | null;
@@ -187,6 +193,13 @@ export function normalizarVendasGestao(bruto: unknown): VendasGestao {
       rejeitada_em: (l.rejeitada_em as string | null) ?? null,
       rejeitada_por: (l.rejeitada_por as string | null) ?? null,
       motivo_rejeicao: (l.motivo_rejeicao as string | null) ?? null,
+      taxa_comissao_manual:
+        l.taxa_comissao_manual === null || l.taxa_comissao_manual === undefined
+          ? null
+          : num(l.taxa_comissao_manual),
+      taxa: l.taxa === null || l.taxa === undefined ? null : num(l.taxa),
+      comissao: l.comissao === null || l.comissao === undefined ? null : num(l.comissao),
+      comissao_status: (l.comissao_status as string | null) ?? null,
       seller_id: String(l.seller_id),
       seller_nome: String(l.seller_nome ?? ""),
       seller_telefone: (l.seller_telefone as string | null) ?? null,
@@ -359,7 +372,8 @@ export interface EventoVenda {
     | "pagamento_reaberto"
     | "correcao"
     | "anulacao"
-    | "reabertura";
+    | "reabertura"
+    | "taxa_alterada";
   de: string | null;
   para: string | null;
   detalhe: string | null;
@@ -378,6 +392,7 @@ export const ROTULO_EVENTO: Record<EventoVenda["tipo"], string> = {
   correcao: "Valor corrigido",
   anulacao: "Venda anulada",
   reabertura: "Venda reaberta",
+  taxa_alterada: "Percentagem alterada",
 };
 
 export interface ItemVenda {

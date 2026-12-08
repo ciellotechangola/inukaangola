@@ -103,7 +103,7 @@ export default async function ColaboradorDetalhePage({
       supabase
         .from("sales")
         .select(
-          "id, reference, total_amount, status, payment_status, estado_venda, payment_method, created_at, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
+          "id, reference, total_amount, status, payment_status, estado_venda, payment_method, created_at, taxa_comissao_manual, sale_items(id, quantity, unit_price, total_price, product_snapshot)"
         )
         .eq("seller_id", id)
         .order("created_at", { ascending: false })
@@ -165,6 +165,7 @@ export default async function ColaboradorDetalhePage({
       estado_venda: string;
       payment_method: string | null;
       created_at: string;
+      taxa_comissao_manual: number | string | null;
       sale_items: {
         id: string;
         quantity: number;
@@ -182,6 +183,11 @@ export default async function ColaboradorDetalhePage({
     estado_venda: v.estado_venda,
     payment_method: v.payment_method,
     created_at: v.created_at,
+    taxa_comissao_manual:
+      v.taxa_comissao_manual === null ? null : Number(v.taxa_comissao_manual),
+    taxa: null,
+    comissao: null,
+    comissao_status: null,
     linhas: (v.sale_items ?? []).map((l) => ({
       id: l.id,
       quantity: Number(l.quantity),

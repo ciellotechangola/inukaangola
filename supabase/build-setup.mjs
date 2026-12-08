@@ -57,6 +57,7 @@ const PARTES = [
   { ficheiro: "migrations/0040_preco_negociado_na_venda.sql", titulo: "PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)" },
   { ficheiro: "migrations/0041_preco_editavel_por_quem_vende.sql", titulo: "PREÇO EDITÁVEL POR QUEM VENDE" },
   { ficheiro: "migrations/0042_validacao_das_vendas.sql", titulo: "VALIDAÇÃO DA VENDA PELA GESTÃO" },
+  { ficheiro: "migrations/0043_ciclo_mensal_e_taxa_por_venda.sql", titulo: "CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA" },
 ];
 
 const cabecalho = `-- =============================================================================

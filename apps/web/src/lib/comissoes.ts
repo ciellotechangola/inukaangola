@@ -16,7 +16,14 @@ export interface TaxaComissao {
   pessoal: number | null;
   /** A que se aplica a esta pessoa. */
   efetiva: number;
-  origem: "empresa" | "pessoal";
+  /** De onde vem: regra antiga, ou ciclo que começa ao dia 8 (0043). */
+  origem: "empresa" | "pessoal" | "ciclo" | "ciclo_padrao" | "loja";
+  /** Período corrente — o mês do calendário antes do corte, o ciclo depois. */
+  ciclo_inicio: string | null;
+  ciclo_fim: string | null;
+  /** Percentagem escrita para este ciclo; nula quando ainda é a padrão. */
+  taxa_ciclo: number | null;
+  renovada: boolean;
 }
 
 /** 0.1 -> "10 %". Uma casa decimal só quando é precisa: 0.125 -> "12,5 %". */
@@ -33,13 +40,25 @@ export function normalizarTaxa(bruto: unknown): TaxaComissao {
     pessoal?: number | string | null;
     efetiva?: number | string;
     origem?: string;
+    ciclo_inicio?: string | null;
+    ciclo_fim?: string | null;
+    taxa_ciclo?: number | string | null;
+    renovada?: boolean;
   };
 
+  const origem = r.origem;
   return {
     global: Number(r.global ?? 0.1),
     pessoal: r.pessoal === null || r.pessoal === undefined ? null : Number(r.pessoal),
     efetiva: Number(r.efetiva ?? r.global ?? 0.1),
-    origem: r.origem === "pessoal" ? "pessoal" : "empresa",
+    origem:
+      origem === "pessoal" || origem === "ciclo" || origem === "ciclo_padrao" || origem === "loja"
+        ? origem
+        : "empresa",
+    ciclo_inicio: r.ciclo_inicio ?? null,
+    ciclo_fim: r.ciclo_fim ?? null,
+    taxa_ciclo: r.taxa_ciclo === null || r.taxa_ciclo === undefined ? null : Number(r.taxa_ciclo),
+    renovada: r.renovada === true,
   };
 }
 

@@ -372,9 +372,23 @@ export default async function SellerDashboardPage() {
               <Linha
                 rotulo="Taxa de comissão"
                 valor={`${formatarTaxa(taxa.efetiva)} ${
-                  taxa.origem === "pessoal" ? "(pessoal)" : "(da empresa)"
+                  taxa.origem === "ciclo"
+                    ? "(definida para este ciclo)"
+                    : taxa.origem === "ciclo_padrao"
+                      ? "(renovada a 10 %)"
+                      : taxa.origem === "pessoal"
+                        ? "(pessoal)"
+                        : taxa.origem === "loja"
+                          ? "(venda ao balcão)"
+                          : "(da empresa)"
                 }`}
               />
+              {taxa.ciclo_inicio && taxa.ciclo_fim && (
+                <Linha
+                  rotulo="Ciclo"
+                  valor={`${new Date(taxa.ciclo_inicio).toLocaleDateString("pt-PT")} → ${new Date(taxa.ciclo_fim).toLocaleDateString("pt-PT")}`}
+                />
+              )}
               <Linha rotulo="Conta criada em" valor={dataCurta(ficha.created_at)} />
             </dl>
           </section>

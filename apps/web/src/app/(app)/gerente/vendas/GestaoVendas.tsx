@@ -559,6 +559,8 @@ function LinhaVenda({
             <span className="mt-0.5 block truncate text-[11px] text-[#6F6F6F]">
               {venda.seller_nome} · {dataCurta(venda.created_at)}
               {venda.payment_method ? ` · ${venda.payment_method}` : ""}
+              {venda.taxa !== null &&
+                ` · ${(venda.taxa * 100).toFixed(1).replace(".", ",")} %`}
             </span>
           </span>
         </button>
