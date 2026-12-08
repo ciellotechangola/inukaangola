@@ -4,10 +4,12 @@ import { createClientServer } from "@/lib/supabase-server";
 import ProductCard, { fotoPrincipal, precoEfetivo } from "@/components/ProductCard";
 import ComprarNovamente from "@/components/ComprarNovamente";
 import OrdenarCatalogo from "@/components/OrdenarCatalogo";
+import PesquisaCatalogo from "@/components/catalogo/PesquisaCatalogo";
 import { produtosComprados } from "@/lib/recompras";
 import { stockDosProdutos } from "@/lib/stock";
 import { precosDeCampanha, provinciaDoVisitante } from "@/lib/promocoes-server";
 import { ordenarCatalogo } from "@/lib/ordenacao-catalogo";
+import { pesquisarCatalogo, sugestoesDePesquisa } from "@/lib/pesquisa-catalogo";
 import type { Category, Product } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +58,9 @@ export default async function CatalogPage({
   const min = numero(sp.min);
   const max = numero(sp.max);
   const soPromocao = texto(sp.promo) === "1";
+  const soDisponiveis = texto(sp.disp) === "1";
+  /** Termo livre escrito na caixa de pesquisa. */
+  const termo = texto(sp.q);
   const ordem = (texto(sp.ordem) ?? "relevancia") as (typeof ORDENS)[number]["chave"];
 
   const categoriasRes = await supabase
@@ -138,6 +143,33 @@ export default async function CatalogPage({
     produtos = produtos.filter((p) => precoDe(p) < Number(p.official_price));
   }
 
+  // Só disponíveis: esgotado é `0`. Sem stock conhecido (`null`) o produto
+  // fica — nesse caso a loja confirma a disponibilidade ao finalizar, e
+  // esconder um produto que pode existir é pior do que mostrá-lo.
+  if (soDisponiveis) {
+    produtos = produtos.filter((p) => {
+      const unidades = disponibilidade(stock, p.id);
+      return unidades === null || unidades > 0;
+    });
+  }
+
+  // A partir daqui a lista é o **universo** da pesquisa: já tem categoria,
+  // preço, promoção e stock aplicados, mas ainda não tem o texto. As sugestões
+  // saem daqui, para não proporem um produto que os filtros acabaram de tirar.
+  const universo = produtos;
+
+  // A pesquisa entra depois dos filtros: o termo não os substitui, refina-os.
+  // Quando há termo, a «Relevância» passa a ser a pontuação do termo — quem
+  // escreveu «perfume» quer à frente o perfume, não o creme que o menciona.
+  produtos = termo
+    ? pesquisarCatalogo(universo, termo, (p) => ({
+        nome: p.name,
+        sku: p.sku,
+        categoria: p.category?.name ?? null,
+        descricao: p.description,
+      }))
+    : universo;
+
   produtos = [...produtos].sort((a, b) => {
     if (ordem === "preco-asc") return precoDe(a) - precoDe(b);
     if (ordem === "preco-desc") return precoDe(b) - precoDe(a);
@@ -150,7 +182,8 @@ export default async function CatalogPage({
   // («Preço ↑» tem de ser preço, não preço dentro de perfumes) e a regra está
   // num sítio só (`lib/ordenacao-catalogo`), partilhada com o catálogo de
   // grosso. Dentro de cada grupo a ordem que veio da base fica como está.
-  if (ordem === "relevancia") {
+  // Com um termo escrito não se reordena: a pontuação da pesquisa manda.
+  if (ordem === "relevancia" && !termo) {
     produtos = ordenarCatalogo(produtos, (p) => ({ nome: p.name, categoria: p.category }));
   }
 
@@ -162,6 +195,8 @@ export default async function CatalogPage({
       min: min?.toString(),
       max: max?.toString(),
       promo: soPromocao ? "1" : undefined,
+      disp: soDisponiveis ? "1" : undefined,
+      q: termo,
       ordem: ordem === "relevancia" ? undefined : ordem,
       ...over,
     };
@@ -170,7 +205,16 @@ export default async function CatalogPage({
     return qs ? `/catalogo?${qs}` : "/catalogo";
   }
 
-  const temFiltro = Boolean(cat || soPromocao || min !== undefined || max !== undefined);
+  const temFiltro = Boolean(
+    cat || soPromocao || soDisponiveis || termo || min !== undefined || max !== undefined
+  );
+
+  // Sugestões para a pesquisa vazia: as categorias que têm produtos e as
+  // palavras que o catálogo realmente repete. Nada de inventar correcções.
+  const sugestoes = sugestoesDePesquisa(
+    [...new Set(universo.map((p) => p.category?.name).filter(Boolean) as string[])],
+    universo.map((p) => p.name)
+  );
 
   const filtros = (
     <div className="space-y-7">
@@ -257,6 +301,30 @@ export default async function CatalogPage({
         </Link>
       </div>
 
+      <div>
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#6F6F6F]">
+          Disponibilidade
+        </h2>
+        <Link
+          href={hrefCom({ disp: soDisponiveis ? undefined : "1" })}
+          className={`inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition ${
+            soDisponiveis
+              ? "bg-[#D4A017]/10 text-[#D4A017]"
+              : "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
+          }`}
+        >
+          <span
+            className={`h-3.5 w-3.5 rounded border ${
+              soDisponiveis ? "border-[#D4A017] bg-[#D4A017]" : "border-[#4A4A4A]"
+            }`}
+          />
+          Só disponíveis
+        </Link>
+        <p className="mt-1.5 px-2 text-[11px] leading-relaxed text-[#525252]">
+          Esconde o que está esgotado na sua província.
+        </p>
+      </div>
+
       {temFiltro && (
         <Link
           href="/catalogo"
@@ -298,11 +366,28 @@ export default async function CatalogPage({
             {categoriaAtual ? categoriaAtual.name : "Catálogo"}
           </h1>
           <p className="mt-1 text-xs text-[#7A7A7A] sm:mt-1.5 sm:text-sm">
-            {produtos.length === 0
-              ? "Nenhum produto encontrado."
-              : produtos.length === 1
-                ? `1 produto${categoriaAtual ? ` em ${categoriaAtual.name}` : " disponível"}`
-                : `${produtos.length} produtos${categoriaAtual ? ` em ${categoriaAtual.name}` : " disponíveis"}`}
+            {termo ? (
+              <>
+                {produtos.length === 0
+                  ? "Sem resultados"
+                  : `${produtos.length} ${produtos.length === 1 ? "resultado" : "resultados"}`}
+                {" para "}
+                <span className="text-[#D4A017]">«{termo}»</span>
+                {" · "}
+                <Link
+                  href={hrefCom({ q: undefined })}
+                  className="underline underline-offset-4 transition hover:text-[#D4A017]"
+                >
+                  limpar pesquisa
+                </Link>
+              </>
+            ) : produtos.length === 0 ? (
+              "Nenhum produto encontrado."
+            ) : produtos.length === 1 ? (
+              `1 produto${categoriaAtual ? ` em ${categoriaAtual.name}` : " disponível"}`
+            ) : (
+              `${produtos.length} produtos${categoriaAtual ? ` em ${categoriaAtual.name}` : " disponíveis"}`
+            )}
           </p>
         </div>
 
@@ -333,6 +418,31 @@ export default async function CatalogPage({
             </Link>
           ))}
         </div>
+      </div>
+
+      {/* A pesquisa fica acima da grelha e antes dos filtros: escrever um termo
+          e escolher um filtro são o mesmo gesto — «mostra-me o que quero,
+          agora». As sugestões saem do universo já filtrado, para não propor
+          um produto que os filtros activos acabaram de esconder. */}
+      <div className="mb-4 sm:mb-6">
+        <PesquisaCatalogo
+          termo={termo ?? ""}
+          sugestoes={universo.map((p) => ({
+            id: p.id,
+            nome: p.name,
+            sku: p.sku,
+            categoria: p.category?.name ?? null,
+            preco: precoDe(p),
+          }))}
+          filtros={{
+            cat,
+            min: min?.toString(),
+            max: max?.toString(),
+            promo: soPromocao ? "1" : undefined,
+            disp: soDisponiveis ? "1" : undefined,
+            ordem: ordem === "relevancia" ? undefined : ordem,
+          }}
+        />
       </div>
 
       <ComprarNovamente
@@ -367,15 +477,42 @@ export default async function CatalogPage({
           {produtos.length === 0 ? (
             <div className="rounded-xl border border-[#262626] bg-[#141414] p-8 text-center sm:p-12">
               <p className="text-[#A3A3A3]">
-                {temFiltro
-                  ? "Nenhum produto corresponde aos filtros escolhidos."
-                  : "Nenhum produto disponível de momento."}
+                {termo
+                  ? `Nenhum produto corresponde a «${termo}».`
+                  : temFiltro
+                    ? "Nenhum produto corresponde aos filtros escolhidos."
+                    : "Nenhum produto disponível de momento."}
               </p>
               <p className="mt-2 text-sm text-[#525252]">
-                {temFiltro
-                  ? "Experimente alargar o intervalo de preço ou escolher outra categoria."
-                  : "Os produtos aparecem aqui assim que a gerência os cadastrar."}
+                {termo
+                  ? "Verifique a escrita ou comece por uma das sugestões abaixo."
+                  : temFiltro
+                    ? "Experimente alargar o intervalo de preço ou escolher outra categoria."
+                    : "Os produtos aparecem aqui assim que a gerência os cadastrar."}
               </p>
+
+              {/* Uma pesquisa sem resultados não pode ser um beco sem saída:
+                  mostra-se o que o catálogo tem, com o termo escrito por quem
+                  procura. As sugestões saem dos dados, não de uma lista fixa. */}
+              {termo && sugestoes.length > 0 && (
+                <div className="mt-6">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5A5A5A]">
+                    Talvez procure
+                  </p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    {sugestoes.map((s) => (
+                      <Link
+                        key={s}
+                        href={hrefCom({ q: s })}
+                        className="rounded-full border border-[#333] px-3 py-1.5 text-xs text-[#C9C9C9] transition hover:border-[#D4A017]/60 hover:text-[#D4A017]"
+                      >
+                        {s}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {temFiltro && (
                 <Link
                   href="/catalogo"
