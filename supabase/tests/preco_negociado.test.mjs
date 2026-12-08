@@ -1,10 +1,10 @@
 /**
- * Preço negociado na venda (0040).
+ * Preço editável na venda (0040 + 0041).
  *
- * A regra é curta — «só a gestão sai do preço de catálogo» — mas é a regra que
- * protege a comissão de quem vende. Estes testes provam as três coisas que
- * podem correr mal: um colaborador a tentar subir o preço, o preço a não
- * chegar ao total, e o preço a não chegar à comissão.
+ * O que se prova aqui é a parte que custa dinheiro: o preço escrito tem de
+ * chegar ao total, à comissão e ao saldo de quem vendeu — e não pode mexer no
+ * preço oficial do catálogo. A 0041 abriu o campo a quem regista a venda, por
+ * isso o colaborador também o usa.
  *
  *   node preco_negociado.test.mjs ..
  */
@@ -118,15 +118,21 @@ const comissaoNormal = await um(`
 `);
 check("1. a comissão é 10 % de 10 000", Number(comissaoNormal.amount) === 1000, String(comissaoNormal.amount));
 
-/* ---------------------- 2. o colaborador não sobe o preço */
-const recusado = await vender(SELLER, [{ product_id: PROD, quantity: 1, unit_price: 15000 }]);
-check("2. o colaborador não altera o preço", !recusado.ok);
-check(
-  "2. a base diz porquê",
-  String(recusado.erro ?? "").includes("Só a gestão altera o preço"),
-  recusado.erro
-);
-check("2. recusado com 42501", recusado.codigo === "42501", String(recusado.codigo));
+/* ---------------------- 2. o colaborador escreve o preço que praticou */
+const negociadaColab = await vender(SELLER, [{ product_id: PROD, quantity: 1, unit_price: 15000 }]);
+check("2. o colaborador também negocia", negociadaColab.ok?.total == 15000, JSON.stringify(negociadaColab));
+const linhaColab = await um(`
+  SELECT unit_price, product_snapshot->>'preco_tabela' AS tabela,
+         product_snapshot->>'preco_negociado' AS negociado
+  FROM public.sale_items WHERE sale_id = '${negociadaColab.ok.sale_id}'
+`);
+check("2. a linha fica com o preço escrito", Number(linhaColab.unit_price) === 15000);
+check("2. o catálogo não mexeu", Number(linhaColab.tabela) === 10000, String(linhaColab.tabela));
+check("2. fica marcado como negociado", linhaColab.negociado === "true");
+
+// O preço oficial do produto é o mesmo de antes das duas vendas.
+const produto = await um(`SELECT official_price FROM public.products WHERE id = '${PROD}'`);
+check("2. o preço oficial do catálogo não mudou", Number(produto.official_price) === 10000);
 
 /* ----------------------------- 3. a gestão negoceia e tudo acompanha */
 const negociada = await vender(
@@ -152,17 +158,17 @@ const comissaoNeg = await um(`
 check("3. a comissão sai do preço praticado", Number(comissaoNeg.amount) === 3000, String(comissaoNeg.amount));
 check("3. sobre a base certa", Number(comissaoNeg.base_amount) === 30000, String(comissaoNeg.base_amount));
 
-// O collaborator sees it: 1 000 + 3 000 = 4 000 Kz de comissão confirmada.
+// O collaborator sees it: 1 000 + 1 500 + 3 000 = 5 500 Kz de comissão confirmada.
 const resumo = await asUser(SELLER, async () => {
   const { rows } = await db.query(`SELECT public.levantamento_resumo('${SELLER}') AS r`);
   return rows[0].r;
 });
 check(
   "3. o saldo do colaborador reflecte o negociado",
-  Number(resumo.total_ganho) === 4000,
+  Number(resumo.total_ganho) === 5500,
   String(resumo.total_ganho)
 );
-check("3. e o disponível acompanha", Number(resumo.disponivel) === 4000, String(resumo.disponivel));
+check("3. e o disponível acompanha", Number(resumo.disponivel) === 5500, String(resumo.disponivel));
 
 /* ----------------------------- 4. preço igual ao catálogo não é alteração */
 const igual = await vender(SELLER, [{ product_id: PROD, quantity: 1, unit_price: 10000 }]);

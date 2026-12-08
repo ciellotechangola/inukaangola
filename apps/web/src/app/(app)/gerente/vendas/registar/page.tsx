@@ -53,7 +53,6 @@ export default async function RegistoDeVendaDaGestao() {
     <FormularioVenda
       colaboradores={colaboradores}
       podeEscolherColaborador
-      podeEditarPreco
       voltar={{ href: "/gerente", label: "Painel de gestão" }}
       titulo="Registar venda"
     />

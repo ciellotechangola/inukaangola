@@ -53,6 +53,7 @@
 --    PARTE 38  ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 --    PARTE 39  PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 --    PARTE 40  PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+--    PARTE 41  PREÇO EDITÁVEL POR QUEM VENDE
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -60,7 +61,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 40 — ESQUEMA
+-- ##  PARTE 1 de 41 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -881,7 +882,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 40 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 41 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1571,7 +1572,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 40 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 41 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3010,7 +3011,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 40 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 41 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3819,7 +3820,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 40 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 41 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5770,7 +5771,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 40 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 41 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7185,7 +7186,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 40 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 41 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8268,7 +8269,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 40 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 41 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -8908,7 +8909,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 40 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 41 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9279,7 +9280,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 40 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 41 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9585,7 +9586,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 40 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 41 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9920,7 +9921,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 40 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 41 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9972,7 +9973,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 40 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 41 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11029,7 +11030,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 40 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 41 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11310,7 +11311,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 40 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 41 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12746,7 +12747,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 40 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 41 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12991,7 +12992,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 40 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 41 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13418,7 +13419,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 40 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 41 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13822,7 +13823,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 40 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 41 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14136,7 +14137,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 40 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 41 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14522,7 +14523,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 40 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 41 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15705,7 +15706,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 40 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 41 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -15918,7 +15919,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 40 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 41 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16460,7 +16461,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 40 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 41 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17490,7 +17491,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 40 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 41 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18618,7 +18619,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 40 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 41 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19456,7 +19457,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 40 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 41 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19563,7 +19564,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 40 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 41 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19656,7 +19657,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 40 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 41 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20046,7 +20047,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 40 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 41 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20292,7 +20293,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 40 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 41 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -20894,7 +20895,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 40 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 41 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21414,7 +21415,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 40 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 41 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -21892,7 +21893,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 40 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 41 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22546,7 +22547,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 40 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 41 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23142,7 +23143,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 40 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 41 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23650,7 +23651,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 40 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 41 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23741,7 +23742,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 40 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 41 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24698,7 +24699,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 40 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 41 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25041,7 +25042,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 40 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 41 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25331,3 +25332,263 @@ $$;
 --   SELECT unit_price, product_snapshot->>'preco_tabela' AS tabela,
 --          product_snapshot->>'preco_negociado' AS negociado
 --   FROM public.sale_items WHERE sale_id = '<uuid da venda>';
+
+
+-- ###########################################################################
+-- ##  PARTE 41 de 41 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ###########################################################################
+
+-- =============================================================================
+-- 0041 — O PREÇO EDITÁVEL POR QUEM VENDE
+-- =============================================================================
+--  A 0040 deixou o preço negociado reservado à gestão, com o argumento de que
+--  a comissão é uma percentagem do total e não convém que quem vende escreva o
+--  número que a multiplica. Esse argumento foi ponderado e descartado: quem
+--  regista a venda é quem está ao balcão com o cliente, e é lá que o preço se
+--  combina. Um preço que não se pode escrever no momento da venda não serve.
+--
+--  O QUE FICA DA 0040
+--    Tudo o que não era a guarda: o `unit_price` por linha, a validação (só
+--    números, maior que zero), o rasto `preco_tabela` / `preco_negociado` no
+--    instantâneo do produto, e a cadeia que leva o preço praticado até ao
+--    total, à comissão e aos saldos. O catálogo continua intocado: a alteração
+--    afecta **aquela venda** e mais nenhuma.
+--
+--  COMO SE VÊ O QUE FOI NEGOCIADO
+--    `sale_items.product_snapshot->>'preco_negociado'` e
+--    `product_snapshot->>'preco_tabela'`. A gestão continua a poder corrigir a
+--    linha depois (Corrigir vendas), e a anulação também lá está.
+--
+--  ORDEM DE APLICAÇÃO
+--    Se a 0040 já estiver na base, esta substitui-a. Se não estiver, aplica-se
+--    na mesma — as duas definem a mesma função, e a última ganha.
+-- =============================================================================
+
+CREATE OR REPLACE FUNCTION public.register_sale(
+  p_items          jsonb,
+  p_customer_id    uuid DEFAULT NULL,
+  p_payment_method text DEFAULT NULL,
+  p_payment_status public.payment_status DEFAULT 'pending',
+  p_notes          text DEFAULT NULL,
+  p_client_ref     text DEFAULT NULL,
+  p_seller_id      uuid DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_uid      uuid := auth.uid();
+  v_seller   uuid;
+  v_sale_id  uuid;
+  v_ref      text;
+  v_item     jsonb;
+  v_prod     record;
+  v_inv      record;
+  v_prov     uuid;
+  v_qty      int;
+  v_price    numeric(12,2);
+  v_tabela   numeric(12,2);
+  v_pedido   text;
+  v_negocia  boolean := false;
+  v_total    numeric(12,2) := 0;
+  v_existing public.sales;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'É necessário iniciar sessão' USING ERRCODE = '28000';
+  END IF;
+
+  IF NOT public.is_seller() THEN
+    RAISE EXCEPTION 'Apenas vendedores podem registar vendas' USING ERRCODE = '42501';
+  END IF;
+
+  -- Quem fica com a venda. Sem escolha, é quem registou — o comportamento de
+  -- sempre, que o colaborador e a app continuam a usar sem mudar nada.
+  v_seller := COALESCE(p_seller_id, v_uid);
+
+  IF v_seller <> v_uid THEN
+    IF NOT public.is_manager() THEN
+      RAISE EXCEPTION 'Só a gestão regista vendas em nome de outra pessoa'
+        USING ERRCODE = '42501';
+    END IF;
+
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.seller_profiles sp
+      JOIN public.profiles p ON p.id = sp.id
+      WHERE sp.id = v_seller
+        AND p.is_active
+    ) THEN
+      RAISE EXCEPTION 'Esse colaborador não existe ou está inactivo'
+        USING ERRCODE = '22023';
+    END IF;
+
+    -- Um gestor provincial só atribui a quem é da sua província: a venda entra
+    -- nos indicadores dela, e não se mexe no que não é seu.
+    IF NOT public.is_national()
+       AND public.my_province() IS NOT NULL
+       AND (SELECT p.provincia_id FROM public.profiles p WHERE p.id = v_seller)
+           IS DISTINCT FROM public.my_province() THEN
+      RAISE EXCEPTION 'Esse colaborador não é da sua província' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  IF p_items IS NULL OR jsonb_array_length(p_items) = 0 THEN
+    RAISE EXCEPTION 'Nenhum produto indicado';
+  END IF;
+
+  IF p_customer_id IS NOT NULL
+     AND NOT public.is_manager()
+     AND NOT public.is_my_customer(p_customer_id) THEN
+    RAISE EXCEPTION 'Cliente não associado a este vendedor' USING ERRCODE = '42501';
+  END IF;
+
+  -- Idempotência por par (colaborador, referência do cliente): o mesmo toque
+  -- duplo não cobra duas vezes. Passa a ser o colaborador da venda, e não quem
+  -- registou, senão a gestão duplicava vendas que o colaborador já tinha.
+  IF p_client_ref IS NOT NULL THEN
+    SELECT * INTO v_existing
+    FROM public.sales s
+    WHERE s.seller_id = v_seller AND s.client_ref = p_client_ref;
+
+    IF FOUND THEN
+      RETURN jsonb_build_object(
+        'sale_id', v_existing.id,
+        'reference', v_existing.reference,
+        'total', v_existing.total_amount,
+        'duplicated', true
+      );
+    END IF;
+  END IF;
+
+  v_ref := public.generate_sale_reference();
+  v_prov := public.my_province();
+
+  -- A administração nacional não tem província no perfil, e uma venda tem de
+  -- sair de algum sítio. Usa-se a sede, como nas encomendas de clientes sem
+  -- província — sem isto, a venda de um gestor nacional não mexia no stock.
+  IF v_prov IS NULL AND public.is_manager() THEN
+    SELECT pr.id INTO v_prov FROM public.provincias pr WHERE pr.is_default LIMIT 1;
+  END IF;
+
+  INSERT INTO public.sales (
+    reference, client_ref, seller_id, customer_id, payment_method,
+    payment_status, notes, is_offline, sync_status, provincia_id
+  )
+  VALUES (
+    v_ref, p_client_ref, v_seller, p_customer_id,
+    NULLIF(btrim(p_payment_method), ''), p_payment_status,
+    NULLIF(btrim(p_notes), ''), p_client_ref IS NOT NULL, 'synced', v_prov
+  )
+  RETURNING id INTO v_sale_id;
+
+  FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
+  LOOP
+    v_qty := COALESCE((v_item->>'quantity')::int, 0);
+    IF v_qty <= 0 THEN
+      RAISE EXCEPTION 'Quantidade inválida';
+    END IF;
+
+    SELECT p.id, p.name, p.sku, p.official_price, p.promotional_price, p.is_active, p.provincia_id
+      INTO v_prod
+    FROM public.products p
+    WHERE p.id = (v_item->>'product_id')::uuid;
+
+    IF NOT FOUND OR NOT v_prod.is_active THEN
+      RAISE EXCEPTION 'Produto indisponível';
+    END IF;
+
+    IF v_prod.provincia_id IS NOT NULL AND v_prod.provincia_id IS DISTINCT FROM v_prov THEN
+      RAISE EXCEPTION 'O produto % não está disponível na sua província', v_prod.name
+        USING ERRCODE = '42501';
+    END IF;
+
+    v_tabela := round(COALESCE(v_prod.promotional_price, v_prod.official_price), 2);
+    v_price  := v_tabela;
+    v_negocia := false;
+
+    -- ------------------------------------------------------- preço negociado
+    -- Quem regista a venda pode escrever o preço que praticou. Um valor igual
+    -- ao da tabela não é alteração e passa sem guarda.
+    v_pedido := NULLIF(btrim(COALESCE(v_item->>'unit_price', '')), '');
+
+    IF v_pedido IS NOT NULL THEN
+      IF v_pedido !~ '^[0-9]+([.,][0-9]+)?$' THEN
+        RAISE EXCEPTION 'Preço inválido na linha de %: use só números', v_prod.name
+          USING ERRCODE = '22023';
+      END IF;
+
+      IF round(replace(v_pedido, ',', '.')::numeric, 2) <> v_tabela THEN
+        v_price := round(replace(v_pedido, ',', '.')::numeric, 2);
+
+        IF v_price <= 0 THEN
+          RAISE EXCEPTION 'O preço de % tem de ser maior que zero', v_prod.name
+            USING ERRCODE = '22023';
+        END IF;
+
+        v_negocia := true;
+      END IF;
+    END IF;
+
+    SELECT i.id, i.quantity INTO v_inv
+    FROM public.inventory i
+    WHERE i.product_id = v_prod.id
+      AND i.provincia_id IS NOT DISTINCT FROM v_prov
+    LIMIT 1;
+
+    IF NOT FOUND AND v_prov IS NOT NULL THEN
+      SELECT i.id, i.quantity INTO v_inv
+      FROM public.inventory i
+      WHERE i.product_id = v_prod.id AND i.provincia_id IS NULL
+      LIMIT 1;
+    END IF;
+
+    IF v_inv.id IS NOT NULL THEN
+      IF v_inv.quantity < v_qty THEN
+        RAISE EXCEPTION 'Stock insuficiente para % (disponível: %)', v_prod.name, v_inv.quantity;
+      END IF;
+
+      UPDATE public.inventory i
+      SET quantity = i.quantity - v_qty, updated_at = now()
+      WHERE i.id = v_inv.id;
+
+      INSERT INTO public.inventory_movements (
+        product_id, provincia_id, type, quantity, previous_quantity, new_quantity,
+        reference, notes, created_by
+      )
+      VALUES (
+        v_prod.id, v_prov, 'out', v_qty, v_inv.quantity, v_inv.quantity - v_qty,
+        v_ref, 'Venda registada', v_uid
+      );
+    END IF;
+
+    INSERT INTO public.sale_items (
+      sale_id, product_id, quantity, unit_price, total_price, product_snapshot
+    )
+    VALUES (
+      v_sale_id, v_prod.id, v_qty, v_price, v_price * v_qty,
+      jsonb_build_object(
+        'name', v_prod.name,
+        'sku', v_prod.sku,
+        'official_price', v_prod.official_price,
+        'promotional_price', v_prod.promotional_price,
+        'preco_tabela', v_tabela,
+        'preco_negociado', v_negocia,
+        'sold_at', now()
+      )
+    );
+  END LOOP;
+
+  SELECT COALESCE(SUM(si.total_price), 0) INTO v_total
+  FROM public.sale_items si WHERE si.sale_id = v_sale_id;
+
+  RETURN jsonb_build_object(
+    'sale_id', v_sale_id,
+    'reference', v_ref,
+    'total', v_total,
+    'duplicated', false,
+    'seller_id', v_seller
+  );
+END;
+$$;

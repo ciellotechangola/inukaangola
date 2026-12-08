@@ -41,7 +41,7 @@ export interface ColaboradorDaVenda {
 export default function FormularioVenda({
   colaboradores = [],
   podeEscolherColaborador = false,
-  podeEditarPreco = false,
+  podeEditarPreco = true,
   voltar,
   titulo = "Registar venda",
 }: {
@@ -49,9 +49,10 @@ export default function FormularioVenda({
   /** Só a gestão escolhe o colaborador — o colaborador vende em nome próprio. */
   podeEscolherColaborador?: boolean;
   /**
-   * Só a gestão escreve o preço. A comissão é uma percentagem do total da
-   * venda: quem vende não pode escolher o número que multiplica a própria
-   * comissão. A base recusa (42501) o que for diferente do catálogo.
+   * Escrever o preço unitário de cada linha. Está ligado por omissão: quem
+   * regista a venda é quem está ao balcão com o cliente, e é lá que o preço se
+   * combina. O catálogo fica intacto — o valor escrito vale para aquela venda
+   * e para mais nenhuma.
    */
   podeEditarPreco?: boolean;
   voltar: { href: string; label: string };
