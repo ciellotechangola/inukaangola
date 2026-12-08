@@ -1,0 +1,2101 @@
+-- =============================================================================
+-- 0044 — MODELO OFICIAL DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- =============================================================================
+--  O QUE SE PEDIU (Uíge; as outras províncias copiam quando forem definidas)
+--
+--   1. COLABORADORES — a comissão deixa de ser uma taxa única. Passa a haver
+--      escalões mensais, contados em UNIDADES e não em número de vendas:
+--          1 a 10 unidades  -> 10%
+--          11 a 18          -> 15%
+--          19 ou mais       -> 18%
+--      A percentagem de cada escalão aplica-se SÓ às unidades desse escalão.
+--      Uma venda de 5 unidades quando já há 8 no mês paga 2 a 10% e 3 a 15%.
+--      Não é retroactivo: as primeiras 8 nunca são «corrigidas» para 15%.
+--
+--   2. CICLO — o mês da INUKA passa a começar ao DIA 5 (era 8). A contagem
+--      recomeça no primeiro escalão e a comissão é recalculada.
+--
+--   3. PRÉMIOS — só a partir de 20 unidades confirmadas no ciclo.
+--
+--   4. PARCERIAS — 15% sobre o valor efectivamente PAGO pela empresa. A
+--      solicitação é registada pelo colaborador, aprovada pela gestão, e a
+--      comissão só nasce quando o dinheiro entra.
+--
+--   5. REVENDA — a encomenda mínima passa de 4 para 10 unidades.
+--
+--  AS TRÊS DECISÕES QUE SUSTENTAM ISTO
+--
+--   · «CONFIRMADA» = PAGA. O contador do escalão só avança com vendas em
+--     `estado_venda = 'pago'`. Uma venda validada mas por receber recebe uma
+--     percentagem PROVISÓRIA (a do escalão seguinte) e é reclassificada no
+--     momento em que o pagamento é confirmado. Nada é pago por antecipação.
+--
+--   · A ORDEM É A DO DINHEIRO. Os escalões são atribuídos pela ordem em que
+--     os pagamentos foram confirmados (`payment_confirmed_at`), não pela data
+--     em que a venda foi escrita. É isso que torna a contagem reproduzível.
+--
+--   · UMA COMISSÃO PAGA NUNCA É REESCRITA. O recálculo do ciclo salta todas
+--     as linhas com `status = 'paid'`. Se o escalão de uma venda paga mudar
+--     por causa de uma venda anterior, o valor pago fica como está — a
+--     diferença não é inventada nem devolvida.
+--
+--  O QUE **NÃO** MUDA
+--    · Nada antes do corte é recalculado. As vendas anteriores a
+--      `renovar_a_partir` continuam com a taxa pessoal/empresa que tinham.
+--    · `definir_taxa_colaborador` continua a valer: uma taxa de ciclo escrita
+--      pela gestão substitui os escalões para aquela pessoa e aquele ciclo.
+--    · A percentagem manual de uma venda (`taxa_comissao_manual`) manda sobre
+--      tudo o resto.
+--
+--  Idempotente. Pode correr mais do que uma vez.
+-- =============================================================================
+
+
+-- -----------------------------------------------------------------------------
+-- 0. O CORTE DO DIA 5
+-- -----------------------------------------------------------------------------
+-- O dia do ciclo passa a ser 5, mas só a partir de um corte. Antes dele,
+-- `ciclo_dia_inicio()` devolve o dia antigo (8) e todo o histórico continua a
+-- ser lido como sempre foi.
+--
+-- Porque é que a mudança não é imediata: a 8 de Dezembro de 2026 está a correr
+-- um ciclo do dia 8. Mudar o dia a meio faria o período em curso encolher e
+-- mudaria os contadores de um mês já a decorrer. O corte fica no primeiro dia
+-- 5 depois do ciclo corrente — 5 de Janeiro de 2027.
+DROP FUNCTION IF EXISTS public.ciclo_dia_inicio();
+
+CREATE OR REPLACE FUNCTION public.ciclo_dia_inicio(
+  p_data date DEFAULT CURRENT_DATE
+)
+RETURNS int
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT LEAST(GREATEST(
+    CASE
+      WHEN p_data >= COALESCE(
+        (SELECT (value ->> 'corte_dia_inicio')::date
+           FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+        DATE '9999-12-31'
+      )
+        THEN COALESCE(
+          (SELECT (value ->> 'dia_inicio')::int
+             FROM public.platform_settings WHERE key = 'ciclo_mensal'), 5)
+      ELSE COALESCE(
+        (SELECT (value ->> 'dia_inicio_antes')::int
+           FROM public.platform_settings WHERE key = 'ciclo_mensal'), 8)
+    END, 1), 28);
+$$;
+
+COMMENT ON FUNCTION public.ciclo_dia_inicio(date) IS
+  'Dia em que começa o ciclo na data indicada: 8 antes do corte, 5 depois.';
+
+/** Data do corte: a partir daqui o ciclo começa ao dia novo. */
+CREATE OR REPLACE FUNCTION public.ciclo_corte()
+RETURNS date
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT COALESCE(
+    (SELECT (value ->> 'renovar_a_partir')::date
+       FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    DATE '9999-12-31'
+  );
+$$;
+
+/**
+ * Data a partir da qual a comissão é por escalões.
+ *
+ * É uma data diferente da anterior de propósito: o ciclo pode já ter renovado
+ * (dia 8) e os escalões ainda não terem começado (dia 5). Separar as duas
+ * evita que uma venda do ciclo de transição seja reclassificada.
+ */
+CREATE OR REPLACE FUNCTION public.corte_escaloes()
+RETURNS date
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT COALESCE(
+    (SELECT (value ->> 'corte_dia_inicio')::date
+       FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    DATE '9999-12-31'
+  );
+$$;
+
+-- `ciclo_inicio` passa a perguntar o dia À DATA que recebe. Antes perguntava
+-- «qual é o dia?» sem data, o que só funcionava enquanto o dia fosse um só.
+CREATE OR REPLACE FUNCTION public.ciclo_inicio(
+  p_data date DEFAULT CURRENT_DATE
+)
+RETURNS date
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_dia int := public.ciclo_dia_inicio(p_data);
+BEGIN
+  IF extract(day FROM p_data) >= v_dia THEN
+    RETURN (date_trunc('month', p_data)::date + (v_dia - 1));
+  END IF;
+  RETURN ((date_trunc('month', p_data) - interval '1 month')::date + (v_dia - 1));
+END;
+$$;
+
+-- A configuração. `renovar_a_partir` NÃO é tocado: o ciclo corrente (8 Dez a
+-- 7 Jan) fecha como estava. `corte_dia_inicio` é que manda no dia.
+DO $$
+DECLARE
+  v     jsonb;
+  v_ant int;
+BEGIN
+  SELECT value INTO v FROM public.platform_settings WHERE key = 'ciclo_mensal';
+
+  IF v IS NULL THEN
+    INSERT INTO public.platform_settings (key, value)
+    VALUES ('ciclo_mensal', jsonb_build_object(
+      'dia_inicio',        5,
+      'dia_inicio_antes',  8,
+      'corte_dia_inicio',  '2027-01-05',
+      'taxa_padrao',       0.10,
+      'renovar_a_partir',  '2027-01-08'
+    ));
+  ELSE
+    -- Guarda o dia antigo antes de o substituir: numa segunda corrida o valor
+    -- já está lá e não se perde.
+    v_ant := COALESCE((v ->> 'dia_inicio_antes')::int, (v ->> 'dia_inicio')::int, 8);
+
+    UPDATE public.platform_settings
+    SET value = v || jsonb_build_object(
+          'dia_inicio',        5,
+          'dia_inicio_antes',  v_ant,
+          'corte_dia_inicio',  COALESCE(v ->> 'corte_dia_inicio', '2027-01-05')
+        ),
+        updated_at = now()
+    WHERE key = 'ciclo_mensal';
+  END IF;
+END $$;
+
+-- `ciclo_atual` passa a dizer qual é o dia e quando é o corte do dia.
+CREATE OR REPLACE FUNCTION public.ciclo_atual()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT jsonb_build_object(
+    'dia_inicio',        public.ciclo_dia_inicio(CURRENT_DATE),
+    'dia_anterior',      (SELECT (value ->> 'dia_inicio_antes')::int
+                            FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'inicio',            public.ciclo_inicio(CURRENT_DATE),
+    'fim',               public.ciclo_fim(public.ciclo_inicio(CURRENT_DATE)),
+    'taxa_padrao',       public.taxa_ciclo_padrao(),
+    'corte_dia_inicio',  (SELECT value ->> 'corte_dia_inicio'
+                            FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'renovar_a_partir',  (SELECT value ->> 'renovar_a_partir'
+                            FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'renovada',          public.ciclo_renovacao_ativa(CURRENT_DATE)
+  );
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 1. OS ESCALÕES
+-- -----------------------------------------------------------------------------
+-- Uma linha por escalão. `provincia_id NULL` é o padrão nacional — é a tabela
+-- do Uíge, que as outras províncias herdam até alguém as definir.
+--
+-- Porque é que os escalões são por província: o modelo é o mesmo, mas o custo
+-- de vida e a rede de venda não são. O Uíge arranca com 10/15/18; Luanda pode
+-- precisar de outros números sem tocar nos do Uíge.
+CREATE TABLE IF NOT EXISTS public.comissao_escaloes (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provincia_id  uuid REFERENCES public.provincias(id) ON DELETE CASCADE,
+  min_unidades  int NOT NULL CHECK (min_unidades >= 1),
+  max_unidades  int CHECK (max_unidades IS NULL OR max_unidades >= min_unidades),
+  taxa          numeric(5,4) NOT NULL CHECK (taxa >= 0 AND taxa <= 1),
+  ativo         boolean NOT NULL DEFAULT true,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.comissao_escaloes IS
+  'Escalões mensais de comissão por unidades confirmadas. provincia_id NULL = padrão nacional.';
+COMMENT ON COLUMN public.comissao_escaloes.max_unidades IS
+  'NULL = último escalão, sem tecto.';
+
+-- Um escalão por ponto de partida, em cada âmbito. Dois índices parciais
+-- porque `UNIQUE (provincia_id, min_unidades)` não trava o NULL do padrão.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_escaloes_provincia
+  ON public.comissao_escaloes (provincia_id, min_unidades)
+  WHERE provincia_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_escaloes_padrao
+  ON public.comissao_escaloes (min_unidades)
+  WHERE provincia_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_escaloes_provincia
+  ON public.comissao_escaloes (provincia_id, min_unidades);
+
+-- A tabela do Uíge (padrão nacional). Só entra se ainda não houver nenhuma.
+INSERT INTO public.comissao_escaloes (provincia_id, min_unidades, max_unidades, taxa)
+SELECT NULL, v.min_u, v.max_u, v.taxa
+FROM (VALUES
+  (1,  10,   0.10::numeric),
+  (11, 18,   0.15::numeric),
+  (19, NULL, 0.18::numeric)
+) AS v(min_u, max_u, taxa)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.comissao_escaloes WHERE provincia_id IS NULL
+);
+
+ALTER TABLE public.comissao_escaloes ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS escaloes_leitura ON public.comissao_escaloes;
+CREATE POLICY escaloes_leitura ON public.comissao_escaloes
+  FOR SELECT TO authenticated
+  USING (true);
+-- Sem política de escrita: só `definir_escaloes` (SECURITY DEFINER) escreve.
+
+/** Âmbito que manda numa província: ela própria, se tiver escalões; senão o padrão. */
+CREATE OR REPLACE FUNCTION public.escalao_provincia(p_provincia uuid)
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT CASE
+    WHEN p_provincia IS NOT NULL AND EXISTS (
+      SELECT 1 FROM public.comissao_escaloes
+      WHERE provincia_id = p_provincia AND ativo
+    ) THEN p_provincia
+    ELSE NULL::uuid
+  END;
+$$;
+
+/** A tabela de escalões que se aplica a uma província. */
+CREATE OR REPLACE FUNCTION public.escaloes_comissao(p_provincia uuid DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT COALESCE(
+    jsonb_agg(
+      jsonb_build_object(
+        'min',  e.min_unidades,
+        'max',  e.max_unidades,
+        'taxa', e.taxa
+      ) ORDER BY e.min_unidades
+    ), '[]'::jsonb)
+  FROM public.comissao_escaloes e
+  WHERE e.ativo
+    AND e.provincia_id IS NOT DISTINCT FROM public.escalao_provincia(p_provincia);
+$$;
+
+/** Taxa da unidade nº `p_unidade` do ciclo (1 = primeira unidade do mês). */
+CREATE OR REPLACE FUNCTION public.taxa_escalao(
+  p_provincia uuid,
+  p_unidade   int
+)
+RETURNS numeric
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT COALESCE((
+    SELECT e.taxa
+    FROM public.comissao_escaloes e
+    WHERE e.ativo
+      AND e.provincia_id IS NOT DISTINCT FROM public.escalao_provincia(p_provincia)
+      AND p_unidade >= e.min_unidades
+      AND (e.max_unidades IS NULL OR p_unidade <= e.max_unidades)
+    ORDER BY e.min_unidades DESC
+    LIMIT 1
+  ), 0::numeric);
+$$;
+
+/** O escalão em que uma unidade cai — para a interface mostrar «11 a 18». */
+CREATE OR REPLACE FUNCTION public.escalao_de(
+  p_provincia uuid,
+  p_unidade   int
+)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT COALESCE((
+    SELECT jsonb_build_object('min', e.min_unidades, 'max', e.max_unidades, 'taxa', e.taxa)
+    FROM public.comissao_escaloes e
+    WHERE e.ativo
+      AND e.provincia_id IS NOT DISTINCT FROM public.escalao_provincia(p_provincia)
+      AND p_unidade >= e.min_unidades
+      AND (e.max_unidades IS NULL OR p_unidade <= e.max_unidades)
+    ORDER BY e.min_unidades DESC
+    LIMIT 1
+  ), '{}'::jsonb);
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 2. A COMISSÃO MARGINAL DE UMA VENDA
+-- -----------------------------------------------------------------------------
+-- Recebe as unidades que já contam no ciclo e as linhas da venda, e devolve
+-- quanto vale a comissão. Cada unidade é taxada pelo escalão em que cai.
+--
+-- A conta é feita unidade a unidade de propósito: é a única forma de manter
+-- a regra «só as unidades do escalão» quando uma venda atravessa a fronteira.
+-- Quantidades por venda são pequenas; a clareza vale mais do que o micro-ciclo.
+CREATE OR REPLACE FUNCTION public.comissao_marginal(
+  p_provincia       uuid,
+  p_inicio_unidades int,
+  p_linhas          jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_inicio int := GREATEST(COALESCE(p_inicio_unidades, 0), 0);
+  v_u      int := v_inicio;
+  v_amt    numeric(14,2) := 0;
+  v_linha  record;
+  v_i      int;
+  v_qtd    int;
+  v_preco  numeric(12,2);
+  v_taxa   numeric(5,4);
+  v_taxas  numeric[] := ARRAY[]::numeric[];
+  v_qtys   int[]     := ARRAY[]::int[];
+  v_vals   numeric[] := ARRAY[]::numeric[];
+  v_idx    int;
+  v_det    jsonb := '[]'::jsonb;
+  v_ult    numeric(5,4) := 0;
+  v_n      int;
+BEGIN
+  FOR v_linha IN
+    SELECT x.qtd, x.preco
+    FROM jsonb_to_recordset(COALESCE(p_linhas, '[]'::jsonb)) AS x(qtd int, preco numeric)
+  LOOP
+    v_qtd   := GREATEST(COALESCE(v_linha.qtd, 0), 0);
+    v_preco := COALESCE(v_linha.preco, 0);
+
+    IF v_qtd > 0 THEN
+      FOR v_i IN 1..v_qtd LOOP
+        v_u    := v_u + 1;
+        v_taxa := public.taxa_escalao(p_provincia, v_u);
+        v_amt  := v_amt + (v_preco * v_taxa);
+        v_ult  := v_taxa;
+
+        v_idx := array_position(v_taxas, v_taxa);
+        IF v_idx IS NULL THEN
+          v_taxas := v_taxas || v_taxa;
+          v_qtys  := v_qtys  || 1;
+          v_vals  := v_vals  || (v_preco * v_taxa);
+        ELSE
+          v_qtys[v_idx] := v_qtys[v_idx] + 1;
+          v_vals[v_idx] := v_vals[v_idx] + (v_preco * v_taxa);
+        END IF;
+      END LOOP;
+    END IF;
+  END LOOP;
+
+  v_n := COALESCE(array_length(v_taxas, 1), 0);
+  IF v_n > 0 THEN
+    FOR v_i IN 1..v_n LOOP
+      v_det := v_det || jsonb_build_object(
+        'taxa',     v_taxas[v_i],
+        'unidades', v_qtys[v_i],
+        'valor',    round(v_vals[v_i], 2)
+      );
+    END LOOP;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'unidades', v_u - v_inicio,
+    'amount',   round(v_amt, 2),
+    'taxa',     v_ult,
+    'detalhe',  v_det
+  );
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 3. O RECÁLCULO DE UM CICLO
+-- -----------------------------------------------------------------------------
+-- Recalcula todas as comissões de uma pessoa num ciclo. É chamado pelo
+-- gatilho da venda, por isso qualquer caminho que escreva em `sales` — RPC,
+-- importação, correcção — passa pela mesma regra.
+--
+-- A ordem importa: primeiro as vendas PAGAS (pela ordem do pagamento), depois
+-- as validadas por receber, com uma percentagem provisória. As por validar não
+-- têm comissão nenhuma — como já acontecia na 0042.
+CREATE OR REPLACE FUNCTION public.recalcular_comissoes_ciclo(
+  p_seller uuid,
+  p_inicio date DEFAULT NULL
+)
+RETURNS int
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_ini     date := COALESCE(p_inicio, public.ciclo_inicio(CURRENT_DATE));
+  v_prov    uuid;
+  v_papel   text;
+  v_ciclo   numeric(5,4);
+  v_corte   date := public.corte_escaloes();
+  v_sale    record;
+  v_row     public.sale_commissions;
+  v_tinha   boolean;
+  v_linhas  jsonb;
+  v_units   int;
+  v_base    numeric(12,2);
+  v_res     jsonb;
+  v_amt     numeric(12,2);
+  v_rate    numeric(5,4);
+  v_det     jsonb;
+  v_escal   text;
+  v_pagas   int := 0;
+  v_espera  int := 0;
+  v_inicio_u int;
+  v_flat    numeric(5,4);
+  v_n       int := 0;
+BEGIN
+  SELECT p.provincia_id, p.role::text INTO v_prov, v_papel
+  FROM public.profiles p WHERE p.id = p_seller;
+
+  -- Uma taxa de ciclo escrita pela gestão substitui os escalões nesta pessoa.
+  SELECT taxa INTO v_ciclo
+  FROM public.comissao_ciclos
+  WHERE seller_id = p_seller AND ciclo_inicio = v_ini;
+
+  FOR v_sale IN
+    SELECT s.id, s.total_amount, s.estado_venda, s.status, s.provincia_id,
+           s.taxa_comissao_manual, s.created_at, s.payment_confirmed_at,
+           (s.estado_venda = 'pago') AS confirmada
+    FROM public.sales s
+    WHERE s.seller_id = p_seller
+      AND s.created_at >= v_ini::timestamptz
+      AND s.created_at < (v_ini + interval '1 month')::timestamptz
+    ORDER BY (s.estado_venda = 'pago') DESC,
+             CASE WHEN s.estado_venda = 'pago'
+                  THEN COALESCE(s.payment_confirmed_at, s.created_at) END,
+             s.created_at, s.id
+  LOOP
+    -- As linhas da venda: é delas que sai o preço de cada unidade.
+    SELECT jsonb_agg(jsonb_build_object('qtd', si.quantity, 'preco', si.unit_price)
+                     ORDER BY si.created_at, si.id)
+      INTO v_linhas
+    FROM public.sale_items si
+    WHERE si.sale_id = v_sale.id;
+
+    SELECT COALESCE(SUM(si.quantity), 0)::int
+      INTO v_units
+    FROM public.sale_items si
+    WHERE si.sale_id = v_sale.id;
+
+    v_base := COALESCE(v_sale.total_amount, 0);
+
+    -- Venda sem linhas (correcção manual, importação antiga): uma unidade só,
+    -- pelo valor total. Não se inventam unidades que não existem.
+    IF v_units <= 0 THEN
+      v_units  := 1;
+      v_linhas := jsonb_build_array(jsonb_build_object('qtd', 1, 'preco', v_base));
+    END IF;
+
+    SELECT * INTO v_row FROM public.sale_commissions WHERE sale_id = v_sale.id;
+    v_tinha := FOUND;
+
+    -- Uma comissão já paga nunca é reescrita — mas as unidades dela contam
+    -- para o escalão das vendas seguintes.
+    IF v_tinha AND v_row.status = 'paid' THEN
+      IF v_sale.confirmada THEN
+        v_pagas := v_pagas + GREATEST(COALESCE(v_row.unidades, 0), v_units);
+      END IF;
+      CONTINUE;
+    END IF;
+
+    -- ------------------------------------------------ anuladas e rejeitadas
+    IF v_sale.status = 'cancelled' OR v_sale.estado_venda = 'rejeitada' THEN
+      INSERT INTO public.sale_commissions AS c
+        (sale_id, seller_id, provincia_id, base_amount, rate, amount, status, unidades)
+      VALUES
+        (v_sale.id, p_seller, COALESCE(v_sale.provincia_id, v_prov),
+         v_base, 0, 0, 'cancelled', v_units)
+      ON CONFLICT (sale_id) DO UPDATE
+        SET status = 'cancelled', amount = 0, rate = 0,
+            base_amount = EXCLUDED.base_amount,
+            unidades = EXCLUDED.unidades,
+            updated_at = now()
+        WHERE c.status <> 'paid';
+      CONTINUE;
+    END IF;
+
+    -- --------------------------------------------- por validar: sem comissão
+    IF v_sale.estado_venda = 'pendente_validacao' THEN
+      IF v_tinha THEN
+        UPDATE public.sale_commissions c
+           SET status = 'cancelled', amount = 0, rate = 0,
+               base_amount = v_base, unidades = v_units, updated_at = now()
+         WHERE c.sale_id = v_sale.id AND c.status <> 'paid';
+      END IF;
+      CONTINUE;
+    END IF;
+
+    -- ------------------------------------------------ posição no ciclo
+    IF v_sale.confirmada THEN
+      v_inicio_u := v_pagas;
+    ELSE
+      v_inicio_u := v_pagas + v_espera;
+    END IF;
+
+    -- ------------------------------------------------ quanto vale
+    IF v_sale.taxa_comissao_manual IS NOT NULL THEN
+      v_rate  := v_sale.taxa_comissao_manual;
+      v_amt   := round(v_base * v_rate, 2);
+      v_det   := NULL;
+      v_escal := 'manual';
+
+    ELSIF v_ciclo IS NOT NULL THEN
+      v_rate  := v_ciclo;
+      v_amt   := round(v_base * v_rate, 2);
+      v_det   := NULL;
+      v_escal := 'ciclo';
+
+    ELSIF v_sale.created_at::date < v_corte THEN
+      -- Antes do corte: exactamente o que a 0006/0043 faziam. Nada é
+      -- reclassificado. A taxa é a pessoal (ou a da empresa); o vendedor de
+      -- loja continua a zero.
+      IF v_papel = 'store_seller' THEN
+        v_flat := 0::numeric;
+      ELSE
+        SELECT COALESCE(sp.commission_rate, public.taxa_comissao_global())
+          INTO v_flat
+        FROM public.seller_profiles sp WHERE sp.id = p_seller;
+        v_flat := COALESCE(v_flat, public.taxa_comissao_global());
+      END IF;
+      v_rate  := v_flat;
+      v_amt   := round(v_base * v_rate, 2);
+      v_det   := NULL;
+      v_escal := 'anterior';
+
+    ELSE
+      v_res  := public.comissao_marginal(v_prov, v_inicio_u, v_linhas);
+      v_amt  := (v_res ->> 'amount')::numeric;
+      v_det  := v_res -> 'detalhe';
+      v_rate := CASE WHEN v_base > 0 THEN LEAST(round(v_amt / v_base, 4), 1) ELSE 0 END;
+      v_escal := CASE
+                   WHEN jsonb_array_length(COALESCE(v_det, '[]'::jsonb)) = 0 THEN NULL
+                   ELSE to_char(((v_det -> -1 ->> 'taxa')::numeric) * 100, 'FM990.0') || '%'
+                 END;
+    END IF;
+
+    INSERT INTO public.sale_commissions AS c
+      (sale_id, seller_id, provincia_id, base_amount, rate, amount,
+       status, unidades, escalao, detalhe)
+    VALUES
+      (v_sale.id, p_seller, COALESCE(v_sale.provincia_id, v_prov),
+       v_base, v_rate, v_amt, 'pending', v_units, v_escal, v_det)
+    ON CONFLICT (sale_id) DO UPDATE
+      SET seller_id    = EXCLUDED.seller_id,
+          provincia_id = EXCLUDED.provincia_id,
+          base_amount  = EXCLUDED.base_amount,
+          rate         = EXCLUDED.rate,
+          amount       = EXCLUDED.amount,
+          status       = 'pending',
+          unidades     = EXCLUDED.unidades,
+          escalao      = EXCLUDED.escalao,
+          detalhe      = EXCLUDED.detalhe,
+          updated_at   = now()
+      WHERE c.status <> 'paid';
+
+    IF v_sale.confirmada THEN
+      v_pagas := v_pagas + v_units;
+    ELSE
+      v_espera := v_espera + v_units;
+    END IF;
+
+    v_n := v_n + 1;
+  END LOOP;
+
+  RETURN v_n;
+END;
+$$;
+
+COMMENT ON FUNCTION public.recalcular_comissoes_ciclo(uuid, date) IS
+  'Recalcula as comissões de uma pessoa num ciclo pelos escalões marginais. Nunca toca em comissões pagas.';
+
+-- O gatilho deixa de calcular uma taxa única e passa a mandar recalcular o
+-- ciclo. Uma venda nova desloca o escalão de todas as seguintes — só assim a
+-- conta fica certa.
+CREATE OR REPLACE FUNCTION public.fill_commission()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.seller_id IS DISTINCT FROM OLD.seller_id THEN
+    PERFORM public.recalcular_comissoes_ciclo(
+      OLD.seller_id, public.ciclo_inicio(OLD.created_at::date));
+  END IF;
+
+  PERFORM public.recalcular_comissoes_ciclo(
+    NEW.seller_id, public.ciclo_inicio(NEW.created_at::date));
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_fill_commission ON public.sales;
+CREATE TRIGGER trg_fill_commission
+AFTER INSERT OR UPDATE OF status, total_amount, seller_id, estado_venda, taxa_comissao_manual
+ON public.sales
+FOR EACH ROW EXECUTE FUNCTION public.fill_commission();
+
+-- As colunas novas da comissão. `unidades` é o que a venda contou para o
+-- escalão; `detalhe` guarda o mapa por escalão para a interface poder abrir a
+-- conta sem a refazer.
+ALTER TABLE public.sale_commissions
+  ADD COLUMN IF NOT EXISTS unidades int NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS escalao  text,
+  ADD COLUMN IF NOT EXISTS detalhe  jsonb;
+
+COMMENT ON COLUMN public.sale_commissions.detalhe IS
+  'Mapa por escalão: [{"taxa":0.10,"unidades":2,"valor":2000}, …]. NULL quando a taxa é única.';
+
+
+-- -----------------------------------------------------------------------------
+-- 4. A TAXA «DE REFERÊNCIA» PASSA A SER A DO PRÓXIMO ESCALÃO
+-- -----------------------------------------------------------------------------
+-- Várias telas mostram «a tua taxa». Com escalões, o número útil é o que a
+-- PRÓXIMA unidade vai pagar. A função mantém a assinatura e o significado
+-- antigo antes do corte.
+CREATE OR REPLACE FUNCTION public.taxa_comissao_efetiva_em(
+  p_seller uuid,
+  p_data   timestamptz DEFAULT now()
+)
+RETURNS numeric
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_papel text;
+  v_taxa  numeric(5,4);
+  v_prov  uuid;
+  v_ini   date;
+  v_pagas int;
+BEGIN
+  SELECT role::text, provincia_id INTO v_papel, v_prov
+  FROM public.profiles WHERE id = p_seller;
+
+  -- Venda ao balcão não tem comissão (regra da 0013, preservada).
+  IF v_papel = 'store_seller' THEN
+    RETURN 0::numeric;
+  END IF;
+
+  -- Antes do corte, nada muda: a taxa pessoal antiga continua a valer.
+  IF NOT public.ciclo_renovacao_ativa(p_data::date) THEN
+    RETURN COALESCE(
+      (SELECT sp.commission_rate FROM public.seller_profiles sp WHERE sp.id = p_seller),
+      public.taxa_comissao_global()
+    );
+  END IF;
+
+  v_ini := public.ciclo_inicio(p_data::date);
+
+  -- Taxa escrita pela gestão para este ciclo: manda sobre os escalões.
+  SELECT taxa INTO v_taxa
+  FROM public.comissao_ciclos
+  WHERE seller_id = p_seller AND ciclo_inicio = v_ini;
+
+  IF v_taxa IS NOT NULL THEN
+    RETURN v_taxa;
+  END IF;
+
+  -- Escalão da próxima unidade: é o que esta venda vai pagar.
+  SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0)::int
+    INTO v_pagas
+  FROM public.sales s
+  LEFT JOIN public.sale_items si ON si.sale_id = s.id
+  WHERE s.seller_id = p_seller
+    AND s.status <> 'cancelled'
+    AND s.estado_venda = 'pago'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  RETURN public.taxa_escalao(v_prov, v_pagas + 1);
+END;
+$$;
+
+-- `taxa_comissao_de` passa a devolver também a tabela e o próximo escalão.
+CREATE OR REPLACE FUNCTION public.taxa_comissao_de(p_seller uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_global  numeric := public.taxa_comissao_global();
+  v_pessoal numeric;
+  v_taxa    numeric;
+  v_efetiva numeric;
+  v_papel   text;
+  v_prov    uuid;
+  v_ini     date := public.ciclo_inicio(CURRENT_DATE);
+  v_pagas   int := 0;
+BEGIN
+  IF NOT public.is_manager() AND p_seller IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'Sem permissão para ver a taxa de outra pessoa' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT role::text, provincia_id INTO v_papel, v_prov
+  FROM public.profiles WHERE id = p_seller;
+
+  IF v_papel = 'store_seller' THEN
+    RETURN jsonb_build_object(
+      'global', v_global, 'pessoal', NULL, 'efetiva', 0, 'origem', 'loja',
+      'ciclo_inicio', v_ini, 'ciclo_fim', public.ciclo_fim(v_ini),
+      'taxa_ciclo', NULL, 'renovada', public.ciclo_renovacao_ativa(CURRENT_DATE),
+      'escaloes', public.escaloes_comissao(v_prov),
+      'escalao_atual', NULL, 'proximo_escalao', NULL, 'unidades_ciclo', 0
+    );
+  END IF;
+
+  SELECT sp.commission_rate INTO v_pessoal
+  FROM public.seller_profiles sp WHERE sp.id = p_seller;
+
+  SELECT taxa INTO v_taxa
+  FROM public.comissao_ciclos
+  WHERE seller_id = p_seller AND ciclo_inicio = v_ini;
+
+  v_efetiva := public.taxa_comissao_efetiva(p_seller);
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0)::int
+    INTO v_pagas
+  FROM public.sales s
+  LEFT JOIN public.sale_items si ON si.sale_id = s.id
+  WHERE s.seller_id = p_seller
+    AND s.status <> 'cancelled'
+    AND s.estado_venda = 'pago'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  RETURN jsonb_build_object(
+    'global',  v_global,
+    'pessoal', v_pessoal,
+    'efetiva', v_efetiva,
+    'origem',  CASE
+                 WHEN public.ciclo_renovacao_ativa(CURRENT_DATE) AND v_taxa IS NOT NULL
+                   THEN 'ciclo'
+                 WHEN public.ciclo_renovacao_ativa(CURRENT_DATE)
+                   THEN 'ciclo_padrao'
+                 WHEN v_pessoal IS NULL THEN 'empresa'
+                 ELSE 'pessoal'
+               END,
+    'ciclo_inicio', v_ini,
+    'ciclo_fim',    public.ciclo_fim(v_ini),
+    'taxa_ciclo',   v_taxa,
+    'renovada',     public.ciclo_renovacao_ativa(CURRENT_DATE),
+    'escaloes',        public.escaloes_comissao(v_prov),
+    'escalao_atual',   public.escalao_de(v_prov, GREATEST(v_pagas, 1)),
+    'proximo_escalao', public.escalao_de(v_prov, v_pagas + 1),
+    'unidades_ciclo',  v_pagas
+  );
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 5. A GESTÃO EDITA OS ESCALÕES
+-- -----------------------------------------------------------------------------
+-- Substitui a tabela de uma província (ou do padrão, com `p_provincia` NULL).
+-- Recusa tabelas com buracos ou sobreposições: um buraco seria uma unidade
+-- sem taxa, e uma sobreposição seria uma unidade com duas.
+CREATE OR REPLACE FUNCTION public.definir_escaloes(
+  p_provincia uuid,
+  p_escaloes  jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_n     int;
+  v_i     int;
+  v_min   int;
+  v_max   int;
+  v_taxa  numeric;
+  v_antes int := 0;
+  v_lista jsonb;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão define escalões de comissão' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.can_manage_province(p_provincia) THEN
+    RAISE EXCEPTION 'Sem permissão sobre esta província' USING ERRCODE = '42501';
+  END IF;
+  IF p_escaloes IS NULL OR jsonb_typeof(p_escaloes) <> 'array'
+     OR jsonb_array_length(p_escaloes) = 0 THEN
+    RAISE EXCEPTION 'Indique pelo menos um escalão' USING ERRCODE = '22023';
+  END IF;
+
+  v_n := jsonb_array_length(p_escaloes);
+
+  -- Validação antes de escrever: ou entra tudo, ou não entra nada.
+  FOR v_i IN 0..(v_n - 1) LOOP
+    v_min  := (p_escaloes -> v_i ->> 'min')::int;
+    v_max  := NULLIF(p_escaloes -> v_i ->> 'max', '')::int;
+    v_taxa := (p_escaloes -> v_i ->> 'taxa')::numeric;
+
+    IF v_min IS NULL OR v_taxa IS NULL THEN
+      RAISE EXCEPTION 'Escalão % incompleto: faltam o mínimo ou a taxa', v_i + 1
+        USING ERRCODE = '22023';
+    END IF;
+    IF v_taxa < 0 OR v_taxa > 1 THEN
+      RAISE EXCEPTION 'Taxa inválida no escalão %: tem de estar entre 0%% e 100%%', v_i + 1
+        USING ERRCODE = '22023';
+    END IF;
+    IF v_min <> v_antes + 1 THEN
+      RAISE EXCEPTION
+        'Escalões têm de ser contínuos: o escalão % devia começar em % (e começa em %)',
+        v_i + 1, v_antes + 1, v_min
+        USING ERRCODE = '22023';
+    END IF;
+    IF v_max IS NOT NULL AND v_max < v_min THEN
+      RAISE EXCEPTION 'Escalão % termina antes de começar', v_i + 1 USING ERRCODE = '22023';
+    END IF;
+    IF v_i < v_n - 1 AND v_max IS NULL THEN
+      RAISE EXCEPTION 'Só o último escalão pode não ter tecto' USING ERRCODE = '22023';
+    END IF;
+    IF v_i = v_n - 1 AND v_max IS NOT NULL THEN
+      RAISE EXCEPTION 'O último escalão tem de estar aberto (sem máximo)' USING ERRCODE = '22023';
+    END IF;
+
+    v_antes := COALESCE(v_max, v_min);
+  END LOOP;
+
+  DELETE FROM public.comissao_escaloes
+  WHERE provincia_id IS NOT DISTINCT FROM p_provincia;
+
+  FOR v_i IN 0..(v_n - 1) LOOP
+    INSERT INTO public.comissao_escaloes (provincia_id, min_unidades, max_unidades, taxa)
+    VALUES (
+      p_provincia,
+      (p_escaloes -> v_i ->> 'min')::int,
+      NULLIF(p_escaloes -> v_i ->> 'max', '')::int,
+      (p_escaloes -> v_i ->> 'taxa')::numeric
+    );
+  END LOOP;
+
+  v_lista := public.escaloes_comissao(p_provincia);
+
+  INSERT INTO public.audit_logs (user_id, action, entity, entity_id, new_data)
+  VALUES (
+    auth.uid(), 'definir_escaloes_comissao', 'comissao_escaloes', p_provincia,
+    jsonb_build_object('provincia_id', p_provincia, 'escaloes', v_lista)
+  );
+
+  RETURN v_lista;
+END;
+$$;
+
+-- A tabela mudou: as comissões POR PAGAR do ciclo corrente passam a reflectir
+-- a nova tabela. As pagas ficam como estão — a regra de sempre.
+CREATE OR REPLACE FUNCTION public.recalcular_escaloes_do_ciclo(p_provincia uuid DEFAULT NULL)
+RETURNS int
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_prov uuid := COALESCE(p_provincia, public.my_province());
+  v_ini  date := public.ciclo_inicio(CURRENT_DATE);
+  v_p    record;
+  v_n    int := 0;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão recalcula escalões' USING ERRCODE = '42501';
+  END IF;
+
+  FOR v_p IN
+    SELECT p.id FROM public.profiles p
+    WHERE p.role = 'seller'
+      AND p.is_active
+      AND (v_prov IS NULL OR p.provincia_id = v_prov)
+  LOOP
+    v_n := v_n + public.recalcular_comissoes_ciclo(v_p.id, v_ini);
+  END LOOP;
+
+  RETURN v_n;
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 6. PRÉMIOS: 20 UNIDADES CONFIRMADAS
+-- -----------------------------------------------------------------------------
+-- O limiar é configuração, não constante: a gestão pode subir ou descer sem
+-- migração. 20 é o valor oficial.
+INSERT INTO public.platform_settings (key, value)
+VALUES ('premios_produtividade', '{"unidades_min": 20}'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.premio_unidades_min()
+RETURNS int
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT GREATEST(COALESCE(
+    (SELECT (value ->> 'unidades_min')::int
+       FROM public.platform_settings WHERE key = 'premios_produtividade'), 20), 1);
+$$;
+
+CREATE OR REPLACE FUNCTION public.definir_limiar_premio(p_unidades int)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão define o limiar dos prémios' USING ERRCODE = '42501';
+  END IF;
+  IF p_unidades IS NULL OR p_unidades < 1 OR p_unidades > 1000 THEN
+    RAISE EXCEPTION 'Limiar inválido: indique entre 1 e 1000 unidades' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.platform_settings AS ps (key, value, updated_by, updated_at)
+  VALUES ('premios_produtividade', jsonb_build_object('unidades_min', p_unidades), auth.uid(), now())
+  ON CONFLICT (key) DO UPDATE
+    SET value = jsonb_build_object('unidades_min', p_unidades),
+        updated_by = auth.uid(), updated_at = now();
+
+  INSERT INTO public.audit_logs (user_id, action, entity, new_data)
+  VALUES (auth.uid(), 'definir_limiar_premio', 'platform_settings',
+          jsonb_build_object('unidades_min', p_unidades));
+
+  RETURN jsonb_build_object('unidades_min', p_unidades);
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 7. A PRODUTIVIDADE DO COLABORADOR
+-- -----------------------------------------------------------------------------
+-- Um só RPC para o cartão: em que escalão está, quanto falta para o próximo,
+-- quantas unidades contam para o prémio e quanto já ganhou no ciclo.
+CREATE OR REPLACE FUNCTION public.minha_produtividade(
+  p_seller uuid DEFAULT auth.uid()
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_id      uuid := COALESCE(p_seller, auth.uid());
+  v_ini     date := public.ciclo_inicio(CURRENT_DATE);
+  v_fim     date := public.ciclo_fim(public.ciclo_inicio(CURRENT_DATE));
+  v_prov    uuid;
+  v_pagas   int := 0;
+  v_valor   numeric(14,2) := 0;
+  v_espera  int := 0;
+  v_val_esp numeric(14,2) := 0;
+  v_ops     int := 0;
+  v_com     numeric(14,2) := 0;
+  v_min     int := public.premio_unidades_min();
+  v_atual   jsonb;
+  v_prox    jsonb;
+  v_pos     int := NULL;
+  v_equipa  int := NULL;
+  v_pct     numeric(6,2) := 0;
+BEGIN
+  IF v_id IS NULL THEN
+    RAISE EXCEPTION 'Sem sessão' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.can_view_collaborator(v_id) THEN
+    RAISE EXCEPTION 'Sem permissão para ver esta produtividade' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT p.provincia_id INTO v_prov FROM public.profiles p WHERE p.id = v_id;
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0)::int
+    INTO v_pagas
+  FROM public.sales s
+  LEFT JOIN public.sale_items si ON si.sale_id = s.id
+  WHERE s.seller_id = v_id AND s.status <> 'cancelled' AND s.estado_venda = 'pago'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  SELECT COALESCE(SUM(s.total_amount), 0)::numeric(14,2), COUNT(*)::int
+    INTO v_valor, v_ops
+  FROM public.sales s
+  WHERE s.seller_id = v_id AND s.status <> 'cancelled' AND s.estado_venda = 'pago'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0)::int
+    INTO v_espera
+  FROM public.sales s
+  LEFT JOIN public.sale_items si ON si.sale_id = s.id
+  WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+    AND s.estado_venda IN ('validada', 'pendente_pagamento')
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  SELECT COALESCE(SUM(s.total_amount), 0)::numeric(14,2)
+    INTO v_val_esp
+  FROM public.sales s
+  WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+    AND s.estado_venda IN ('validada', 'pendente_pagamento')
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  SELECT COALESCE(SUM(c.amount), 0)::numeric(14,2)
+    INTO v_com
+  FROM public.sale_commissions c
+  JOIN public.sales s ON s.id = c.sale_id
+  WHERE c.seller_id = v_id AND c.status <> 'cancelled'
+    AND s.estado_venda = 'pago'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_ini + interval '1 month')::timestamptz;
+
+  v_atual := public.escalao_de(v_prov, GREATEST(v_pagas, 1));
+  v_prox  := public.escalao_de(v_prov, v_pagas + 1);
+
+  IF (v_atual ->> 'max') IS NOT NULL AND v_pagas > 0 THEN
+    v_pct := round(LEAST(v_pagas::numeric / ((v_atual ->> 'max')::int) * 100, 100), 1);
+  ELSIF v_pagas > 0 THEN
+    v_pct := 100;
+  END IF;
+
+  -- Posição no ranking da província, pelas unidades confirmadas do ciclo.
+  IF v_prov IS NOT NULL THEN
+    SELECT COUNT(*) INTO v_equipa
+    FROM public.profiles p
+    WHERE p.role = 'seller' AND p.is_active AND p.provincia_id = v_prov;
+
+    SELECT COUNT(*) + 1 INTO v_pos
+    FROM (
+      SELECT p.id,
+             COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0) AS u
+      FROM public.profiles p
+      LEFT JOIN public.sales s
+        ON s.seller_id = p.id AND s.status <> 'cancelled' AND s.estado_venda = 'pago'
+       AND s.created_at >= v_ini::timestamptz
+       AND s.created_at < (v_ini + interval '1 month')::timestamptz
+      LEFT JOIN public.sale_items si ON si.sale_id = s.id
+      WHERE p.role = 'seller' AND p.is_active AND p.provincia_id = v_prov
+      GROUP BY p.id
+    ) t
+    WHERE t.u > v_pagas;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'seller_id',        v_id,
+    'ciclo_inicio',     v_ini,
+    'ciclo_fim',        v_fim,
+    'unidades_pagas',   v_pagas,
+    'valor_pago',       v_valor,
+    'vendas_pagas',     v_ops,
+    'unidades_espera',  v_espera,
+    'valor_espera',     v_val_esp,
+    'comissao_ciclo',   v_com,
+    'escaloes',         public.escaloes_comissao(v_prov),
+    'escalao_atual',    v_atual,
+    'proximo_escalao',  v_prox,
+    'falta_proximo',    CASE WHEN v_prox ? 'min' THEN ((v_prox ->> 'min')::int - v_pagas) ELSE 0 END,
+    'progresso_pct',    v_pct,
+    'taxa_proxima',     public.taxa_escalao(v_prov, v_pagas + 1),
+    'premio_unidades',  v_min,
+    'premio_falta',     GREATEST(v_min - v_pagas, 0),
+    'premio_elegivel',  v_pagas >= v_min,
+    'posicao',          v_pos,
+    'equipa',           v_equipa
+  );
+END;
+$$;
+
+-- O ranking da gestão: a mesma conta, para toda a província, de uma vez.
+CREATE OR REPLACE FUNCTION public.produtividade_gestao(
+  p_provincia uuid DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_prov uuid := CASE
+                   WHEN public.is_national() THEN p_provincia
+                   ELSE public.my_province()
+                 END;
+  v_ini  date := public.ciclo_inicio(CURRENT_DATE);
+  v_fim  date := public.ciclo_fim(public.ciclo_inicio(CURRENT_DATE));
+  v_min  int  := public.premio_unidades_min();
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão vê a produtividade da rede' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'ciclo_inicio', v_ini,
+    'ciclo_fim',    v_fim,
+    'premio_unidades', v_min,
+    'scope',        CASE WHEN v_prov IS NULL THEN 'nacional' ELSE 'provincial' END,
+    'escaloes',     public.escaloes_comissao(v_prov),
+    'totais', jsonb_build_object(
+      'colaboradores', (
+        SELECT COUNT(*) FROM public.profiles p
+        WHERE p.role = 'seller' AND p.is_active
+          AND (v_prov IS NULL OR p.provincia_id = v_prov)
+      ),
+      'unidades', (
+        SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0)
+        FROM public.sales s
+        LEFT JOIN public.sale_items si ON si.sale_id = s.id
+        JOIN public.profiles p ON p.id = s.seller_id
+        WHERE s.status <> 'cancelled' AND s.estado_venda = 'pago'
+          AND s.created_at >= v_ini::timestamptz
+          AND s.created_at < (v_ini + interval '1 month')::timestamptz
+          AND (v_prov IS NULL OR p.provincia_id = v_prov)
+      ),
+      'elegiveis', (
+        SELECT COUNT(*) FROM (
+          SELECT s.seller_id
+          FROM public.sales s
+          LEFT JOIN public.sale_items si ON si.sale_id = s.id
+          JOIN public.profiles p ON p.id = s.seller_id
+          WHERE s.status <> 'cancelled' AND s.estado_venda = 'pago'
+            AND s.created_at >= v_ini::timestamptz
+            AND s.created_at < (v_ini + interval '1 month')::timestamptz
+            AND (v_prov IS NULL OR p.provincia_id = v_prov)
+          GROUP BY s.seller_id
+          HAVING COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0) >= v_min
+        ) t
+      )
+    ),
+    'ranking', (
+      SELECT COALESCE(jsonb_agg(t ORDER BY t.unidades DESC, t.nome ASC), '[]'::jsonb)
+      FROM (
+        SELECT
+          p.id,
+          p.full_name AS nome,
+          p.referencia,
+          p.avatar_url,
+          pr.nome AS provincia,
+          p.provincia_id,
+          COALESCE(u.unidades, 0)::int AS unidades,
+          COALESCE(vl.vendas, 0)::int AS vendas,
+          COALESCE(vl.valor, 0)       AS valor,
+          COALESCE(cm.comissao, 0)     AS comissao,
+          public.escalao_de(p.provincia_id, GREATEST(COALESCE(u.unidades, 0), 1)::int) AS escalao,
+          (COALESCE(u.unidades, 0) >= v_min) AS elegivel,
+          GREATEST(v_min - COALESCE(u.unidades, 0), 0)::int AS falta_premio
+        FROM public.profiles p
+        LEFT JOIN public.provincias pr ON pr.id = p.provincia_id
+        LEFT JOIN LATERAL (
+          SELECT COALESCE(SUM(GREATEST(COALESCE(si.quantity, 0), 1)), 0) AS unidades
+          FROM public.sales s
+          LEFT JOIN public.sale_items si ON si.sale_id = s.id
+          WHERE s.seller_id = p.id AND s.status <> 'cancelled'
+            AND s.estado_venda = 'pago'
+            AND s.created_at >= v_ini::timestamptz
+            AND s.created_at < (v_ini + interval '1 month')::timestamptz
+        ) u ON true
+        LEFT JOIN LATERAL (
+          SELECT COUNT(*) AS vendas, COALESCE(SUM(s.total_amount), 0) AS valor
+          FROM public.sales s
+          WHERE s.seller_id = p.id AND s.status <> 'cancelled'
+            AND s.estado_venda = 'pago'
+            AND s.created_at >= v_ini::timestamptz
+            AND s.created_at < (v_ini + interval '1 month')::timestamptz
+        ) vl ON true
+        LEFT JOIN LATERAL (
+          SELECT COALESCE(SUM(c.amount), 0) AS comissao
+          FROM public.sale_commissions c
+          JOIN public.sales s ON s.id = c.sale_id
+          WHERE c.seller_id = p.id AND c.status <> 'cancelled'
+            AND s.estado_venda = 'pago'
+            AND s.created_at >= v_ini::timestamptz
+            AND s.created_at < (v_ini + interval '1 month')::timestamptz
+        ) cm ON true
+        WHERE p.role = 'seller' AND p.is_active
+          AND (v_prov IS NULL OR p.provincia_id = v_prov)
+      ) t
+    )
+  );
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 8. REVENDA: MÍNIMO DE 10 UNIDADES
+-- -----------------------------------------------------------------------------
+-- A regra antiga era 4. Passa a 10. Só afecta encomendas NOVAS: o mínimo é
+-- lido no momento em que o pedido é registado, por isso nenhum pedido em curso
+-- é reaberto nem recusado por causa disto.
+INSERT INTO public.platform_settings (key, value)
+VALUES ('revenda_minimo_unidades', '{"value": 10}'::jsonb)
+ON CONFLICT (key) DO UPDATE
+  SET value = jsonb_build_object('value', 10), updated_at = now();
+
+-- O `revenda_minimo` antigo (5) continua a ser a última rede para bases que
+-- ainda não tenham a chave nova. Alinha-o com a regra oficial.
+INSERT INTO public.platform_settings (key, value)
+VALUES ('revenda_minimo', '{"value": 10}'::jsonb)
+ON CONFLICT (key) DO UPDATE
+  SET value = jsonb_build_object('value', 10), updated_at = now();
+
+ALTER TABLE public.revendedores ALTER COLUMN minimo_unidades SET DEFAULT 10;
+
+-- Acordos individuais abaixo do novo mínimo sobem para 10. Quem já tinha um
+-- acordo MAIOR mantém-no: é uma condição negociada, não um erro.
+UPDATE public.revendedores
+SET minimo_unidades = 10, updated_at = now()
+WHERE minimo_unidades IS NULL OR minimo_unidades < 10;
+
+
+-- -----------------------------------------------------------------------------
+-- 9. PARCERIAS EMPRESARIAIS
+-- -----------------------------------------------------------------------------
+-- Um contrato com uma empresa não é uma venda de carteira: não tem stock
+-- reservado por unidade, tem um valor de proposta e um pagamento. Por isso
+-- vive em tabela própria, com o seu próprio ciclo de aprovação.
+--
+-- A comissão é 15% do valor EFECTIVAMENTE PAGO. Não é 15% da proposta — uma
+-- proposta de 1.000.000 que paga 400.000 paga comissão sobre 400.000. É esta
+-- regra que impede a INUKA de pagar comissão sobre dinheiro que não entrou.
+CREATE TABLE IF NOT EXISTS public.solicitacoes_empresariais (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  referencia       text UNIQUE,
+  seller_id        uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  provincia_id     uuid REFERENCES public.provincias(id) ON DELETE SET NULL,
+
+  empresa_nome     text NOT NULL,
+  empresa_nif      text,
+  contacto_nome    text,
+  contacto_telefone text,
+  contacto_email   text,
+  descricao        text NOT NULL,
+
+  valor_proposta   numeric(14,2) NOT NULL DEFAULT 0 CHECK (valor_proposta >= 0),
+  valor_pago       numeric(14,2) NOT NULL DEFAULT 0 CHECK (valor_pago >= 0),
+
+  estado           text NOT NULL DEFAULT 'registada'
+                   CHECK (estado IN ('registada', 'aprovada', 'rejeitada', 'paga', 'anulada')),
+
+  comissao_taxa    numeric(5,4) NOT NULL DEFAULT 0.15
+                   CHECK (comissao_taxa >= 0 AND comissao_taxa <= 1),
+  comissao_valor   numeric(14,2) NOT NULL DEFAULT 0 CHECK (comissao_valor >= 0),
+  comissao_estado  text NOT NULL DEFAULT 'sem_comissao'
+                   CHECK (comissao_estado IN ('sem_comissao', 'pendente', 'paga', 'anulada')),
+
+  registada_em     timestamptz NOT NULL DEFAULT now(),
+  aprovada_em      timestamptz,
+  aprovada_por     uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  rejeitada_em     timestamptz,
+  rejeitada_por    uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  motivo_rejeicao  text,
+  pago_em          timestamptz,
+  pago_por         uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  payout_id        uuid REFERENCES public.commission_payouts(id) ON DELETE SET NULL,
+
+  notas            text,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  updated_at       timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT solicitacao_empresa_preenchida CHECK (btrim(empresa_nome) <> ''),
+  CONSTRAINT solicitacao_descricao_preenchida CHECK (btrim(descricao) <> ''),
+  CONSTRAINT solicitacao_pago_ate_proposta CHECK (valor_pago <= valor_proposta),
+  -- Só há comissão quando há pagamento. Uma solicitação paga sem valor pago
+  -- seria uma comissão inventada.
+  CONSTRAINT solicitacao_paga_tem_valor
+    CHECK (estado <> 'paga' OR valor_pago > 0)
+);
+
+COMMENT ON TABLE public.solicitacoes_empresariais IS
+  'Contratos e fornecimentos a empresas. A comissão de 15% nasce do valor pago, não da proposta.';
+
+CREATE INDEX IF NOT EXISTS idx_solicitacoes_seller
+  ON public.solicitacoes_empresariais (seller_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_solicitacoes_prov_estado
+  ON public.solicitacoes_empresariais (provincia_id, estado);
+CREATE INDEX IF NOT EXISTS idx_solicitacoes_comissao
+  ON public.solicitacoes_empresariais (comissao_estado)
+  WHERE comissao_estado = 'pendente';
+
+CREATE SEQUENCE IF NOT EXISTS public.solicitacao_empresa_seq START 1;
+
+CREATE OR REPLACE FUNCTION public.generate_solicitacao_reference()
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_ref text;
+BEGIN
+  LOOP
+    v_ref := 'EMP-' || to_char(now(), 'YYYY') || '-' ||
+             lpad(nextval('public.solicitacao_empresa_seq')::text, 5, '0');
+    EXIT WHEN NOT EXISTS (
+      SELECT 1 FROM public.solicitacoes_empresariais s WHERE s.referencia = v_ref
+    );
+  END LOOP;
+  RETURN v_ref;
+END;
+$$;
+
+ALTER TABLE public.solicitacoes_empresariais ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS solicitacoes_leitura ON public.solicitacoes_empresariais;
+CREATE POLICY solicitacoes_leitura ON public.solicitacoes_empresariais
+  FOR SELECT TO authenticated
+  USING (
+    seller_id = auth.uid()
+    OR (public.is_manager() AND public.can_see_province(provincia_id))
+  );
+-- Sem escrita directa: só as RPC abaixo.
+
+/** O colaborador regista uma solicitação. Nasce «registada», sem comissão. */
+CREATE OR REPLACE FUNCTION public.registar_solicitacao_empresarial(
+  p_empresa    text,
+  p_descricao  text,
+  p_valor      numeric,
+  p_nif        text DEFAULT NULL,
+  p_contacto   text DEFAULT NULL,
+  p_telefone   text DEFAULT NULL,
+  p_email      text DEFAULT NULL,
+  p_notas      text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_prov  uuid;
+  v_ref   text;
+  v_id    uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'É necessário iniciar sessão' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.is_seller() THEN
+    RAISE EXCEPTION 'Apenas colaboradores registam solicitações empresariais'
+      USING ERRCODE = '42501';
+  END IF;
+  IF btrim(COALESCE(p_empresa, '')) = '' THEN
+    RAISE EXCEPTION 'Indique o nome da empresa' USING ERRCODE = '22023';
+  END IF;
+  IF btrim(COALESCE(p_descricao, '')) = '' THEN
+    RAISE EXCEPTION 'Descreva o fornecimento ou o contrato' USING ERRCODE = '22023';
+  END IF;
+  IF p_valor IS NULL OR p_valor <= 0 THEN
+    RAISE EXCEPTION 'O valor da proposta tem de ser maior que zero' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT p.provincia_id INTO v_prov FROM public.profiles p WHERE p.id = v_uid;
+  v_ref := public.generate_solicitacao_reference();
+
+  INSERT INTO public.solicitacoes_empresariais (
+    referencia, seller_id, provincia_id, empresa_nome, empresa_nif,
+    contacto_nome, contacto_telefone, contacto_email, descricao,
+    valor_proposta, notas
+  )
+  VALUES (
+    v_ref, v_uid, v_prov, btrim(p_empresa), NULLIF(btrim(COALESCE(p_nif, '')), ''),
+    NULLIF(btrim(COALESCE(p_contacto, '')), ''),
+    NULLIF(btrim(COALESCE(p_telefone, '')), ''),
+    NULLIF(btrim(COALESCE(p_email, '')), ''),
+    btrim(p_descricao), round(p_valor, 2),
+    NULLIF(btrim(COALESCE(p_notas, '')), '')
+  )
+  RETURNING id INTO v_id;
+
+  INSERT INTO public.audit_logs (user_id, action, entity, entity_id, new_data)
+  VALUES (v_uid, 'registar_solicitacao_empresarial', 'solicitacoes_empresariais', v_id,
+          jsonb_build_object('referencia', v_ref, 'valor', p_valor));
+
+  RETURN jsonb_build_object(
+    'id', v_id, 'referencia', v_ref, 'estado', 'registada',
+    'valor_proposta', round(p_valor, 2)
+  );
+END;
+$$;
+
+/** A gestão aprova, rejeita ou anula. Só a partir de «registada». */
+CREATE OR REPLACE FUNCTION public.decidir_solicitacao_empresarial(
+  p_id     uuid,
+  p_estado text,
+  p_motivo text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_s public.solicitacoes_empresariais;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão decide solicitações empresariais' USING ERRCODE = '42501';
+  END IF;
+  IF p_estado NOT IN ('aprovada', 'rejeitada', 'anulada') THEN
+    RAISE EXCEPTION 'Estado inválido' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_s FROM public.solicitacoes_empresariais WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Solicitação inexistente';
+  END IF;
+  IF NOT public.can_manage_province(v_s.provincia_id) THEN
+    RAISE EXCEPTION 'Esta solicitação é de outra província' USING ERRCODE = '42501';
+  END IF;
+  IF v_s.estado <> 'registada' THEN
+    RAISE EXCEPTION 'Só se decide uma solicitação por decidir (está «%»)', v_s.estado;
+  END IF;
+
+  UPDATE public.solicitacoes_empresariais
+  SET estado = p_estado,
+      aprovada_em     = CASE WHEN p_estado = 'aprovada' THEN now() END,
+      aprovada_por    = CASE WHEN p_estado = 'aprovada' THEN auth.uid() END,
+      rejeitada_em    = CASE WHEN p_estado <> 'aprovada' THEN now() END,
+      rejeitada_por   = CASE WHEN p_estado <> 'aprovada' THEN auth.uid() END,
+      motivo_rejeicao = CASE WHEN p_estado <> 'aprovada'
+                             THEN NULLIF(btrim(COALESCE(p_motivo, '')), '') END,
+      updated_at = now()
+  WHERE id = p_id;
+
+  INSERT INTO public.audit_logs (user_id, action, entity, entity_id, new_data)
+  VALUES (auth.uid(), 'decidir_solicitacao_empresarial', 'solicitacoes_empresariais', p_id,
+          jsonb_build_object('estado', p_estado, 'motivo', p_motivo));
+
+  INSERT INTO public.notifications (user_id, type, title, body, data)
+  VALUES (
+    v_s.seller_id, 'venda',
+    CASE WHEN p_estado = 'aprovada' THEN 'Solicitação empresarial aprovada'
+         ELSE 'Solicitação empresarial não aprovada' END,
+    'A solicitação ' || v_s.referencia || ' (' || v_s.empresa_nome || ') foi ' ||
+      p_estado || '.',
+    jsonb_build_object('solicitacao_id', p_id, 'estado', p_estado)
+  );
+
+  RETURN jsonb_build_object('id', p_id, 'estado', p_estado);
+END;
+$$;
+
+/**
+ * O dinheiro da empresa entrou. É AQUI que a comissão nasce.
+ *
+ * `p_valor` é o que foi efectivamente recebido. Pode ser menor do que a
+ * proposta (pagamento parcial, retenção, desconto) — e a comissão acompanha o
+ * que entrou, não o que se esperava.
+ */
+CREATE OR REPLACE FUNCTION public.confirmar_pagamento_solicitacao(
+  p_id    uuid,
+  p_valor numeric
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_s     public.solicitacoes_empresariais;
+  v_com   numeric(14,2);
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão confirma pagamentos de empresas' USING ERRCODE = '42501';
+  END IF;
+  IF p_valor IS NULL OR p_valor <= 0 THEN
+    RAISE EXCEPTION 'Indique o valor recebido (maior que zero)' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_s FROM public.solicitacoes_empresariais WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Solicitação inexistente';
+  END IF;
+  IF NOT public.can_manage_province(v_s.provincia_id) THEN
+    RAISE EXCEPTION 'Esta solicitação é de outra província' USING ERRCODE = '42501';
+  END IF;
+  IF v_s.estado <> 'aprovada' THEN
+    RAISE EXCEPTION 'Só se recebe uma solicitação aprovada (está «%»)', v_s.estado;
+  END IF;
+  IF round(p_valor, 2) > v_s.valor_proposta THEN
+    RAISE EXCEPTION 'O valor recebido não pode ser superior à proposta (%).',
+      v_s.valor_proposta USING ERRCODE = '22023';
+  END IF;
+
+  v_com := round(round(p_valor, 2) * v_s.comissao_taxa, 2);
+
+  UPDATE public.solicitacoes_empresariais
+  SET valor_pago      = round(p_valor, 2),
+      estado          = 'paga',
+      pago_em         = now(),
+      pago_por        = auth.uid(),
+      comissao_valor  = v_com,
+      comissao_estado = CASE WHEN v_com > 0 THEN 'pendente' ELSE 'sem_comissao' END,
+      updated_at      = now()
+  WHERE id = p_id;
+
+  INSERT INTO public.audit_logs (user_id, action, entity, entity_id, new_data)
+  VALUES (auth.uid(), 'confirmar_pagamento_solicitacao', 'solicitacoes_empresariais', p_id,
+          jsonb_build_object('valor_pago', round(p_valor, 2),
+                             'comissao', v_com, 'taxa', v_s.comissao_taxa));
+
+  INSERT INTO public.notifications (user_id, type, title, body, data)
+  VALUES (
+    v_s.seller_id, 'comissao', 'Comissão de parceria libertada',
+    'A empresa ' || v_s.empresa_nome || ' pagou ' || round(p_valor, 2) ||
+      ' AOA. A sua comissão de ' || v_com || ' AOA está disponível para levantamento.',
+    jsonb_build_object('solicitacao_id', p_id, 'comissao', v_com)
+  );
+
+  RETURN jsonb_build_object(
+    'id', p_id, 'referencia', v_s.referencia,
+    'valor_pago', round(p_valor, 2), 'comissao', v_com,
+    'taxa', v_s.comissao_taxa, 'estado', 'paga'
+  );
+END;
+$$;
+
+/** O colaborador vê as suas parcerias e o que já valem. */
+CREATE OR REPLACE FUNCTION public.minhas_parcerias()
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Sem sessão' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'total', (
+      SELECT COALESCE(SUM(s.comissao_valor), 0)
+      FROM public.solicitacoes_empresariais s
+      WHERE s.seller_id = v_uid AND s.comissao_estado IN ('pendente', 'paga')
+    ),
+    'por_receber', (
+      SELECT COALESCE(SUM(s.comissao_valor), 0)
+      FROM public.solicitacoes_empresariais s
+      WHERE s.seller_id = v_uid AND s.comissao_estado = 'pendente'
+    ),
+    'linhas', (
+      SELECT COALESCE(jsonb_agg(t ORDER BY t.created_at DESC), '[]'::jsonb)
+      FROM (
+        SELECT s.id, s.referencia, s.empresa_nome, s.descricao, s.estado,
+               s.valor_proposta, s.valor_pago, s.comissao_taxa,
+               s.comissao_valor, s.comissao_estado, s.motivo_rejeicao,
+               s.created_at, s.pago_em
+        FROM public.solicitacoes_empresariais s
+        WHERE s.seller_id = v_uid
+        LIMIT 50
+      ) t
+    )
+  );
+END;
+$$;
+
+/** A gestão vê a fila e decide. */
+CREATE OR REPLACE FUNCTION public.solicitacoes_gestao(
+  p_estado text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_prov uuid := CASE WHEN public.is_national() THEN NULL ELSE public.my_province() END;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão vê as solicitações empresariais' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'scope', CASE WHEN v_prov IS NULL THEN 'nacional' ELSE 'provincial' END,
+    'totais', jsonb_build_object(
+      'registadas', (SELECT COUNT(*) FROM public.solicitacoes_empresariais s
+                     WHERE s.estado = 'registada'
+                       AND (v_prov IS NULL OR s.provincia_id = v_prov)),
+      'aprovadas',  (SELECT COUNT(*) FROM public.solicitacoes_empresariais s
+                     WHERE s.estado = 'aprovada'
+                       AND (v_prov IS NULL OR s.provincia_id = v_prov)),
+      'pagas',      (SELECT COUNT(*) FROM public.solicitacoes_empresariais s
+                     WHERE s.estado = 'paga'
+                       AND (v_prov IS NULL OR s.provincia_id = v_prov)),
+      'valor_pago', (SELECT COALESCE(SUM(s.valor_pago), 0) FROM public.solicitacoes_empresariais s
+                     WHERE s.estado = 'paga'
+                       AND (v_prov IS NULL OR s.provincia_id = v_prov)),
+      'comissao',   (SELECT COALESCE(SUM(s.comissao_valor), 0) FROM public.solicitacoes_empresariais s
+                     WHERE s.comissao_estado IN ('pendente', 'paga')
+                       AND (v_prov IS NULL OR s.provincia_id = v_prov))
+    ),
+    'linhas', (
+      SELECT COALESCE(jsonb_agg(t ORDER BY t.created_at DESC), '[]'::jsonb)
+      FROM (
+        SELECT s.id, s.referencia, s.empresa_nome, s.empresa_nif, s.contacto_nome,
+               s.contacto_telefone, s.contacto_email, s.descricao, s.estado,
+               s.valor_proposta, s.valor_pago, s.comissao_taxa, s.comissao_valor,
+               s.comissao_estado, s.motivo_rejeicao, s.created_at, s.pago_em,
+               s.seller_id, p.full_name AS seller_nome, p.phone AS seller_telefone,
+               pr.nome AS provincia
+        FROM public.solicitacoes_empresariais s
+        JOIN public.profiles p ON p.id = s.seller_id
+        LEFT JOIN public.provincias pr ON pr.id = s.provincia_id
+        WHERE (v_prov IS NULL OR s.provincia_id = v_prov)
+          AND (p_estado IS NULL OR p_estado = '' OR s.estado = p_estado)
+        LIMIT 200
+      ) t
+    )
+  );
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 10. O SALDO PASSA A INCLUIR AS PARCERIAS
+-- -----------------------------------------------------------------------------
+-- `pagar_comissoes` soma as duas origens num só pagamento. A pessoa recebe
+-- uma transferência, não duas — e o recibo tem de dizer de onde veio.
+CREATE OR REPLACE FUNCTION public.pagar_comissoes(
+  p_seller_id uuid,
+  p_method    text DEFAULT NULL,
+  p_notes     text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_prov      uuid;
+  v_total     numeric(12,2);
+  v_qtd       int;
+  v_par_total numeric(12,2);
+  v_par_qtd   int;
+  v_payout    uuid;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão pode pagar comissões' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT p.provincia_id INTO v_prov FROM public.profiles p WHERE p.id = p_seller_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Colaborador inexistente';
+  END IF;
+  IF NOT public.can_manage_province(v_prov) THEN
+    RAISE EXCEPTION 'Só pode pagar comissões da província que gere' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT COALESCE(SUM(c.amount), 0), COUNT(*)
+    INTO v_total, v_qtd
+  FROM public.sale_commissions c
+  JOIN public.sales s ON s.id = c.sale_id
+  WHERE c.seller_id = p_seller_id
+    AND c.status = 'pending'
+    AND c.amount > 0
+    AND s.status = 'completed'
+    AND s.payment_status = 'paid';
+
+  -- Comissões de parceria já libertadas (a empresa pagou) e por pagar à pessoa.
+  SELECT COALESCE(SUM(s.comissao_valor), 0), COUNT(*)
+    INTO v_par_total, v_par_qtd
+  FROM public.solicitacoes_empresariais s
+  WHERE s.seller_id = p_seller_id
+    AND s.comissao_estado = 'pendente'
+    AND s.comissao_valor > 0;
+
+  v_total := v_total + v_par_total;
+  v_qtd   := v_qtd + v_par_qtd;
+
+  IF v_total <= 0 THEN
+    RAISE EXCEPTION 'Não há comissões pendentes';
+  END IF;
+
+  INSERT INTO public.commission_payouts (seller_id, provincia_id, amount, method, notes, paid_by)
+  VALUES (p_seller_id, v_prov, v_total, p_method, p_notes, auth.uid())
+  RETURNING id INTO v_payout;
+
+  UPDATE public.sale_commissions c
+  SET status = 'paid', paid_at = now(), payout_id = v_payout, updated_at = now()
+  FROM public.sales s
+  WHERE s.id = c.sale_id
+    AND c.seller_id = p_seller_id
+    AND c.status = 'pending'
+    AND c.amount > 0
+    AND s.status = 'completed'
+    AND s.payment_status = 'paid';
+
+  UPDATE public.solicitacoes_empresariais s
+  SET comissao_estado = 'paga', payout_id = v_payout, updated_at = now()
+  WHERE s.seller_id = p_seller_id
+    AND s.comissao_estado = 'pendente'
+    AND s.comissao_valor > 0;
+
+  RETURN jsonb_build_object(
+    'payout_id', v_payout, 'amount', v_total, 'comissoes', v_qtd,
+    'vendas', (v_total - v_par_total), 'parcerias', v_par_total,
+    'parcerias_qtd', v_par_qtd
+  );
+END;
+$$;
+
+-- `levantamento_resumo` soma a comissão das parcerias ao que já foi ganho.
+-- Não entra em `comissoes_pendentes`: quando a empresa paga, a comissão já é
+-- da pessoa — está é por transferir.
+CREATE OR REPLACE FUNCTION public.levantamento_resumo(p_seller uuid DEFAULT auth.uid())
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_minimo      int := 5;
+  v_validas     int := 0;
+  v_pagas       int := 0;
+  v_operacoes   int := 0;
+  v_pendentes   int := 0;
+  v_valor_pend  numeric(12,2) := 0;
+  v_por_validar int := 0;
+  v_val_validar numeric(12,2) := 0;
+  v_rejeitadas  int := 0;
+  v_val_rejeit  numeric(12,2) := 0;
+  v_ganho       numeric(12,2) := 0;
+  v_por_pagar   numeric(12,2) := 0;
+  v_pago        numeric(12,2) := 0;
+  v_despesas    numeric(12,2) := 0;
+  v_reservado   numeric(12,2) := 0;
+  v_total       numeric(12,2) := 0;
+  v_contab      numeric(12,2) := 0;
+  v_disponivel  numeric(12,2) := 0;
+  v_situacao    text;
+  v_cfg         jsonb;
+  v_ini         date := public.ciclo_inicio(CURRENT_DATE);
+  v_fim         date := public.ciclo_fim(public.ciclo_inicio(CURRENT_DATE));
+  v_ciclo_qtd   int := 0;
+  v_ciclo_val   numeric(12,2) := 0;
+  v_ciclo_com   numeric(12,2) := 0;
+  v_parc        numeric(12,2) := 0;
+  v_parc_paga   numeric(12,2) := 0;
+  v_parc_ciclo  numeric(12,2) := 0;
+BEGIN
+  IF p_seller IS DISTINCT FROM auth.uid() AND NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Sem permissão para ver o saldo de outra pessoa' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT value INTO v_cfg FROM public.platform_settings WHERE key = 'levantamento';
+  IF v_cfg IS NOT NULL AND jsonb_typeof(v_cfg->'vendas_minimas') = 'number' THEN
+    v_minimo := GREATEST((v_cfg->>'vendas_minimas')::int, 0);
+  END IF;
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(it.unidades, 0), 1)), 0)::int
+    INTO v_validas
+  FROM public.vendas_validadas s
+  LEFT JOIN LATERAL (
+    SELECT SUM(si.quantity)::int AS unidades FROM public.sale_items si WHERE si.sale_id = s.id
+  ) it ON TRUE
+  WHERE s.seller_id = p_seller AND s.status = 'completed';
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(it.unidades, 0), 1)), 0)::int
+    INTO v_pagas
+  FROM public.vendas_validadas s
+  LEFT JOIN LATERAL (
+    SELECT SUM(si.quantity)::int AS unidades FROM public.sale_items si WHERE si.sale_id = s.id
+  ) it ON TRUE
+  WHERE s.seller_id = p_seller AND s.status = 'completed' AND s.estado_venda = 'pago';
+
+  SELECT COUNT(*)::int INTO v_operacoes
+  FROM public.vendas_validadas s
+  WHERE s.seller_id = p_seller AND s.status = 'completed';
+
+  v_pendentes := GREATEST(v_validas - v_pagas, 0);
+
+  SELECT COALESCE(SUM(s.total_amount), 0)::numeric(12,2) INTO v_valor_pend
+  FROM public.vendas_validadas s
+  WHERE s.seller_id = p_seller AND s.status = 'completed' AND s.estado_venda <> 'pago';
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(it.unidades, 0), 1)), 0)::int,
+         COALESCE(SUM(s.total_amount), 0)::numeric(12,2)
+    INTO v_por_validar, v_val_validar
+  FROM public.sales s
+  LEFT JOIN LATERAL (
+    SELECT SUM(si.quantity)::int AS unidades FROM public.sale_items si WHERE si.sale_id = s.id
+  ) it ON TRUE
+  WHERE s.seller_id = p_seller AND s.status <> 'cancelled'
+    AND s.estado_venda = 'pendente_validacao';
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(it.unidades, 0), 1)), 0)::int,
+         COALESCE(SUM(s.total_amount), 0)::numeric(12,2)
+    INTO v_rejeitadas, v_val_rejeit
+  FROM public.sales s
+  LEFT JOIN LATERAL (
+    SELECT SUM(si.quantity)::int AS unidades FROM public.sale_items si WHERE si.sale_id = s.id
+  ) it ON TRUE
+  WHERE s.seller_id = p_seller AND s.estado_venda = 'rejeitada';
+
+  SELECT COALESCE(SUM(c.amount), 0)::numeric(12,2) INTO v_ganho
+  FROM public.sale_commissions c
+  JOIN public.sales s ON s.id = c.sale_id
+  WHERE c.seller_id = p_seller AND c.status <> 'cancelled'
+    AND s.status = 'completed' AND s.estado_venda = 'pago';
+
+  SELECT COALESCE(SUM(c.amount), 0)::numeric(12,2) INTO v_por_pagar
+  FROM public.sale_commissions c
+  JOIN public.vendas_validadas s ON s.id = c.sale_id
+  WHERE c.seller_id = p_seller AND c.status <> 'cancelled'
+    AND s.status = 'completed' AND s.estado_venda <> 'pago';
+
+  -- Parcerias: comissão nascida de dinheiro que a empresa já pagou.
+  SELECT COALESCE(SUM(s.comissao_valor), 0)::numeric(12,2)
+    INTO v_parc
+  FROM public.solicitacoes_empresariais s
+  WHERE s.seller_id = p_seller
+    AND s.comissao_estado IN ('pendente', 'paga');
+
+  SELECT COALESCE(SUM(s.comissao_valor), 0)::numeric(12,2)
+    INTO v_parc_paga
+  FROM public.solicitacoes_empresariais s
+  WHERE s.seller_id = p_seller AND s.comissao_estado = 'paga';
+
+  SELECT COALESCE(SUM(p.amount), 0)::numeric(12,2) INTO v_pago
+  FROM public.commission_payouts p WHERE p.seller_id = p_seller;
+
+  SELECT COALESCE(SUM(p.amount), 0)::numeric(12,2) INTO v_despesas
+  FROM public.commission_payouts p
+  WHERE p.seller_id = p_seller AND p.method = 'despesa_empresa';
+
+  SELECT COALESCE(SUM(l.valor), 0)::numeric(12,2) INTO v_reservado
+  FROM public.levantamentos l
+  WHERE l.seller_id = p_seller AND l.estado IN ('pendente', 'aprovado', 'em_processamento');
+
+  SELECT COALESCE(SUM(GREATEST(COALESCE(it.unidades, 0), 1)), 0)::int,
+         COALESCE(SUM(s.total_amount), 0)::numeric(12,2)
+    INTO v_ciclo_qtd, v_ciclo_val
+  FROM public.vendas_validadas s
+  LEFT JOIN LATERAL (
+    SELECT SUM(si.quantity)::int AS unidades FROM public.sale_items si WHERE si.sale_id = s.id
+  ) it ON TRUE
+  WHERE s.seller_id = p_seller AND s.status = 'completed'
+    AND s.created_at >= public.periodo_inicio() AND s.created_at < public.periodo_inicio() + interval '1 month';
+
+  SELECT COALESCE(SUM(c.amount), 0)::numeric(12,2) INTO v_ciclo_com
+  FROM public.sale_commissions c
+  JOIN public.vendas_validadas s ON s.id = c.sale_id
+  WHERE c.seller_id = p_seller AND c.status <> 'cancelled'
+    AND s.created_at >= public.periodo_inicio() AND s.created_at < public.periodo_inicio() + interval '1 month';
+
+  SELECT COALESCE(SUM(s.comissao_valor), 0)::numeric(12,2) INTO v_parc_ciclo
+  FROM public.solicitacoes_empresariais s
+  WHERE s.seller_id = p_seller
+    AND s.comissao_estado IN ('pendente', 'paga')
+    AND s.pago_em >= public.periodo_inicio()
+    AND s.pago_em < public.periodo_inicio() + interval '1 month';
+
+  v_ganho      := v_ganho + v_parc;
+  v_total      := v_ganho + v_por_pagar;
+  v_contab     := GREATEST(v_ganho - v_pago, 0);
+  v_disponivel := GREATEST(v_contab - v_reservado, 0);
+
+  IF v_validas < v_minimo THEN
+    v_situacao := 'faltam_vendas';
+  ELSIF v_disponivel <= 0 THEN
+    v_situacao := CASE WHEN v_por_pagar > 0 THEN 'pagamentos_pendentes' ELSE 'sem_saldo' END;
+  ELSE
+    v_situacao := 'elegivel';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'seller_id', p_seller,
+    'vendas_validas', v_validas, 'vendas_pagas', v_pagas,
+    'vendas_pendentes', v_pendentes, 'vendas_registadas', v_operacoes,
+    'vendas_minimas', v_minimo, 'vendas_faltam', GREATEST(v_minimo - v_validas, 0),
+    'valor_pendente', v_valor_pend,
+    'vendas_por_validar', v_por_validar, 'valor_por_validar', v_val_validar,
+    'vendas_rejeitadas', v_rejeitadas, 'valor_rejeitado', v_val_rejeit,
+    'habilitado', v_validas >= v_minimo,
+    'pode_levantar', (v_validas >= v_minimo AND v_disponivel > 0),
+    'situacao', v_situacao, 'tem_pendentes', (v_por_pagar > 0),
+    'total_ganho', v_total, 'saldo_contabilistico', v_contab,
+    'comissoes_ganhas', v_ganho, 'comissoes_pendentes', v_por_pagar,
+    'total_pago', v_pago, 'pago_em_despesas', v_despesas,
+    'reservado', v_reservado, 'disponivel', v_disponivel,
+    'taxa', public.taxa_comissao_efetiva(p_seller),
+    'comissoes_parcerias', v_parc,
+    'comissoes_parcerias_pagas', v_parc_paga,
+    'comissoes_parcerias_ciclo', v_parc_ciclo,
+    'ciclo_inicio', public.periodo_inicio()::date,
+    'ciclo_fim', public.periodo_fim(public.periodo_inicio()::date),
+    'vendas_ciclo', v_ciclo_qtd, 'valor_ciclo', v_ciclo_val,
+    'comissao_ciclo', v_ciclo_com + v_parc_ciclo,
+    'ciclo_renovado', public.ciclo_renovacao_ativa(CURRENT_DATE)
+  );
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 11. A FILA DA GESTÃO MOSTRA O ESCALÃO DE CADA VENDA
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.vendas_gestao(
+  p_estado  text DEFAULT NULL,
+  p_seller  uuid DEFAULT NULL,
+  p_limite  int  DEFAULT 200
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_prov uuid := CASE WHEN public.is_national() THEN NULL ELSE public.my_province() END;
+  v_lim  int  := LEAST(GREATEST(COALESCE(p_limite, 200), 1), 1000);
+  v_est  text := CASE
+    WHEN p_estado IN ('por_validar', 'pendente_validacao', 'validada',
+                      'pendente_pagamento', 'pago', 'rejeitada',
+                      'pendente', 'pagas') THEN p_estado
+    ELSE NULL END;
+  v_out  jsonb;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão vê as vendas da rede' USING ERRCODE = '42501';
+  END IF;
+
+  WITH base AS (
+    SELECT s.id, s.reference, s.total_amount, s.payment_status, s.status,
+           s.estado_venda, s.created_at, s.payment_method,
+           s.payment_confirmed_at, s.validada_em, s.rejeitada_em,
+           s.motivo_rejeicao, s.seller_id,
+           s.taxa_comissao_manual,
+           COALESCE(c.rate, public.taxa_comissao_efetiva_em(s.seller_id, s.created_at)) AS taxa,
+           COALESCE(c.amount, 0) AS comissao,
+           COALESCE(c.status::text, 'sem comissão') AS comissao_status,
+           c.escalao, COALESCE(c.unidades, 0) AS unidades, c.detalhe,
+           p.full_name  AS seller_nome,
+           p.phone      AS seller_telefone,
+           cb.full_name AS confirmado_por,
+           vb.full_name AS validada_por,
+           rj.full_name AS rejeitada_por,
+           COALESCE(s.provincia_id, p.provincia_id) AS prov,
+           (SELECT count(*) FROM public.sale_items si WHERE si.sale_id = s.id) AS linhas,
+           (SELECT count(*) FROM public.sale_events ev WHERE ev.sale_id = s.id) AS eventos
+    FROM public.sales s
+    JOIN public.profiles p ON p.id = s.seller_id
+    LEFT JOIN public.sale_commissions c ON c.sale_id = s.id
+    LEFT JOIN public.profiles cb ON cb.id = s.payment_confirmed_by
+    LEFT JOIN public.profiles vb ON vb.id = s.validada_por
+    LEFT JOIN public.profiles rj ON rj.id = s.rejeitada_por
+    WHERE (v_prov IS NULL OR COALESCE(s.provincia_id, p.provincia_id) = v_prov)
+      AND (p_seller IS NULL OR s.seller_id = p_seller)
+  ),
+  filtrado AS (
+    SELECT * FROM base
+    WHERE v_est IS NULL
+       OR (v_est IN ('por_validar', 'pendente_validacao') AND estado_venda = 'pendente_validacao')
+       OR (v_est = 'validada' AND estado_venda = 'validada')
+       OR (v_est = 'pendente_pagamento' AND estado_venda = 'pendente_pagamento')
+       OR (v_est IN ('pago', 'pagas') AND estado_venda = 'pago')
+       OR (v_est = 'rejeitada' AND estado_venda = 'rejeitada')
+       OR (v_est = 'pendente' AND estado_venda IN ('validada', 'pendente_pagamento'))
+  )
+  SELECT jsonb_build_object(
+    'scope', CASE WHEN v_prov IS NULL THEN 'nacional' ELSE 'provincial' END,
+    'totais', jsonb_build_object(
+      'vendas', (SELECT count(*) FROM base),
+      'valor', (SELECT COALESCE(SUM(total_amount), 0) FROM base),
+      'por_validar', (SELECT count(*) FROM base WHERE estado_venda = 'pendente_validacao'),
+      'valor_por_validar', (SELECT COALESCE(SUM(total_amount), 0) FROM base WHERE estado_venda = 'pendente_validacao'),
+      'validadas', (SELECT count(*) FROM base WHERE estado_venda = 'validada'),
+      'valor_validada', (SELECT COALESCE(SUM(total_amount), 0) FROM base WHERE estado_venda = 'validada'),
+      'pendentes', (SELECT count(*) FROM base WHERE estado_venda IN ('validada', 'pendente_pagamento')),
+      'valor_pendente', (SELECT COALESCE(SUM(total_amount), 0) FROM base WHERE estado_venda IN ('validada', 'pendente_pagamento')),
+      'pagas', (SELECT count(*) FROM base WHERE estado_venda = 'pago'),
+      'valor_pago', (SELECT COALESCE(SUM(total_amount), 0) FROM base WHERE estado_venda = 'pago'),
+      'rejeitadas', (SELECT count(*) FROM base WHERE estado_venda = 'rejeitada')
+    ),
+    'linhas', COALESCE((
+      SELECT jsonb_agg(t ORDER BY t.created_at DESC)
+      FROM (
+        SELECT id, reference, total_amount, payment_status::text AS payment_status,
+               status::text AS status, estado_venda, created_at, payment_method,
+               payment_confirmed_at, validada_em, rejeitada_em, motivo_rejeicao,
+               seller_id, seller_nome, seller_telefone,
+               confirmado_por, validada_por, rejeitada_por, linhas, eventos,
+               taxa_comissao_manual, taxa, comissao, comissao_status,
+               escalao, unidades, detalhe
+        FROM filtrado ORDER BY created_at DESC LIMIT v_lim
+      ) t
+    ), '[]'::jsonb)
+  ) INTO v_out;
+
+  RETURN v_out;
+END;
+$$;
+
+
+-- -----------------------------------------------------------------------------
+-- 12. PERMISSÕES
+-- -----------------------------------------------------------------------------
+GRANT SELECT ON public.comissao_escaloes            TO authenticated;
+GRANT SELECT ON public.solicitacoes_empresariais    TO authenticated;
+
+GRANT EXECUTE ON FUNCTION public.ciclo_dia_inicio(date)              TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.ciclo_corte()                       TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.escalao_provincia(uuid)             TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.escaloes_comissao(uuid)             TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.taxa_escalao(uuid, int)             TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.escalao_de(uuid, int)               TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.comissao_marginal(uuid, int, jsonb) TO authenticated;
+-- `recalcular_comissoes_ciclo` escreve comissões e não tem guarda de papel:
+-- fica fechada ao cliente. Chamam-na o gatilho (dono) e
+-- `recalcular_escaloes_do_ciclo`, que já exige gestão.
+REVOKE ALL ON FUNCTION public.recalcular_comissoes_ciclo(uuid, date) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.definir_escaloes(uuid, jsonb)       TO authenticated;
+GRANT EXECUTE ON FUNCTION public.recalcular_escaloes_do_ciclo(uuid)  TO authenticated;
+GRANT EXECUTE ON FUNCTION public.premio_unidades_min()               TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.definir_limiar_premio(int)          TO authenticated;
+GRANT EXECUTE ON FUNCTION public.minha_produtividade(uuid)           TO authenticated;
+GRANT EXECUTE ON FUNCTION public.produtividade_gestao(uuid)          TO authenticated;
+GRANT EXECUTE ON FUNCTION public.generate_solicitacao_reference()    TO authenticated;
+GRANT EXECUTE ON FUNCTION public.registar_solicitacao_empresarial(text, text, numeric, text, text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.decidir_solicitacao_empresarial(uuid, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.confirmar_pagamento_solicitacao(uuid, numeric)    TO authenticated;
+GRANT EXECUTE ON FUNCTION public.minhas_parcerias()                  TO authenticated;
+GRANT EXECUTE ON FUNCTION public.solicitacoes_gestao(text)           TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenticated;

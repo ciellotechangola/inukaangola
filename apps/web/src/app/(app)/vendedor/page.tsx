@@ -22,6 +22,8 @@ import { normalizarResumo } from "@/lib/levantamentos";
 import { normalizarSaldo } from "@/lib/vendas";
 import { normalizarMeusPremios, type MeusPremios } from "@/lib/premios";
 import { GraficoEvolucao, ProgressoMeta } from "@/components/Graficos";
+import ProdutividadeCiclo from "@/components/comissoes/ProdutividadeCiclo";
+import { normalizarProdutividade } from "@/lib/produtividade";
 import DadosPessoais from "./DadosPessoais";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +54,7 @@ export default async function SellerDashboardPage() {
     tarefasRes,
     saldoRes,
     premiosRes,
+    produtividadeRes,
   ] = await Promise.all([
     supabase.rpc("colaborador_painel"),
     supabase.rpc("taxa_comissao"),
@@ -75,6 +78,9 @@ export default async function SellerDashboardPage() {
     // Prémios: só o contador serve nesta página (o selo da aba). A lista vive
     // em `/vendedor/premios`. Sem a 0038 a chamada falha e o selo não aparece.
     supabase.rpc("meus_premios"),
+    // Escalões do ciclo (0044). Sem a migração o cartão não aparece — e o
+    // resto da página continua a abrir.
+    supabase.rpc("minha_produtividade", { p_seller: profile.id }),
   ]);
 
   const taxa = normalizarTaxa(taxaBruta);
@@ -86,6 +92,11 @@ export default async function SellerDashboardPage() {
   const premios: MeusPremios | null = premiosRes.error
     ? null
     : normalizarMeusPremios(premiosRes.data);
+  // Se a 0044 ainda não estiver aplicada, o cartão desaparece em vez de
+  // mostrar zeros que parecem dados.
+  const produtividade = produtividadeRes.error
+    ? null
+    : normalizarProdutividade(produtividadeRes.data);
 
   if (error) {
     return (
@@ -169,6 +180,12 @@ export default async function SellerDashboardPage() {
       <div className="mb-4">
         <TaxaAoVivo inicial={taxa} />
       </div>
+
+      {produtividade && (
+        <div className="mb-4">
+          <ProdutividadeCiclo dados={produtividade} />
+        </div>
+      )}
 
       {/* O que a gestão pediu. Fica acima dos gráficos: uma tarefa com prazo é
           para hoje, o histórico já esperou até aqui. */}
@@ -308,6 +325,11 @@ export default async function SellerDashboardPage() {
           }
         />
         <Acao href="/vendedor/clientes" titulo="Meus clientes" descricao="Gerir associações" />
+        <Acao
+          href="/vendedor/parcerias"
+          titulo="Parcerias"
+          descricao="Empresas e contratos (15%)"
+        />
         <Acao href="/vendedor/encomendas" titulo="Encomendas" descricao="Pedidos da carteira" />
         <Acao href="/cliente/conversas" titulo="Mensagens" descricao="Falar com clientes" />
         <Acao href="/vendedor/comunicados" titulo="Feed Inuka" descricao="Avisos da gestão" />
@@ -375,7 +397,7 @@ export default async function SellerDashboardPage() {
                   taxa.origem === "ciclo"
                     ? "(definida para este ciclo)"
                     : taxa.origem === "ciclo_padrao"
-                      ? "(renovada a 10 %)"
+                      ? "(escalão do ciclo)"
                       : taxa.origem === "pessoal"
                         ? "(pessoal)"
                         : taxa.origem === "loja"

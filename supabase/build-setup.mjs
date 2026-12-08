@@ -7,7 +7,7 @@
  *
  *   node supabase/build-setup.mjs
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,15 +58,22 @@ const PARTES = [
   { ficheiro: "migrations/0041_preco_editavel_por_quem_vende.sql", titulo: "PREÇO EDITÁVEL POR QUEM VENDE" },
   { ficheiro: "migrations/0042_validacao_das_vendas.sql", titulo: "VALIDAÇÃO DA VENDA PELA GESTÃO" },
   { ficheiro: "migrations/0043_ciclo_mensal_e_taxa_por_venda.sql", titulo: "CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA" },
+  { ficheiro: "migrations/0044_modelo_de_comissoes_por_escaloes.sql", titulo: "MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA" },
 ];
 
 const cabecalho = `-- =============================================================================
 --  INUKA ANGOLA — BASE DE DADOS COMPLETA (SUPABASE)
 -- =============================================================================
 --  COMO USAR
---  1. Abra o Supabase -> SQL Editor -> New query
---  2. Cole TODO este ficheiro
---  3. Clique em RUN
+--  A) CONEXÃO DIRECTA (recomendado para base nova ou reconstrução)
+--     psql "$DATABASE_URL" -f SETUP_COMPLETO.sql
+--
+--  B) SQL EDITOR DO SUPABASE
+--     Este ficheiro tem ~1,2 MB e o editor recusa acima de ~1 MB
+--     («Query is too large»). Nesse caso use os ficheiros de
+--     supabase/setup/parte-01.sql … parte-0N.sql, POR ORDEM.
+--     Cada parte é um conjunto inteiro de migrações: pode correr uma de
+--     cada vez, sem deixar SQL a meio.
 --
 --  É idempotente: pode voltar a executar sem apagar dados.
 --
@@ -101,3 +108,91 @@ writeFileSync(resolve(ROOT, "SETUP_COMPLETO.sql"), saida, "utf8");
 console.log(
   `SETUP_COMPLETO.sql gerado: ${PARTES.length} partes, ${saida.split("\n").length} linhas`
 );
+
+/* ---------------------------------------------------------------------------
+ * PARTES PARA O SQL EDITOR
+ * ---------------------------------------------------------------------------
+ * O SQL Editor do Supabase recusa queries muito grandes («Query is too
+ * large»). 1,2 MB não passa. Aqui o mesmo SQL é cortado em blocos por
+ * fronteiras de migração — nunca a meio de uma função — para que cada
+ * ficheiro possa ser colado e corrido sozinho.
+ *
+ * 350 KB é folgado: fica bem abaixo do limite e continua a caber num
+ * copiar-colar confortável.
+ * ------------------------------------------------------------------------- */
+const LIMITE_PARTE = 350 * 1024;
+const PASTA = resolve(ROOT, "setup");
+
+const tamanhos = PARTES.map((p) => Buffer.byteLength(readFileSync(resolve(ROOT, p.ficheiro), "utf8")));
+
+const grupos = [];
+let actual = [];
+let bytes = 0;
+
+PARTES.forEach((p, i) => {
+  // +2 KB de margem para o cabeçalho que cada parte leva.
+  if (actual.length > 0 && bytes + tamanhos[i] > LIMITE_PARTE) {
+    grupos.push(actual);
+    actual = [];
+    bytes = 0;
+  }
+  actual.push(i);
+  bytes += tamanhos[i];
+});
+if (actual.length > 0) grupos.push(actual);
+
+mkdirSync(PASTA, { recursive: true });
+
+// Limpa partes de uma geração anterior (o número de partes pode diminuir).
+for (const f of readdirSync(PASTA)) {
+  if (/^parte-\d+\.sql$/.test(f)) rmSync(resolve(PASTA, f));
+}
+
+grupos.forEach((indices, g) => {
+  const numero = String(g + 1).padStart(2, "0");
+  const total = grupos.length;
+  const primeira = PARTES[indices[0]];
+  const ultima = PARTES[indices[indices.length - 1]];
+
+  const cab = `-- =============================================================================
+--  INUKA ANGOLA — BASE DE DADOS · PARTE ${numero} DE ${String(total).padStart(2, "0")}
+-- =============================================================================
+--  COMO USAR
+--  1. Supabase -> SQL Editor -> New query
+--  2. Cole TODO este ficheiro
+--  3. RUN
+--  4. Só depois de terminar sem erros, avance para a parte seguinte.
+--
+--  APLICAR POR ORDEM. Este ficheiro cobre:
+--     ${primeira.titulo}
+--     … até …
+--     ${ultima.titulo}
+--
+--  É idempotente: repetir uma parte não estraga nada.
+--
+--  Gerado por supabase/build-setup.mjs — não editar à mão.
+-- =============================================================================
+`;
+
+  const corpo = indices
+    .map((i) => {
+      const p = PARTES[i];
+      const sql = readFileSync(resolve(ROOT, p.ficheiro), "utf8").trimEnd();
+      return [
+        "",
+        "",
+        "-- ###########################################################################",
+        `-- ##  ${p.titulo}`,
+        "-- ###########################################################################",
+        "",
+        sql,
+      ].join("\n");
+    })
+    .join("\n");
+
+  const ficheiro = resolve(PASTA, `parte-${numero}.sql`);
+  writeFileSync(ficheiro, cab + corpo + "\n", "utf8");
+
+  const kb = Math.round(Buffer.byteLength(cab + corpo) / 1024);
+  console.log(`  setup/parte-${numero}.sql — ${kb} KB (${indices.length} migrações)`);
+});

@@ -52,11 +52,19 @@ export default function TaxaAoVivo({ inicial }: { inicial: TaxaComissao }) {
         <Percent className="h-4 w-4" />
         <span className="font-medium">{formatarTaxa(taxa.efetiva)}</span>
       </span>
-      <span className="text-[#A3A3A3]">por venda</span>
+      <span className="text-[#A3A3A3]">
+        {taxa.origem === "ciclo_padrao" ? "na próxima unidade" : "por venda"}
+      </span>
       <span className="text-xs text-[#525252]">
         {taxa.origem === "pessoal"
           ? `taxa pessoal · a empresa paga ${formatarTaxa(taxa.global)}`
-          : "taxa da empresa, igual para toda a equipa"}
+          : taxa.origem === "ciclo"
+            ? "taxa definida pela gestão para este ciclo"
+            : taxa.origem === "ciclo_padrao"
+              ? "escalão do ciclo · sobe com as unidades confirmadas"
+              : taxa.origem === "loja"
+                ? "venda ao balcão não tem comissão"
+                : "taxa da empresa, igual para toda a equipa"}
       </span>
       {mudou && (
         <span className="rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#FFD76A]">

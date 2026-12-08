@@ -104,14 +104,15 @@ const resumo = async (seller = SELLER) =>
 console.log("\n--- 1. o ciclo começa ao dia 8 e o corte é o ciclo seguinte ---");
 const cfg = await um(`SELECT value FROM public.platform_settings WHERE key = 'ciclo_mensal'`);
 check("1. a configuração existe", !!cfg, JSON.stringify(cfg));
-check("1. o dia é 8", num(cfg.value.dia_inicio) === 8, String(cfg.value.dia_inicio));
+check("1. o dia é 5 (o antigo, 8, fica guardado)", num(cfg.value.dia_inicio) === 5 && num(cfg.value.dia_inicio_antes) === 8, JSON.stringify(cfg.value));
 check("1. a taxa padrão é 10%", num(cfg.value.taxa_padrao) === 0.10, String(cfg.value.taxa_padrao));
 
 const ini = (d) => um(`SELECT public.ciclo_inicio('${d}'::date)::text AS r`).then((x) => x.r);
 check("1. 7 de Dezembro pertence ao ciclo de 8 de Novembro", (await ini("2026-12-07")) === "2026-11-08", await ini("2026-12-07"));
 check("1. 8 de Dezembro abre o ciclo", (await ini("2026-12-08")) === "2026-12-08", await ini("2026-12-08"));
-check("1. 7 de Janeiro ainda é o ciclo de Dezembro", (await ini("2027-01-07")) === "2026-12-08", await ini("2027-01-07"));
-check("1. 8 de Janeiro abre o ciclo seguinte", (await ini("2027-01-08")) === "2027-01-08", await ini("2027-01-08"));
+check("1. 4 de Janeiro ainda é o ciclo de Dezembro", (await ini("2027-01-04")) === "2026-12-08", await ini("2027-01-04"));
+check("1. 5 de Janeiro abre o primeiro ciclo do dia 5", (await ini("2027-01-05")) === "2027-01-05", await ini("2027-01-05"));
+check("1. e o ciclo do dia 5 vai até 4 de Fevereiro", (await um(`SELECT public.ciclo_fim('2027-01-05'::date)::text AS r`)).r === "2027-02-04");
 check("1. o fim do ciclo é véspera do dia 8", (await um(`SELECT public.ciclo_fim('2026-12-08'::date)::text AS r`)).r === "2027-01-07");
 
 const corte = await um(`SELECT value->>'renovar_a_partir' AS r FROM public.platform_settings WHERE key='ciclo_mensal'`);
@@ -177,7 +178,10 @@ check("5. a resposta diz que é manual", editado.ok?.manual === true);
 check("5. a comissão recalculada é 6.000", num((await comissao(v1)).amount) === 6000, JSON.stringify(await comissao(v1)));
 check("5. a taxa da venda é 30%", num((await comissao(v1)).rate) === 0.30);
 const saldo1 = await resumo();
-check("5. o saldo acompanha (2.500 + 1.000 + 6.000)", num(saldo1.total_ganho) === 9500, String(saldo1.total_ganho));
+// A taxa de ciclo de 15% (passo 4) manda em TODAS as vendas do ciclo — é isso
+// que a torna uma regra do mês e não um retoque de uma venda. A antiga desce
+// de 2.500 para 1.500, a nova fica em 1.000 e a editada em 6.000.
+check("5. o saldo acompanha (1.500 + 1.000 + 6.000)", num(saldo1.total_ganho) === 8500, String(saldo1.total_ganho));
 
 const outra = await vender(SELLER, 1, "2026-12-09T11:00:00Z");
 await validar(outra);
