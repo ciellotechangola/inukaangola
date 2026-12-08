@@ -39,19 +39,96 @@ ALTER TABLE public.sync_operations      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_settings    ENABLE ROW LEVEL SECURITY;
 
--- Remove políticas anteriores para permitir reexecução
-DO $$
-DECLARE
-  p record;
-BEGIN
-  FOR p IN
-    SELECT schemaname, tablename, policyname
-    FROM pg_policies
-    WHERE schemaname = 'public'
-  LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
-  END LOOP;
-END $$;
+-- Remove as políticas que ESTE ficheiro cria, para permitir reexecução.
+--
+-- Não se apaga nada em bloco, de propósito: um ciclo que fizesse DROP a
+-- todas as políticas do esquema `public` apagava também as das migrações
+-- seguintes (0021, 0023, 0025, 0026, 0034…). Com RLS ligado e sem política
+-- a tabela devolve zero linhas a toda a gente — parece perda de dados, mas
+-- os dados continuam lá, só ficam escondidos. Foi exactamente o que
+-- aconteceu aos pedidos de revendedor.
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
+DROP POLICY IF EXISTS profiles_insert_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
+DROP POLICY IF EXISTS user_roles_select ON public.user_roles;
+DROP POLICY IF EXISTS user_roles_manager_write ON public.user_roles;
+DROP POLICY IF EXISTS seller_profiles_select ON public.seller_profiles;
+DROP POLICY IF EXISTS seller_profiles_manager_write ON public.seller_profiles;
+DROP POLICY IF EXISTS categories_public_read ON public.categories;
+DROP POLICY IF EXISTS categories_manager_write ON public.categories;
+DROP POLICY IF EXISTS products_public_read ON public.products;
+DROP POLICY IF EXISTS products_manager_write ON public.products;
+DROP POLICY IF EXISTS product_images_public_read ON public.product_images;
+DROP POLICY IF EXISTS product_images_manager_write ON public.product_images;
+DROP POLICY IF EXISTS inventory_read ON public.inventory;
+DROP POLICY IF EXISTS inventory_manager_write ON public.inventory;
+DROP POLICY IF EXISTS inventory_movements_read ON public.inventory_movements;
+DROP POLICY IF EXISTS inventory_movements_manager_write ON public.inventory_movements;
+DROP POLICY IF EXISTS seller_products_select ON public.seller_products;
+DROP POLICY IF EXISTS seller_products_manager_write ON public.seller_products;
+DROP POLICY IF EXISTS favorites_owner ON public.favorites;
+DROP POLICY IF EXISTS carts_owner ON public.carts;
+DROP POLICY IF EXISTS cart_items_owner ON public.cart_items;
+DROP POLICY IF EXISTS orders_select ON public.orders;
+DROP POLICY IF EXISTS orders_insert_customer ON public.orders;
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+DROP POLICY IF EXISTS order_items_select ON public.order_items;
+DROP POLICY IF EXISTS order_items_insert_owner ON public.order_items;
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
+DROP POLICY IF EXISTS reservations_insert_customer ON public.reservations;
+DROP POLICY IF EXISTS reservations_update ON public.reservations;
+DROP POLICY IF EXISTS reservation_items_select ON public.reservation_items;
+DROP POLICY IF EXISTS reservation_items_insert ON public.reservation_items;
+DROP POLICY IF EXISTS sales_select ON public.sales;
+DROP POLICY IF EXISTS sales_insert_seller ON public.sales;
+DROP POLICY IF EXISTS sales_update_manager ON public.sales;
+DROP POLICY IF EXISTS sale_items_select ON public.sale_items;
+DROP POLICY IF EXISTS sale_items_insert ON public.sale_items;
+DROP POLICY IF EXISTS seller_customers_select ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_insert_seller ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_manager_write ON public.seller_customers;
+DROP POLICY IF EXISTS discount_requests_select ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_insert_customer ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_update_manager ON public.discount_requests;
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+DROP POLICY IF EXISTS conversations_insert ON public.conversations;
+DROP POLICY IF EXISTS conversations_update ON public.conversations;
+DROP POLICY IF EXISTS conversation_members_select ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_update_self ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_manager_write ON public.conversation_members;
+DROP POLICY IF EXISTS messages_select ON public.messages;
+DROP POLICY IF EXISTS messages_insert ON public.messages;
+DROP POLICY IF EXISTS messages_update_sender ON public.messages;
+DROP POLICY IF EXISTS messages_delete_sender ON public.messages;
+DROP POLICY IF EXISTS message_attachments_select ON public.message_attachments;
+DROP POLICY IF EXISTS message_attachments_insert ON public.message_attachments;
+DROP POLICY IF EXISTS groups_select ON public.groups;
+DROP POLICY IF EXISTS groups_manager_write ON public.groups;
+DROP POLICY IF EXISTS posts_select ON public.posts;
+DROP POLICY IF EXISTS posts_manager_write ON public.posts;
+DROP POLICY IF EXISTS post_attachments_select ON public.post_attachments;
+DROP POLICY IF EXISTS post_attachments_manager_write ON public.post_attachments;
+DROP POLICY IF EXISTS post_reads_owner ON public.post_reads;
+DROP POLICY IF EXISTS post_comments_select ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_insert ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_delete ON public.post_comments;
+DROP POLICY IF EXISTS notifications_owner ON public.notifications;
+DROP POLICY IF EXISTS sync_operations_owner ON public.sync_operations;
+DROP POLICY IF EXISTS audit_logs_manager_read ON public.audit_logs;
+DROP POLICY IF EXISTS platform_settings_read ON public.platform_settings;
+DROP POLICY IF EXISTS platform_settings_manager_write ON public.platform_settings;
+DROP POLICY IF EXISTS "inuka_product_images_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_product_images_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
 
 -- -----------------------------------------------------------------------------
 -- PERFIS

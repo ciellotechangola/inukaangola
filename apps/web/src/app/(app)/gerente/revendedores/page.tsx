@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { listarProvincias } from "@/lib/provincias";
+import { diagnosticoRls } from "@/lib/diagnostico-rls";
+import AvisoVisibilidade from "@/components/gerente/AvisoVisibilidade";
 import GestaoRevendedores from "./GestaoRevendedores";
 
 export const dynamic = "force-dynamic";
@@ -157,7 +159,7 @@ export default async function RevendedoresPage() {
 
   const supabase = await createClientServer();
 
-  const [provincias, candidaturasRes, revendedoresRes, pedidosRes, produtosRes, catalogoRes, configRes] =
+  const [provincias, candidaturasRes, revendedoresRes, pedidosRes, produtosRes, catalogoRes, configRes, diag] =
     await Promise.all([
       listarProvincias(supabase),
       supabase
@@ -195,12 +197,26 @@ export default async function RevendedoresPage() {
         .select("value")
         .eq("key", "revenda_desconto")
         .maybeSingle(),
+      diagnosticoRls(),
     ]);
 
   const emFalta = [
     candidaturasRes.error?.message,
     revendedoresRes.error?.message,
   ].some((m) => /PGRST205|PGRST202|PGRST204|42703|does not exist/i.test(m ?? ""));
+
+  /**
+   * Uma consulta que falha não pode parecer «não há registos».
+   *
+   * Era exactamente isto que escondia o problema: a consulta dos pedidos
+   * devolvia erro, o erro não era mostrado em lado nenhum, e a lista ficava a
+   * zero — indistinguível de uma base sem pedidos.
+   */
+  const errosConsultas = [
+    { rotulo: "Candidaturas", erro: candidaturasRes.error },
+    { rotulo: "Revendedores", erro: revendedoresRes.error },
+    { rotulo: "Pedidos de grosso", erro: pedidosRes.error },
+  ].filter((e) => e.erro && !/PGRST205|PGRST202|PGRST204|42703|does not exist/i.test(e.erro.message));
 
   const candidaturas: CandidaturaRev[] = ((candidaturasRes.data ?? []) as unknown as CandidaturaBruta[]).map(
     (c) => ({
@@ -396,6 +412,26 @@ export default async function RevendedoresPage() {
           Falta aplicar a migração 0026/0027 — cole <code>supabase/PATCH_REVENDEDORES.sql</code> e
           depois <code>supabase/PATCH_CANDIDATURAS_DETALHE.sql</code> no SQL Editor do Supabase. Até
           lá esta página fica vazia.
+        </div>
+      )}
+
+      {/* Dados escondidos pelo RLS: a lista a zero não é «não há dados». */}
+      <AvisoVisibilidade diag={diag} />
+
+      {errosConsultas.length > 0 && (
+        <div className="mb-6 rounded-xl border border-[#7A2E2E] bg-[#2A1010] p-4 text-sm text-[#F87171]">
+          <p className="font-medium">Não foi possível carregar tudo o que esta página mostra.</p>
+          <p className="mt-1 text-xs text-[#E5E5E5]">
+            As listas abaixo podem estar incompletas. Isto não significa que os registos não
+            existam.
+          </p>
+          <ul className="mt-3 space-y-1 text-xs">
+            {errosConsultas.map((e) => (
+              <li key={e.rotulo}>
+                <span className="text-[#F5F5F5]">{e.rotulo}:</span> {e.erro?.message}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

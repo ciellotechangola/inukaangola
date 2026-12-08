@@ -124,6 +124,7 @@ Depois do primeiro deploy, colar os patches SQL que faltarem (ver
 | `npm run test:mobile` | 13 testes do cliente Flutter |
 | `npm run test:all` | toda a suite (exceto mobile) |
 | `npm run setup:sql` | regenera `SETUP_COMPLETO.sql` **e** as partes para o SQL Editor (`supabase/setup/`) |
+| `node supabase/build-reparar-rls.mjs` | regenera `supabase/REPARAR_RLS.sql` (só políticas, nunca dados) |
 
 `test:live`, `test:crud` e `test:web` **arrancam o servidor web sozinhos** se ele
 não estiver a responder, e fecham-no no fim. Se já tiver `npm run dev` aberto,
@@ -138,6 +139,7 @@ usam o seu e não lhe tocam (nenhum processo alheio é terminado).
 | `apps/capacitor` | embalagem iOS — gera o `.ipa` no Mac (ver [`docs/IOS.md`](docs/IOS.md)) |
 | `supabase/SETUP_COMPLETO.sql` | base de dados completa (~1,2 MB). Para ligação directa (`psql`), não para o SQL Editor |
 | `supabase/setup/parte-01.sql` … | a mesma base cortada em 4 ficheiros de ~340 KB, **por ordem**, para o SQL Editor |
+| `supabase/REPARAR_RLS.sql` | repõe **só** as políticas de acesso. Serve quando uma lista aparece a zero mas os dados existem — ver [`docs/VISIBILIDADE_RLS.md`](docs/VISIBILIDADE_RLS.md) |
 | `supabase/migrations` | as 7 partes do SQL, separadas |
 | `supabase/PATCH_APLICAR_TUDO.sql` | **o ficheiro a colar**: correções + designer numa só execução |
 | `supabase/PATCH_designer.sql` | só o designer, para colar sobre uma base já criada |

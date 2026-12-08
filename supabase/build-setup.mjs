@@ -59,6 +59,7 @@ const PARTES = [
   { ficheiro: "migrations/0042_validacao_das_vendas.sql", titulo: "VALIDAÇÃO DA VENDA PELA GESTÃO" },
   { ficheiro: "migrations/0043_ciclo_mensal_e_taxa_por_venda.sql", titulo: "CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA" },
   { ficheiro: "migrations/0044_modelo_de_comissoes_por_escaloes.sql", titulo: "MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA" },
+  { ficheiro: "migrations/0045_diagnostico_de_visibilidade.sql", titulo: "DIAGNÓSTICO DE VISIBILIDADE (RLS)" },
 ];
 
 const cabecalho = `-- =============================================================================

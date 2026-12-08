@@ -63,6 +63,7 @@
 --    PARTE 42  VALIDAÇÃO DA VENDA PELA GESTÃO
 --    PARTE 43  CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 --    PARTE 44  MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+--    PARTE 45  DIAGNÓSTICO DE VISIBILIDADE (RLS)
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -70,7 +71,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 44 — ESQUEMA
+-- ##  PARTE 1 de 45 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -891,7 +892,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 44 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 45 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -935,19 +936,96 @@ ALTER TABLE public.sync_operations      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_settings    ENABLE ROW LEVEL SECURITY;
 
--- Remove políticas anteriores para permitir reexecução
-DO $$
-DECLARE
-  p record;
-BEGIN
-  FOR p IN
-    SELECT schemaname, tablename, policyname
-    FROM pg_policies
-    WHERE schemaname = 'public'
-  LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
-  END LOOP;
-END $$;
+-- Remove as políticas que ESTE ficheiro cria, para permitir reexecução.
+--
+-- Não se apaga nada em bloco, de propósito: um ciclo que fizesse DROP a
+-- todas as políticas do esquema `public` apagava também as das migrações
+-- seguintes (0021, 0023, 0025, 0026, 0034…). Com RLS ligado e sem política
+-- a tabela devolve zero linhas a toda a gente — parece perda de dados, mas
+-- os dados continuam lá, só ficam escondidos. Foi exactamente o que
+-- aconteceu aos pedidos de revendedor.
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
+DROP POLICY IF EXISTS profiles_insert_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
+DROP POLICY IF EXISTS user_roles_select ON public.user_roles;
+DROP POLICY IF EXISTS user_roles_manager_write ON public.user_roles;
+DROP POLICY IF EXISTS seller_profiles_select ON public.seller_profiles;
+DROP POLICY IF EXISTS seller_profiles_manager_write ON public.seller_profiles;
+DROP POLICY IF EXISTS categories_public_read ON public.categories;
+DROP POLICY IF EXISTS categories_manager_write ON public.categories;
+DROP POLICY IF EXISTS products_public_read ON public.products;
+DROP POLICY IF EXISTS products_manager_write ON public.products;
+DROP POLICY IF EXISTS product_images_public_read ON public.product_images;
+DROP POLICY IF EXISTS product_images_manager_write ON public.product_images;
+DROP POLICY IF EXISTS inventory_read ON public.inventory;
+DROP POLICY IF EXISTS inventory_manager_write ON public.inventory;
+DROP POLICY IF EXISTS inventory_movements_read ON public.inventory_movements;
+DROP POLICY IF EXISTS inventory_movements_manager_write ON public.inventory_movements;
+DROP POLICY IF EXISTS seller_products_select ON public.seller_products;
+DROP POLICY IF EXISTS seller_products_manager_write ON public.seller_products;
+DROP POLICY IF EXISTS favorites_owner ON public.favorites;
+DROP POLICY IF EXISTS carts_owner ON public.carts;
+DROP POLICY IF EXISTS cart_items_owner ON public.cart_items;
+DROP POLICY IF EXISTS orders_select ON public.orders;
+DROP POLICY IF EXISTS orders_insert_customer ON public.orders;
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+DROP POLICY IF EXISTS order_items_select ON public.order_items;
+DROP POLICY IF EXISTS order_items_insert_owner ON public.order_items;
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
+DROP POLICY IF EXISTS reservations_insert_customer ON public.reservations;
+DROP POLICY IF EXISTS reservations_update ON public.reservations;
+DROP POLICY IF EXISTS reservation_items_select ON public.reservation_items;
+DROP POLICY IF EXISTS reservation_items_insert ON public.reservation_items;
+DROP POLICY IF EXISTS sales_select ON public.sales;
+DROP POLICY IF EXISTS sales_insert_seller ON public.sales;
+DROP POLICY IF EXISTS sales_update_manager ON public.sales;
+DROP POLICY IF EXISTS sale_items_select ON public.sale_items;
+DROP POLICY IF EXISTS sale_items_insert ON public.sale_items;
+DROP POLICY IF EXISTS seller_customers_select ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_insert_seller ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_manager_write ON public.seller_customers;
+DROP POLICY IF EXISTS discount_requests_select ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_insert_customer ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_update_manager ON public.discount_requests;
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+DROP POLICY IF EXISTS conversations_insert ON public.conversations;
+DROP POLICY IF EXISTS conversations_update ON public.conversations;
+DROP POLICY IF EXISTS conversation_members_select ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_update_self ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_manager_write ON public.conversation_members;
+DROP POLICY IF EXISTS messages_select ON public.messages;
+DROP POLICY IF EXISTS messages_insert ON public.messages;
+DROP POLICY IF EXISTS messages_update_sender ON public.messages;
+DROP POLICY IF EXISTS messages_delete_sender ON public.messages;
+DROP POLICY IF EXISTS message_attachments_select ON public.message_attachments;
+DROP POLICY IF EXISTS message_attachments_insert ON public.message_attachments;
+DROP POLICY IF EXISTS groups_select ON public.groups;
+DROP POLICY IF EXISTS groups_manager_write ON public.groups;
+DROP POLICY IF EXISTS posts_select ON public.posts;
+DROP POLICY IF EXISTS posts_manager_write ON public.posts;
+DROP POLICY IF EXISTS post_attachments_select ON public.post_attachments;
+DROP POLICY IF EXISTS post_attachments_manager_write ON public.post_attachments;
+DROP POLICY IF EXISTS post_reads_owner ON public.post_reads;
+DROP POLICY IF EXISTS post_comments_select ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_insert ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_delete ON public.post_comments;
+DROP POLICY IF EXISTS notifications_owner ON public.notifications;
+DROP POLICY IF EXISTS sync_operations_owner ON public.sync_operations;
+DROP POLICY IF EXISTS audit_logs_manager_read ON public.audit_logs;
+DROP POLICY IF EXISTS platform_settings_read ON public.platform_settings;
+DROP POLICY IF EXISTS platform_settings_manager_write ON public.platform_settings;
+DROP POLICY IF EXISTS "inuka_product_images_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_product_images_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
 
 -- -----------------------------------------------------------------------------
 -- PERFIS
@@ -1581,7 +1659,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 44 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 45 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3020,7 +3098,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 44 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 45 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3829,7 +3907,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 44 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 45 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5780,7 +5858,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 44 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 45 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7195,7 +7273,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 44 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 45 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8278,7 +8356,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 44 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 45 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -8918,7 +8996,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 44 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 45 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9289,7 +9367,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 44 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 45 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9595,7 +9673,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 44 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 45 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9930,7 +10008,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 44 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 45 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9982,7 +10060,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 44 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 45 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11039,7 +11117,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 44 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 45 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11320,7 +11398,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 44 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 45 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12756,7 +12834,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 44 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 45 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13001,7 +13079,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 44 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 45 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13428,7 +13506,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 44 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 45 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13832,7 +13910,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 44 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 45 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14146,7 +14224,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 44 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 45 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14532,7 +14610,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 44 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 45 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15715,7 +15793,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 44 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 45 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -15928,7 +16006,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 44 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 45 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16470,7 +16548,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 44 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 45 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17500,7 +17578,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 44 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 45 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18628,7 +18706,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 44 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 45 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19466,7 +19544,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 44 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 45 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19573,7 +19651,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 44 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 45 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19666,7 +19744,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 44 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 45 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20056,7 +20134,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 44 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 45 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20302,7 +20380,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 44 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 45 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -20904,7 +20982,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 44 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 45 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21424,7 +21502,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 44 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 45 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -21902,7 +21980,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 44 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 45 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22556,7 +22634,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 44 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 45 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23152,7 +23230,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 44 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 45 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23660,7 +23738,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 44 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 45 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23751,7 +23829,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 44 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 45 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24708,7 +24786,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 44 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 45 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25051,7 +25129,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 44 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 45 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25344,7 +25422,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 41 de 44 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ##  PARTE 41 de 45 — PREÇO EDITÁVEL POR QUEM VENDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -25604,7 +25682,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 42 de 44 — VALIDAÇÃO DA VENDA PELA GESTÃO
+-- ##  PARTE 42 de 45 — VALIDAÇÃO DA VENDA PELA GESTÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -28876,7 +28954,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 43 de 44 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
+-- ##  PARTE 43 de 45 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -30578,7 +30656,7 @@ GRANT EXECUTE ON FUNCTION public.definir_taxa_venda(uuid, numeric, text)  TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 44 de 44 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- ##  PARTE 44 de 45 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -32682,3 +32760,108 @@ GRANT EXECUTE ON FUNCTION public.confirmar_pagamento_solicitacao(uuid, numeric) 
 GRANT EXECUTE ON FUNCTION public.minhas_parcerias()                  TO authenticated;
 GRANT EXECUTE ON FUNCTION public.solicitacoes_gestao(text)           TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenticated;
+
+
+-- ###########################################################################
+-- ##  PARTE 45 de 45 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
+-- ###########################################################################
+
+-- =============================================================================
+--  0045 — DIAGNÓSTICO DE VISIBILIDADE
+-- =============================================================================
+--  PORQUÊ
+--  Uma tabela com RLS ligado e sem políticas devolve zero linhas a toda a
+--  gente. Na interface isso é indistinguível de «não há dados»: a lista de
+--  pedidos de revendedor apareceu a zero durante dias, com o pedido lá dentro.
+--  Os dados nunca se perderam — estavam escondidos.
+--
+--  Esta função dá à gestão uma forma de saber, sem sair da aplicação, se há
+--  alguma tabela nessa situação.
+--
+--  O QUE FAZ
+--  Lista as tabelas com RLS ligado, quantas linhas têm de facto e quantas
+--  políticas têm. `sem_politica` é a lista de alarme: tem linhas e não tem
+--  política nenhuma, ou seja, ninguém a vê (só a `service_role`).
+--
+--  É só de leitura: não escreve, não apaga, não altera nada.
+--
+--  COMO APLICAR
+--  SQL Editor do Supabase, colar este ficheiro. Se o RLS estiver partido,
+--  correr primeiro `supabase/REPARAR_RLS.sql`.
+-- =============================================================================
+
+CREATE OR REPLACE FUNCTION public.diagnostico_rls()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_linhas   jsonb := '[]'::jsonb;
+  v_alarme   jsonb := '[]'::jsonb;
+  v_total    int   := 0;
+  v_r        record;
+  v_n        bigint;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão pode ver o diagnóstico de visibilidade.';
+  END IF;
+
+  FOR v_r IN
+    SELECT c.relname AS tabela
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relkind = 'r'
+      AND c.relrowsecurity
+      -- Tabelas trancadas de propósito: só a `service_role` e as funções
+      -- SECURITY DEFINER lhes chegam. Não são alarme, são o desenho.
+      --   · referencia_contadores — contadores de numeração (RV-…, EMP-…);
+      --     a gestão recebe 403 e está certo ser assim.
+      AND c.relname <> 'referencia_contadores'
+    ORDER BY c.relname
+  LOOP
+    v_total := v_total + 1;
+
+    -- A função é SECURITY DEFINER e corre como dona das tabelas, por isso vê
+    -- as linhas todas: é a contagem real, não a que o RLS deixa passar.
+    EXECUTE format('SELECT count(*) FROM public.%I', v_r.tabela) INTO v_n;
+
+    v_linhas := v_linhas || jsonb_build_array(
+      jsonb_build_object(
+        'tabela',   v_r.tabela,
+        'linhas',   v_n,
+        'politicas', (
+          SELECT count(*)::int
+          FROM pg_policies p
+          WHERE p.schemaname = 'public' AND p.tablename = v_r.tabela
+        )
+      )
+    );
+
+    -- Tem dados e não tem política: está tudo escondido.
+    IF v_n > 0 AND NOT EXISTS (
+      SELECT 1 FROM pg_policies p
+      WHERE p.schemaname = 'public' AND p.tablename = v_r.tabela
+    ) THEN
+      v_alarme := v_alarme || jsonb_build_array(
+        jsonb_build_object('tabela', v_r.tabela, 'linhas', v_n)
+      );
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object(
+    'tabelas_com_rls',  v_total,
+    'tabelas',          v_linhas,
+    'sem_politica',     v_alarme,
+    'ocultas',          jsonb_array_length(v_alarme),
+    'verificado_em',    now()
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.diagnostico_rls() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.diagnostico_rls() TO authenticated;
+
+COMMENT ON FUNCTION public.diagnostico_rls() IS
+  'Tabelas com RLS, linhas reais e nº de políticas. sem_politica = tem dados e ninguém as vê.';
