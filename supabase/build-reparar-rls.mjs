@@ -81,8 +81,27 @@ function dividir(sql) {
   return instrucoes;
 }
 
+/**
+ * Tira os comentários e as linhas em branco do **início** de uma instrução.
+ *
+ * Sem isto, uma política precedida de um comentário ficava de fora do
+ * ficheiro e a reparação deixava a tabela sem política nenhuma — foi
+ * exactamente o que aconteceu a `notifications` e a `audit_logs`.
+ */
+function semCabecalho(instrucao) {
+  let s = instrucao;
+  for (;;) {
+    const antes = s;
+    s = s.replace(/^\s+/, "");
+    s = s.replace(/^--[^\n]*\n?/, "");
+    s = s.replace(/^\/\*[\s\S]*?\*\//, "");
+    if (s === antes) break;
+  }
+  return s;
+}
+
 /** Só o que governa visibilidade por linha. Mais nada entra no ficheiro. */
-const PADRAO = /^\s*(ALTER\s+TABLE[^;]*\b(ENABLE|DISABLE)\s+ROW\s+LEVEL\s+SECURITY|DROP\s+POLICY|CREATE\s+POLICY)/i;
+const PADRAO = /^(ALTER\s+TABLE[^;]*\b(ENABLE|DISABLE)\s+ROW\s+LEVEL\s+SECURITY|DROP\s+POLICY|CREATE\s+POLICY)/i;
 
 /**
  * A 0002 cria políticas sem `DROP POLICY` prévio — confiava no ciclo que
@@ -91,8 +110,8 @@ const PADRAO = /^\s*(ALTER\s+TABLE[^;]*\b(ENABLE|DISABLE)\s+ROW\s+LEVEL\s+SECURI
  * ficheiro falha com «policy already exists».
  */
 function comDrop(instrucao) {
-  const m = instrucao.match(
-    /^\s*CREATE\s+POLICY\s+("?[^\s"]+"?)\s+ON\s+((?:[a-z_][a-z0-9_]*\.)?"?[a-z_][a-z0-9_]*"?)/i
+  const m = semCabecalho(instrucao).match(
+    /^CREATE\s+POLICY\s+("?[^\s"]+"?)\s+ON\s+((?:[a-z_][a-z0-9_]*\.)?"?[a-z_][a-z0-9_]*"?)/i
   );
   if (!m) return [instrucao];
   return [`DROP POLICY IF EXISTS ${m[1]} ON ${m[2]}`, instrucao];
@@ -104,12 +123,23 @@ const ficheiros = readdirSync(DIR)
 
 const blocos = [];
 let total = 0;
+let criadas = 0;
+let esperadas = 0;
 
 for (const f of ficheiros) {
   const sql = readFileSync(resolve(DIR, f), "utf8");
-  const instrucoes = dividir(sql)
-    .filter((s) => PADRAO.test(s))
+  const todas = dividir(sql);
+  const instrucoes = todas
+    .filter((s) => PADRAO.test(semCabecalho(s)))
     .flatMap(comDrop);
+
+  // Contagem de controlo: cada `CREATE POLICY` do ficheiro tem de aparecer no
+  // resultado. Sem esta verificação, uma política precedida de comentário
+  // (ou de um bloco /* */) ficava de fora em silêncio e a tabela ficava
+  // escondida depois de «reparada».
+  esperadas += todas.filter((s) => /^CREATE\s+POLICY/i.test(semCabecalho(s))).length;
+  criadas += instrucoes.filter((s) => /^CREATE\s+POLICY/i.test(semCabecalho(s))).length;
+
   if (instrucoes.length === 0) continue;
   total += instrucoes.length;
   blocos.push(
@@ -121,6 +151,13 @@ for (const f of ficheiros) {
       "",
       ...instrucoes.map((s) => `${s.trim().replace(/;\s*$/, "")};`),
     ].join("\n")
+  );
+}
+
+if (criadas !== esperadas) {
+  throw new Error(
+    `Faltam políticas no ficheiro gerado: ${criadas} extraídas de ${esperadas} ` +
+      `encontradas nas migrações. Não se grava um ficheiro de reparação incompleto.`
   );
 }
 

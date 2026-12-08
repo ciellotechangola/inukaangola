@@ -53,6 +53,29 @@ Tabelas afectadas nesta ocorrência: `revendedor_pedidos`,
    consulta. Antes, uma consulta que falhava deixava a lista vazia sem dizer
    nada.
 
+## A primeira reparação estava incompleta
+
+A primeira versão do `REPARAR_RLS.sql` tinha um defeito: o extractor só
+reconhecia instruções que **começassem** por `CREATE POLICY`. As que vinham
+precedidas de comentários ficavam de fora — mas os `DROP` correspondentes
+entravam. Resultado: o ficheiro apagava 15 políticas sem as recriar, e quatro
+tabelas ficaram escondidas depois de «reparadas»:
+`notifications`, `audit_logs`, `conversations`, `discount_requests`.
+
+As 9 tabelas originais ficaram reparadas; estas 4 apareceram depois, no
+diagnóstico.
+
+Corrigido em dois sítios:
+
+- o extractor passou a ignorar os comentários do início de cada instrução;
+- **verificação obrigatória**: o gerador conta os `CREATE POLICY` das
+  migrações e os que extraiu, e recusa-se a gravar o ficheiro se não
+  baterem certo. Um ficheiro de reparação incompleto deixa de ser possível.
+
+O teste passou a ter três sentinelas (`notifications`, `conversations`,
+`discount_requests`) e a exigir, depois da reparação, que
+`diagnostico_rls()` não reporte **nenhuma** tabela com linhas sem política.
+
 ## Como aplicar numa base afectada
 
 1. Supabase → SQL Editor → colar `supabase/REPARAR_RLS.sql` → RUN.
@@ -74,7 +97,7 @@ O ficheiro é idempotente: pode voltar a executar.
 
 ## Testes
 
-`supabase/tests/reparar_rls.test.mjs` (27 asserções) faz o ciclo completo numa
+`supabase/tests/reparar_rls.test.mjs` (37 asserções) faz o ciclo completo numa
 base real: constrói, confirma que está tudo visível, reaplica a 0002 (não pode
 esconder nada), simula o comportamento antigo (esconde), aplica
 `REPARAR_RLS.sql` (volta a ver tudo) e confirma que **nenhuma linha mudou**.

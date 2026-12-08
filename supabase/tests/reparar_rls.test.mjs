@@ -113,6 +113,24 @@ await q(
 
 await q(`INSERT INTO public.precos_revenda (product_id, preco) VALUES ($1, 6500)`, [PRODUTO]);
 
+// As tabelas que a primeira versão do ficheiro de reparação deixou sem
+// política: tinham o DROP mas não o CREATE, porque a instrução vinha precedida
+// de comentários. Servem de sentinela — se o ficheiro voltar a perder uma
+// política, este teste apanha.
+await q(
+  `INSERT INTO public.notifications (user_id, type, title, body) VALUES ($1, 'teste', 'T', 'B')`,
+  [GESTOR]
+);
+await q(`INSERT INTO public.conversations (type, title, created_by) VALUES ('direct', 'C', $1)`, [
+  GESTOR,
+]);
+await q(
+  `INSERT INTO public.discount_requests
+     (customer_id, seller_id, product_id, official_price, requested_price)
+   VALUES ($1, $2, $3, 10000, 8000)`,
+  [REV_USER, GESTOR, PRODUTO]
+);
+
 const contar = (tabela) =>
   comoUtilizador(GESTOR, async () =>
     Number((await q(`SELECT count(*)::int AS n FROM public.${tabela}`))[0].n)
@@ -124,6 +142,11 @@ check("vê os itens do pedido", (await contar("revendedor_pedido_itens")) === 1)
 check("vê a ficha do revendedor", (await contar("revendedores")) === 1);
 check("vê o preço de grosso", (await contar("precos_revenda")) === 1);
 check("vê as lojas", (await contar("lojas")) > 0);
+check("vê as notificações", (await contar("notifications")) === 1);
+// O pedido de grosso cria a sua conversa por gatilho (0036): há mais do que a
+// que este teste insere, por isso conta-se «vê alguma» e não um número exacto.
+check("vê as conversas", (await contar("conversations")) > 0);
+check("vê os pedidos de desconto", (await contar("discount_requests")) === 1);
 
 const reais = async () => ({
   pedidos: Number((await q("SELECT count(*)::int n FROM public.revendedor_pedidos"))[0].n),
@@ -162,6 +185,8 @@ check("deixou de ver os itens", (await contar("revendedor_pedido_itens")) === 0)
 check("deixou de ver o revendedor", (await contar("revendedores")) === 0);
 check("deixou de ver o preço de grosso", (await contar("precos_revenda")) === 0);
 check("deixou de ver as lojas", (await contar("lojas")) === 0);
+check("deixou de ver as notificações", (await contar("notifications")) === 0);
+check("deixou de ver as conversas", (await contar("conversations")) === 0);
 
 const depois = await reais();
 check(
@@ -179,6 +204,26 @@ check("voltou a ver os itens", (await contar("revendedor_pedido_itens")) === 1);
 check("voltou a ver o revendedor", (await contar("revendedores")) === 1);
 check("voltou a ver o preço de grosso", (await contar("precos_revenda")) === 1);
 check("voltou a ver as lojas", (await contar("lojas")) > 0);
+
+// As sentinelas: as que a primeira versão do ficheiro deixou para trás.
+check("voltou a ver as notificações", (await contar("notifications")) === 1);
+check("voltou a ver as conversas", (await contar("conversations")) > 0);
+check("voltou a ver os pedidos de desconto", (await contar("discount_requests")) === 1);
+check("voltou a ver a auditoria", (await contar("audit_logs")) > 0);
+
+/**
+ * A guarda que faltava: depois de reparar, nenhuma tabela com linhas pode
+ * ficar sem política. Um ficheiro de reparação incompleto passa a ser um
+ * teste vermelho, não uma descoberta em produção.
+ */
+const diag = await comoUtilizador(GESTOR, async () =>
+  (await q("SELECT public.diagnostico_rls() AS r"))[0].r
+);
+check(
+  "nenhuma tabela com linhas ficou sem política",
+  diag.ocultas === 0,
+  JSON.stringify(diag.sem_politica)
+);
 
 const final = await reais();
 check(

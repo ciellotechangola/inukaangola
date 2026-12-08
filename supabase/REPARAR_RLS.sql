@@ -34,9 +34,16 @@
 -- =============================================================================
 
 -- ===========================================================================
--- 0002_rls.sql  (232 instruções de visibilidade)
+-- 0002_rls.sql  (264 instruções de visibilidade)
 -- ===========================================================================
 
+-- =============================================================================
+-- INUKA ANGOLA — MIGRAÇÃO 2/3 : ROW LEVEL SECURITY
+-- Ativa RLS em todas as tabelas e define as políticas de acesso.
+-- Executar depois da migração 1.
+-- =============================================================================
+
+ALTER TABLE public.profiles             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.seller_profiles      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories           ENABLE ROW LEVEL SECURITY;
@@ -70,6 +77,15 @@ ALTER TABLE public.notifications        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sync_operations      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_settings    ENABLE ROW LEVEL SECURITY;
+-- Remove as políticas que ESTE ficheiro cria, para permitir reexecução.
+--
+-- Não se apaga nada em bloco, de propósito: um ciclo que fizesse DROP a
+-- todas as políticas do esquema `public` apagava também as das migrações
+-- seguintes (0021, 0023, 0025, 0026, 0034…). Com RLS ligado e sem política
+-- a tabela devolve zero linhas a toda a gente — parece perda de dados, mas
+-- os dados continuam lá, só ficam escondidos. Foi exactamente o que
+-- aconteceu aos pedidos de revendedor.
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
 DROP POLICY IF EXISTS profiles_insert_self ON public.profiles;
 DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
 DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
@@ -151,6 +167,28 @@ DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
 DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
 DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
 DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
+-- -----------------------------------------------------------------------------
+-- PERFIS
+-- -----------------------------------------------------------------------------
+CREATE POLICY profiles_select ON public.profiles
+  FOR SELECT TO authenticated
+  USING (
+    profiles.id = auth.uid()
+    OR public.is_manager()
+    OR (public.is_seller() AND public.is_my_customer(profiles.id))
+    -- Quem partilha uma conversa vê o nome do interlocutor. Sem isto, o chat
+    -- mostrava conversas sem nome: o RLS escondia o perfil de quem estava
+    -- do outro lado, mesmo sendo o destinatário das mensagens.
+    OR EXISTS (
+      SELECT 1
+      FROM public.conversation_members me
+      JOIN public.conversation_members outro
+        ON outro.conversation_id = me.conversation_id
+      WHERE me.user_id = auth.uid()
+        AND outro.user_id = profiles.id
+    )
+  );
 DROP POLICY IF EXISTS profiles_insert_self ON public.profiles;
 CREATE POLICY profiles_insert_self ON public.profiles
   FOR INSERT TO authenticated
@@ -164,16 +202,37 @@ DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
 CREATE POLICY profiles_delete_manager ON public.profiles
   FOR DELETE TO authenticated
   USING (public.is_manager());
+DROP POLICY IF EXISTS user_roles_select ON public.user_roles;
+-- -----------------------------------------------------------------------------
+-- PAPÉIS (apenas leitura própria; escrita só gestores)
+-- -----------------------------------------------------------------------------
+CREATE POLICY user_roles_select ON public.user_roles
+  FOR SELECT TO authenticated
+  USING (user_roles.user_id = auth.uid() OR public.is_manager());
 DROP POLICY IF EXISTS user_roles_manager_write ON public.user_roles;
 CREATE POLICY user_roles_manager_write ON public.user_roles
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS seller_profiles_select ON public.seller_profiles;
+-- -----------------------------------------------------------------------------
+-- VENDEDORES
+-- -----------------------------------------------------------------------------
+CREATE POLICY seller_profiles_select ON public.seller_profiles
+  FOR SELECT TO authenticated
+  USING (seller_profiles.id = auth.uid() OR public.is_manager());
 DROP POLICY IF EXISTS seller_profiles_manager_write ON public.seller_profiles;
 CREATE POLICY seller_profiles_manager_write ON public.seller_profiles
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS categories_public_read ON public.categories;
+-- -----------------------------------------------------------------------------
+-- CATÁLOGO — leitura pública (inclui visitantes anónimos)
+-- -----------------------------------------------------------------------------
+CREATE POLICY categories_public_read ON public.categories
+  FOR SELECT TO anon, authenticated
+  USING (true);
 DROP POLICY IF EXISTS categories_manager_write ON public.categories;
 CREATE POLICY categories_manager_write ON public.categories
   FOR ALL TO authenticated
@@ -204,6 +263,11 @@ CREATE POLICY product_images_manager_write ON public.product_images
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS inventory_read ON public.inventory;
+-- Inventário: leitura autenticada, escrita apenas gestores
+CREATE POLICY inventory_read ON public.inventory
+  FOR SELECT TO authenticated
+  USING (true);
 DROP POLICY IF EXISTS inventory_manager_write ON public.inventory;
 CREATE POLICY inventory_manager_write ON public.inventory
   FOR ALL TO authenticated
@@ -227,6 +291,14 @@ CREATE POLICY seller_products_manager_write ON public.seller_products
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS favorites_owner ON public.favorites;
+-- -----------------------------------------------------------------------------
+-- CLIENTE: favoritos, carrinho
+-- -----------------------------------------------------------------------------
+CREATE POLICY favorites_owner ON public.favorites
+  FOR ALL TO authenticated
+  USING (favorites.user_id = auth.uid())
+  WITH CHECK (favorites.user_id = auth.uid());
 DROP POLICY IF EXISTS carts_owner ON public.carts;
 CREATE POLICY carts_owner ON public.carts
   FOR ALL TO authenticated
@@ -246,6 +318,19 @@ CREATE POLICY cart_items_owner ON public.cart_items
       SELECT 1 FROM public.carts c
       WHERE c.id = cart_items.cart_id AND c.user_id = auth.uid()
     )
+  );
+DROP POLICY IF EXISTS orders_select ON public.orders;
+-- -----------------------------------------------------------------------------
+-- ENCOMENDAS
+-- Cliente vê as suas; vendedor vê as dos seus clientes; gestor vê todas.
+-- -----------------------------------------------------------------------------
+CREATE POLICY orders_select ON public.orders
+  FOR SELECT TO authenticated
+  USING (
+    orders.customer_id = auth.uid()
+    OR orders.seller_id = auth.uid()
+    OR public.is_manager()
+    OR (public.is_seller() AND public.is_my_customer(orders.customer_id))
   );
 DROP POLICY IF EXISTS orders_insert_customer ON public.orders;
 CREATE POLICY orders_insert_customer ON public.orders
@@ -309,6 +394,18 @@ DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history
 CREATE POLICY order_status_history_insert ON public.order_status_history
   FOR INSERT TO authenticated
   WITH CHECK (public.is_manager() OR public.is_seller());
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
+-- -----------------------------------------------------------------------------
+-- RESERVAS
+-- -----------------------------------------------------------------------------
+CREATE POLICY reservations_select ON public.reservations
+  FOR SELECT TO authenticated
+  USING (
+    reservations.customer_id = auth.uid()
+    OR reservations.seller_id = auth.uid()
+    OR public.is_manager()
+    OR (public.is_seller() AND public.is_my_customer(reservations.customer_id))
+  );
 DROP POLICY IF EXISTS reservations_insert_customer ON public.reservations;
 CREATE POLICY reservations_insert_customer ON public.reservations
   FOR INSERT TO authenticated
@@ -344,6 +441,13 @@ CREATE POLICY reservation_items_insert ON public.reservation_items
       WHERE r.id = reservation_items.reservation_id AND r.customer_id = auth.uid()
     )
   );
+DROP POLICY IF EXISTS sales_select ON public.sales;
+-- -----------------------------------------------------------------------------
+-- VENDAS — vendedor só vê e cria as suas
+-- -----------------------------------------------------------------------------
+CREATE POLICY sales_select ON public.sales
+  FOR SELECT TO authenticated
+  USING (sales.seller_id = auth.uid() OR public.is_manager());
 DROP POLICY IF EXISTS sales_insert_seller ON public.sales;
 CREATE POLICY sales_insert_seller ON public.sales
   FOR INSERT TO authenticated
@@ -372,6 +476,17 @@ CREATE POLICY sale_items_insert ON public.sale_items
       WHERE s.id = sale_items.sale_id AND s.seller_id = auth.uid()
     )
   );
+DROP POLICY IF EXISTS seller_customers_select ON public.seller_customers;
+-- -----------------------------------------------------------------------------
+-- CLIENTES ASSOCIADOS
+-- -----------------------------------------------------------------------------
+CREATE POLICY seller_customers_select ON public.seller_customers
+  FOR SELECT TO authenticated
+  USING (
+    seller_customers.seller_id = auth.uid()
+    OR seller_customers.customer_id = auth.uid()
+    OR public.is_manager()
+  );
 DROP POLICY IF EXISTS seller_customers_insert_seller ON public.seller_customers;
 CREATE POLICY seller_customers_insert_seller ON public.seller_customers
   FOR INSERT TO authenticated
@@ -381,6 +496,17 @@ CREATE POLICY seller_customers_manager_write ON public.seller_customers
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS discount_requests_select ON public.discount_requests;
+-- -----------------------------------------------------------------------------
+-- PEDIDOS DE DESCONTO
+-- -----------------------------------------------------------------------------
+CREATE POLICY discount_requests_select ON public.discount_requests
+  FOR SELECT TO authenticated
+  USING (
+    discount_requests.customer_id = auth.uid()
+    OR discount_requests.seller_id = auth.uid()
+    OR public.is_manager()
+  );
 DROP POLICY IF EXISTS discount_requests_insert_customer ON public.discount_requests;
 CREATE POLICY discount_requests_insert_customer ON public.discount_requests
   FOR INSERT TO authenticated
@@ -392,6 +518,13 @@ CREATE POLICY discount_requests_update_manager ON public.discount_requests
   FOR UPDATE TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+-- -----------------------------------------------------------------------------
+-- CHAT
+-- -----------------------------------------------------------------------------
+CREATE POLICY conversations_select ON public.conversations
+  FOR SELECT TO authenticated
+  USING (public.is_conversation_member(conversations.id) OR public.is_manager());
 DROP POLICY IF EXISTS conversations_insert ON public.conversations;
 CREATE POLICY conversations_insert ON public.conversations
   FOR INSERT TO authenticated
@@ -477,6 +610,28 @@ CREATE POLICY groups_manager_write ON public.groups
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+DROP POLICY IF EXISTS posts_select ON public.posts;
+-- -----------------------------------------------------------------------------
+-- INUKA CONNECT
+-- -----------------------------------------------------------------------------
+CREATE POLICY posts_select ON public.posts
+  FOR SELECT TO anon, authenticated
+  USING (
+    public.is_manager()
+    OR posts.audience = 'all'
+    OR (posts.audience = 'sellers' AND public.is_seller())
+    OR (posts.audience = 'customers' AND public.is_customer())
+    OR (posts.audience = 'managers' AND public.is_manager())
+    OR (
+      posts.audience = 'group'
+      AND posts.group_id IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.groups g
+        WHERE g.id = posts.group_id
+          AND public.is_conversation_member(g.conversation_id)
+      )
+    )
+  );
 DROP POLICY IF EXISTS posts_manager_write ON public.posts;
 CREATE POLICY posts_manager_write ON public.posts
   FOR ALL TO authenticated
@@ -525,11 +680,25 @@ DROP POLICY IF EXISTS post_comments_delete ON public.post_comments;
 CREATE POLICY post_comments_delete ON public.post_comments
   FOR DELETE TO authenticated
   USING (post_comments.author_id = auth.uid() OR public.is_manager());
+DROP POLICY IF EXISTS notifications_owner ON public.notifications;
+-- -----------------------------------------------------------------------------
+-- SISTEMA
+-- -----------------------------------------------------------------------------
+CREATE POLICY notifications_owner ON public.notifications
+  FOR ALL TO authenticated
+  USING (notifications.user_id = auth.uid())
+  WITH CHECK (notifications.user_id = auth.uid());
 DROP POLICY IF EXISTS sync_operations_owner ON public.sync_operations;
 CREATE POLICY sync_operations_owner ON public.sync_operations
   FOR ALL TO authenticated
   USING (sync_operations.user_id = auth.uid())
   WITH CHECK (sync_operations.user_id = auth.uid());
+DROP POLICY IF EXISTS audit_logs_manager_read ON public.audit_logs;
+-- Auditoria: apenas leitura por gestores. Sem INSERT/UPDATE/DELETE direto
+-- (escrita apenas via trigger SECURITY DEFINER).
+CREATE POLICY audit_logs_manager_read ON public.audit_logs
+  FOR SELECT TO authenticated
+  USING (public.is_manager());
 DROP POLICY IF EXISTS platform_settings_read ON public.platform_settings;
 CREATE POLICY platform_settings_read ON public.platform_settings
   FOR SELECT TO authenticated
@@ -541,11 +710,17 @@ CREATE POLICY platform_settings_manager_write ON public.platform_settings
   WITH CHECK (public.is_manager());
 
 -- ===========================================================================
--- 0004_designer.sql  (35 instruções de visibilidade)
+-- 0004_designer.sql  (41 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 4. ROW LEVEL SECURITY
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.design_projects  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.design_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.design_assets    ENABLE ROW LEVEL SECURITY;
+-- 4.1 Projetos: dono único. Sem INSERT/UPDATE — escreve-se só por RPC.
+DROP POLICY IF EXISTS design_projects_select ON public.design_projects;
 DROP POLICY IF EXISTS design_projects_select ON public.design_projects;
 CREATE POLICY design_projects_select ON public.design_projects
   FOR SELECT TO authenticated
@@ -555,6 +730,8 @@ DROP POLICY IF EXISTS design_projects_delete ON public.design_projects;
 CREATE POLICY design_projects_delete ON public.design_projects
   FOR DELETE TO authenticated
   USING (owner_id = auth.uid());
+-- 4.2 Modelos: leitura para todos os autenticados, gestão só para o gestor.
+DROP POLICY IF EXISTS design_templates_select ON public.design_templates;
 DROP POLICY IF EXISTS design_templates_select ON public.design_templates;
 CREATE POLICY design_templates_select ON public.design_templates
   FOR SELECT TO authenticated
@@ -565,6 +742,8 @@ CREATE POLICY design_templates_write ON public.design_templates
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+-- 4.3 Uploads: o cliente gere os seus; o gestor pode ler (suporte).
+DROP POLICY IF EXISTS design_assets_select ON public.design_assets;
 DROP POLICY IF EXISTS design_assets_select ON public.design_assets;
 CREATE POLICY design_assets_select ON public.design_assets
   FOR SELECT TO authenticated
@@ -585,11 +764,17 @@ DROP POLICY IF EXISTS design_assets_delete ON public.design_assets;
 CREATE POLICY design_assets_delete ON public.design_assets
   FOR DELETE TO authenticated
   USING (owner_id = auth.uid());
+-- 4.4 Histórico: leitura só do dono. Sem INSERT/UPDATE/DELETE — escreve-se
+--     apenas dentro das funções SECURITY DEFINER (design_save, snapshot,
+--     restore), para o cliente não forjar instantâneos nem apagar o rasto.
+ALTER TABLE public.design_versions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS design_versions_select ON public.design_versions;
 DROP POLICY IF EXISTS design_versions_select ON public.design_versions;
 CREATE POLICY design_versions_select ON public.design_versions
   FOR SELECT TO authenticated
   USING (owner_id = auth.uid());
+-- 4.5 Preferências: cada utilizador tem exatamente a sua linha.
+ALTER TABLE public.designer_preferences ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS designer_preferences_select ON public.designer_preferences;
 DROP POLICY IF EXISTS designer_preferences_select ON public.designer_preferences;
 CREATE POLICY designer_preferences_select ON public.designer_preferences
@@ -608,10 +793,14 @@ CREATE POLICY designer_preferences_update ON public.designer_preferences
   WITH CHECK (user_id = auth.uid());
 
 -- ===========================================================================
--- 0005_provincias.sql  (51 instruções de visibilidade)
+-- 0005_provincias.sql  (56 instruções de visibilidade)
 -- ===========================================================================
 
 ALTER TABLE public.stock_transfers ENABLE ROW LEVEL SECURITY;
+-- -----------------------------------------------------------------------------
+-- 19. RLS PROVINCIAL
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.provincias ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS provincias_read ON public.provincias;
 DROP POLICY IF EXISTS provincias_read ON public.provincias;
 CREATE POLICY provincias_read ON public.provincias
@@ -623,6 +812,8 @@ CREATE POLICY provincias_manager_write ON public.provincias
   FOR ALL TO authenticated
   USING (public.is_manager() AND public.is_national())
   WITH CHECK (public.is_manager() AND public.is_national());
+-- PERFIS ---------------------------------------------------------------
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
 DROP POLICY IF EXISTS profiles_select ON public.profiles;
 CREATE POLICY profiles_select ON public.profiles
   FOR SELECT TO authenticated
@@ -647,6 +838,8 @@ CREATE POLICY profiles_select ON public.profiles
         AND outro.user_id = profiles.id
     )
   );
+-- CATÁLOGO -------------------------------------------------------------
+DROP POLICY IF EXISTS products_public_read ON public.products;
 DROP POLICY IF EXISTS products_public_read ON public.products;
 CREATE POLICY products_public_read ON public.products
   FOR SELECT TO anon, authenticated
@@ -707,6 +900,8 @@ CREATE POLICY seller_profiles_manager_write ON public.seller_profiles
   FOR ALL TO authenticated
   USING (public.is_manager() AND public.can_manage_province(seller_profiles.provincia_id))
   WITH CHECK (public.is_manager() AND public.can_manage_province(seller_profiles.provincia_id));
+-- ENCOMENDAS / VENDAS --------------------------------------------------
+DROP POLICY IF EXISTS orders_select ON public.orders;
 DROP POLICY IF EXISTS orders_select ON public.orders;
 CREATE POLICY orders_select ON public.orders
   FOR SELECT TO authenticated
@@ -766,6 +961,8 @@ CREATE POLICY reservations_select ON public.reservations
     )
     AND public.can_see_province(reservations.provincia_id)
   );
+-- TRANSFERÊNCIAS -------------------------------------------------------
+DROP POLICY IF EXISTS stock_transfers_select ON public.stock_transfers;
 DROP POLICY IF EXISTS stock_transfers_select ON public.stock_transfers;
 CREATE POLICY stock_transfers_select ON public.stock_transfers
   FOR SELECT TO authenticated
@@ -784,11 +981,20 @@ CREATE POLICY stock_transfers_insert ON public.stock_transfers
   WITH CHECK (public.is_manager());
 
 -- ===========================================================================
--- 0006_colaboradores.sql  (17 instruções de visibilidade)
+-- 0006_colaboradores.sql  (22 instruções de visibilidade)
 -- ===========================================================================
 
+-- Sem políticas: ninguém escreve aqui pelo cliente. Só a função abaixo, que é
+-- SECURITY DEFINER, toca nesta tabela.
+ALTER TABLE public.referencia_contadores ENABLE ROW LEVEL SECURITY;
+-- -----------------------------------------------------------------------------
+-- 9. RLS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.sale_commissions   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.commission_payouts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sales_goals        ENABLE ROW LEVEL SECURITY;
+-- Comissões: o colaborador vê as suas; o gestor vê as da província que gere.
+DROP POLICY IF EXISTS sale_commissions_select ON public.sale_commissions;
 DROP POLICY IF EXISTS sale_commissions_select ON public.sale_commissions;
 CREATE POLICY sale_commissions_select ON public.sale_commissions
   FOR SELECT TO authenticated
@@ -796,6 +1002,8 @@ CREATE POLICY sale_commissions_select ON public.sale_commissions
     seller_id = auth.uid()
     OR (public.is_manager() AND public.can_see_province(provincia_id))
   );
+-- Escrita só pelas funções SECURITY DEFINER (o trigger e `pagar_comissoes`).
+DROP POLICY IF EXISTS sale_commissions_manager_write ON public.sale_commissions;
 DROP POLICY IF EXISTS sale_commissions_manager_write ON public.sale_commissions;
 CREATE POLICY sale_commissions_manager_write ON public.sale_commissions
   FOR ALL TO authenticated
@@ -815,6 +1023,8 @@ CREATE POLICY commission_payouts_manager_write ON public.commission_payouts
   FOR ALL TO authenticated
   USING (public.is_manager() AND public.can_manage_province(provincia_id))
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
+-- Metas: a própria, a da província onde está, e o gestor vê as que gere.
+DROP POLICY IF EXISTS sales_goals_select ON public.sales_goals;
 DROP POLICY IF EXISTS sales_goals_select ON public.sales_goals;
 CREATE POLICY sales_goals_select ON public.sales_goals
   FOR SELECT TO authenticated
@@ -831,9 +1041,13 @@ CREATE POLICY sales_goals_manager_write ON public.sales_goals
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
 
 -- ===========================================================================
--- 0007_conteudos.sql  (72 instruções de visibilidade)
+-- 0007_conteudos.sql  (79 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 5. ROW LEVEL SECURITY
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.content_items       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.content_products    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.content_reactions   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.content_comments    ENABLE ROW LEVEL SECURITY;
@@ -843,6 +1057,8 @@ ALTER TABLE public.training_lessons    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.training_enrollments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.training_progress   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.training_bookmarks  ENABLE ROW LEVEL SECURITY;
+-- 5.1 Conteúdos ---------------------------------------------------------------
+DROP POLICY IF EXISTS content_items_read ON public.content_items;
 DROP POLICY IF EXISTS content_items_read ON public.content_items;
 CREATE POLICY content_items_read ON public.content_items
   FOR SELECT TO authenticated
@@ -876,6 +1092,8 @@ CREATE POLICY content_items_write ON public.content_items
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+-- 5.2 Produtos anunciados -----------------------------------------------------
+DROP POLICY IF EXISTS content_products_read ON public.content_products;
 DROP POLICY IF EXISTS content_products_read ON public.content_products;
 CREATE POLICY content_products_read ON public.content_products
   FOR SELECT TO authenticated
@@ -891,6 +1109,10 @@ CREATE POLICY content_products_write ON public.content_products
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+-- 5.3 Reações ----------------------------------------------------------------
+-- Ler as reações de um conteúdo visível é necessário para mostrar a contagem
+-- e para saber se já reagi. Não se lê reações de conteúdos que não posso ver.
+DROP POLICY IF EXISTS content_reactions_read ON public.content_reactions;
 DROP POLICY IF EXISTS content_reactions_read ON public.content_reactions;
 CREATE POLICY content_reactions_read ON public.content_reactions
   FOR SELECT TO authenticated
@@ -911,6 +1133,8 @@ DROP POLICY IF EXISTS content_reactions_delete ON public.content_reactions;
 CREATE POLICY content_reactions_delete ON public.content_reactions
   FOR DELETE TO authenticated
   USING (user_id = auth.uid() OR public.is_manager());
+-- 5.4 Comentários ------------------------------------------------------------
+DROP POLICY IF EXISTS content_comments_read ON public.content_comments;
 DROP POLICY IF EXISTS content_comments_read ON public.content_comments;
 CREATE POLICY content_comments_read ON public.content_comments
   FOR SELECT TO authenticated
@@ -940,6 +1164,8 @@ DROP POLICY IF EXISTS content_comments_delete ON public.content_comments;
 CREATE POLICY content_comments_delete ON public.content_comments
   FOR DELETE TO authenticated
   USING (public.is_manager() OR user_id = auth.uid());
+-- 5.5 Formação ---------------------------------------------------------------
+DROP POLICY IF EXISTS training_categories_read ON public.training_categories;
 DROP POLICY IF EXISTS training_categories_read ON public.training_categories;
 CREATE POLICY training_categories_read ON public.training_categories
   FOR SELECT TO authenticated
@@ -979,6 +1205,8 @@ CREATE POLICY training_lessons_write ON public.training_lessons
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+-- 5.6 Progresso: cada colaborador só vê e escreve o seu -----------------------
+DROP POLICY IF EXISTS training_enrollments_rw ON public.training_enrollments;
 DROP POLICY IF EXISTS training_enrollments_rw ON public.training_enrollments;
 CREATE POLICY training_enrollments_rw ON public.training_enrollments
   FOR ALL TO authenticated
@@ -998,10 +1226,12 @@ CREATE POLICY training_bookmarks_rw ON public.training_bookmarks
   WITH CHECK (user_id = auth.uid());
 
 -- ===========================================================================
--- 0008_taxas_pedidos.sql  (11 instruções de visibilidade)
+-- 0008_taxas_pedidos.sql  (13 instruções de visibilidade)
 -- ===========================================================================
 
 ALTER TABLE public.reseller_applications ENABLE ROW LEVEL SECURITY;
+-- Qualquer pessoa pode candidatar-se — é um formulário público da loja.
+DROP POLICY IF EXISTS reseller_applications_insert ON public.reseller_applications;
 DROP POLICY IF EXISTS reseller_applications_insert ON public.reseller_applications;
 CREATE POLICY reseller_applications_insert ON public.reseller_applications
   FOR INSERT TO anon, authenticated
@@ -1012,6 +1242,8 @@ CREATE POLICY reseller_applications_insert ON public.reseller_applications
     AND handled_by IS NULL
     AND handled_at IS NULL
   );
+-- Ler e tratar é só da gestão. O telefone de quem se candidatou não é público.
+DROP POLICY IF EXISTS reseller_applications_manager_read ON public.reseller_applications;
 DROP POLICY IF EXISTS reseller_applications_manager_read ON public.reseller_applications;
 CREATE POLICY reseller_applications_manager_read ON public.reseller_applications
   FOR SELECT TO authenticated
@@ -1029,9 +1261,13 @@ CREATE POLICY reseller_applications_manager_delete ON public.reseller_applicatio
   USING (public.is_manager());
 
 -- ===========================================================================
--- 0009_reservas_clientes.sql  (12 instruções de visibilidade)
+-- 0009_reservas_clientes.sql  (13 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 3. RLS — reservas
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.reserved_customers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS reserved_customers_select ON public.reserved_customers;
 DROP POLICY IF EXISTS reserved_customers_select ON public.reserved_customers;
 CREATE POLICY reserved_customers_select ON public.reserved_customers
@@ -1058,22 +1294,37 @@ CREATE POLICY reserved_customers_delete ON public.reserved_customers
   USING (reserved_customers.seller_id = auth.uid() OR public.is_manager());
 
 -- ===========================================================================
--- 0011_chat_equipa.sql  (4 instruções de visibilidade)
+-- 0011_chat_equipa.sql  (6 instruções de visibilidade)
 -- ===========================================================================
 
+-- --------------------------------------------------------------- 5. ACESSOS
+-- Quem cria conversas é a gestão. As conversas directas nascem dentro de
+-- funções `SECURITY DEFINER`, que não passam por estas políticas.
+DROP POLICY IF EXISTS conversations_insert ON public.conversations;
 DROP POLICY IF EXISTS conversations_insert ON public.conversations;
 CREATE POLICY conversations_insert ON public.conversations
   FOR INSERT TO authenticated
   WITH CHECK (public.is_manager() AND conversations.created_by = auth.uid());
+-- Só a gestão acrescenta participantes. Antes, qualquer membro podia meter
+-- quem quisesse dentro de uma conversa — foi por aí que o cliente acabou num
+-- grupo de três.
+DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
 DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
 CREATE POLICY conversation_members_insert ON public.conversation_members
   FOR INSERT TO authenticated
   WITH CHECK (public.is_manager());
 
 -- ===========================================================================
--- 0013_perfis_loja.sql  (26 instruções de visibilidade)
+-- 0013_perfis_loja.sql  (30 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 3. POLÍTICAS POR PERFIL
+-- -----------------------------------------------------------------------------
+
+-- 3.1 Catálogo: o vendedor de loja precisa de ver também os produtos desactivados
+--     (para conferir stock antes de os reactivar).
+DROP POLICY IF EXISTS products_public_read ON public.products;
 DROP POLICY IF EXISTS products_public_read ON public.products;
 CREATE POLICY products_public_read ON public.products
   FOR SELECT TO anon, authenticated
@@ -1107,6 +1358,8 @@ CREATE POLICY product_images_public_read ON public.product_images
       WHERE p.id = product_images.product_id AND p.is_active = true
     )
   );
+-- 3.2 Stock: escrita passa a ser da loja (antes era só gestão).
+DROP POLICY IF EXISTS inventory_manager_write ON public.inventory;
 DROP POLICY IF EXISTS inventory_manager_write ON public.inventory;
 CREATE POLICY inventory_manager_write ON public.inventory
   FOR ALL TO authenticated
@@ -1123,6 +1376,8 @@ CREATE POLICY inventory_movements_manager_write ON public.inventory_movements
   FOR ALL TO authenticated
   USING (public.can_manage_stock())
   WITH CHECK (public.can_manage_stock());
+-- 3.3 Encomendas: a loja vê o que tem de preparar e entregar.
+DROP POLICY IF EXISTS orders_select ON public.orders;
 DROP POLICY IF EXISTS orders_select ON public.orders;
 CREATE POLICY orders_select ON public.orders
   FOR SELECT TO authenticated
@@ -1149,6 +1404,8 @@ CREATE POLICY orders_update_manager_seller ON public.orders
     OR orders.seller_id = auth.uid()
     OR orders.customer_id = auth.uid()
   );
+-- 3.4 Reservas: a loja tem de as ver para não vender stock reservado.
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
 DROP POLICY IF EXISTS reservations_select ON public.reservations;
 CREATE POLICY reservations_select ON public.reservations
   FOR SELECT TO authenticated
@@ -1192,12 +1449,18 @@ CREATE POLICY content_items_read ON public.content_items
   );
 
 -- ===========================================================================
--- 0015_promocoes_levantamentos.sql  (22 instruções de visibilidade)
+-- 0015_promocoes_levantamentos.sql  (25 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 9. RLS E ACESSOS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.promocoes           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.promocao_provincias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.promocao_produtos   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.levantamentos       ENABLE ROW LEVEL SECURITY;
+-- Promoções: toda a gente lê as que estão a decorrer; a gestão lê tudo.
+DROP POLICY IF EXISTS promocoes_select ON public.promocoes;
 DROP POLICY IF EXISTS promocoes_select ON public.promocoes;
 CREATE POLICY promocoes_select ON public.promocoes
   FOR SELECT TO authenticated, anon
@@ -1229,6 +1492,9 @@ DROP POLICY IF EXISTS promocao_produtos_manager_write ON public.promocao_produto
 CREATE POLICY promocao_produtos_manager_write ON public.promocao_produtos
   FOR ALL TO authenticated
   USING (public.is_manager()) WITH CHECK (public.is_manager());
+-- Levantamentos: o colaborador vê os seus; a gestão vê os da sua província.
+-- Não há INSERT/UPDATE directo: só pelas funções acima, que validam o saldo.
+DROP POLICY IF EXISTS levantamentos_select ON public.levantamentos;
 DROP POLICY IF EXISTS levantamentos_select ON public.levantamentos;
 CREATE POLICY levantamentos_select ON public.levantamentos
   FOR SELECT TO authenticated
@@ -1238,7 +1504,7 @@ CREATE POLICY levantamentos_select ON public.levantamentos
   );
 
 -- ===========================================================================
--- 0018_tarefas_e_gestor.sql  (18 instruções de visibilidade)
+-- 0018_tarefas_e_gestor.sql  (19 instruções de visibilidade)
 -- ===========================================================================
 
 ALTER TABLE public.colaborador_tarefas ENABLE ROW LEVEL SECURITY;
@@ -1275,6 +1541,14 @@ DROP POLICY IF EXISTS tarefas_delete_gestor ON public.colaborador_tarefas;
 CREATE POLICY tarefas_delete_gestor ON public.colaborador_tarefas
   FOR DELETE TO authenticated
   USING (public.pode_gerir_colaborador(colaborador_tarefas.seller_id));
+-- -----------------------------------------------------------------------------
+-- 3. CORRIGIR VENDAS
+-- -----------------------------------------------------------------------------
+
+-- A gestão passa a poder escrever nas linhas da venda (quantidade e preço).
+-- Sem isto, o painel de correcção não tinha como gravar: só existiam políticas
+-- de leitura e de inserção pelo próprio colaborador.
+DROP POLICY IF EXISTS sale_items_update_manager ON public.sale_items;
 DROP POLICY IF EXISTS sale_items_update_manager ON public.sale_items;
 CREATE POLICY sale_items_update_manager ON public.sale_items
   FOR UPDATE TO authenticated
@@ -1308,9 +1582,11 @@ CREATE POLICY sale_items_delete_manager ON public.sale_items
   );
 
 -- ===========================================================================
--- 0019_feed_clientes.sql  (2 instruções de visibilidade)
+-- 0019_feed_clientes.sql  (3 instruções de visibilidade)
 -- ===========================================================================
 
+-- A política tinha a mesma lista de tipos escrita à mão. Agora chama a função.
+DROP POLICY IF EXISTS content_items_read ON public.content_items;
 DROP POLICY IF EXISTS content_items_read ON public.content_items;
 CREATE POLICY content_items_read ON public.content_items
   FOR SELECT TO authenticated
@@ -1324,9 +1600,17 @@ CREATE POLICY content_items_read ON public.content_items
   );
 
 -- ===========================================================================
--- 0021_despesas_e_investimento.sql  (4 instruções de visibilidade)
+-- 0021_despesas_e_investimento.sql  (7 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 13. RLS E ACESSOS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.despesas ENABLE ROW LEVEL SECURITY;
+-- A gestão lê as despesas da província que gere. O colaborador lê as que estão
+-- por pagar e que pode ajudar a pagar — precisa delas para escolher no painel
+-- de levantamento. As anuladas e as pagas não lhe dizem respeito.
+DROP POLICY IF EXISTS despesas_select ON public.despesas;
 DROP POLICY IF EXISTS despesas_select ON public.despesas;
 CREATE POLICY despesas_select ON public.despesas
   FOR SELECT TO authenticated
@@ -1338,6 +1622,10 @@ CREATE POLICY despesas_select ON public.despesas
       AND public.can_see_province(provincia_id)
     )
   );
+-- Sem INSERT/UPDATE directo: tudo passa pelas funções acima, que validam
+-- província, estado e saldo. Uma escrita directa conseguia marcar uma despesa
+-- como paga sem criar o pagamento correspondente.
+DROP POLICY IF EXISTS despesas_manager_write ON public.despesas;
 DROP POLICY IF EXISTS despesas_manager_write ON public.despesas;
 CREATE POLICY despesas_manager_write ON public.despesas
   FOR ALL TO authenticated
@@ -1345,9 +1633,13 @@ CREATE POLICY despesas_manager_write ON public.despesas
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
 
 -- ===========================================================================
--- 0023_saldo_contabilistico.sql  (6 instruções de visibilidade)
+-- 0023_saldo_contabilistico.sql  (7 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 2. RLS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.saldos_contabilisticos ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS saldos_read ON public.saldos_contabilisticos;
 DROP POLICY IF EXISTS saldos_read ON public.saldos_contabilisticos;
 CREATE POLICY saldos_read ON public.saldos_contabilisticos
@@ -1361,9 +1653,13 @@ CREATE POLICY saldos_write ON public.saldos_contabilisticos
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
 
 -- ===========================================================================
--- 0024_painel_financeiro.sql  (10 instruções de visibilidade)
+-- 0024_painel_financeiro.sql  (11 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 3. RLS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.indicadores_financeiros      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.indicadores_financeiros_hist ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS indicadores_read ON public.indicadores_financeiros;
 DROP POLICY IF EXISTS indicadores_read ON public.indicadores_financeiros;
@@ -1383,9 +1679,13 @@ CREATE POLICY indicadores_hist_read ON public.indicadores_financeiros_hist
   USING (public.is_manager() AND public.can_manage_province(provincia_id));
 
 -- ===========================================================================
--- 0025_lojas.sql  (31 instruções de visibilidade)
+-- 0025_lojas.sql  (33 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 6. RLS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.lojas ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS lojas_read ON public.lojas;
 DROP POLICY IF EXISTS lojas_read ON public.lojas;
 CREATE POLICY lojas_read ON public.lojas
@@ -1401,6 +1701,9 @@ CREATE POLICY lojas_write ON public.lojas
   FOR ALL TO authenticated
   USING (public.is_manager() AND public.can_manage_province(lojas.provincia_id))
   WITH CHECK (public.is_manager() AND public.can_manage_province(lojas.provincia_id));
+-- O vendedor de loja deixa de ver o stock da província inteira: passa a ver o
+-- da sua loja. A gestão continua a ver a província (ou o país).
+DROP POLICY IF EXISTS inventory_read ON public.inventory;
 DROP POLICY IF EXISTS inventory_read ON public.inventory;
 CREATE POLICY inventory_read ON public.inventory
   FOR SELECT TO authenticated
@@ -1493,13 +1796,19 @@ CREATE POLICY lojas_hist_read ON public.lojas_indicadores_hist
          OR public.pode_editar_loja(lojas_indicadores_hist.loja_id));
 
 -- ===========================================================================
--- 0026_revendedores.sql  (27 instruções de visibilidade)
+-- 0026_revendedores.sql  (32 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 11. RLS
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.precos_revenda          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.revendedores            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.revendedor_candidaturas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.revendedor_pedidos      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.revendedor_pedido_itens ENABLE ROW LEVEL SECURITY;
+-- Preços de grosso: só revendedores e gestão. Um cliente nunca lê isto.
+DROP POLICY IF EXISTS precos_revenda_read ON public.precos_revenda;
 DROP POLICY IF EXISTS precos_revenda_read ON public.precos_revenda;
 CREATE POLICY precos_revenda_read ON public.precos_revenda
   FOR SELECT TO authenticated
@@ -1510,6 +1819,8 @@ CREATE POLICY precos_revenda_manager_write ON public.precos_revenda
   FOR ALL TO authenticated
   USING (public.is_manager())
   WITH CHECK (public.is_manager());
+-- Fichas: cada revendedor vê a sua; a gestão vê a província que acompanha.
+DROP POLICY IF EXISTS revendedores_select ON public.revendedores;
 DROP POLICY IF EXISTS revendedores_select ON public.revendedores;
 CREATE POLICY revendedores_select ON public.revendedores
   FOR SELECT TO authenticated
@@ -1523,6 +1834,9 @@ CREATE POLICY revendedores_manager_write ON public.revendedores
   FOR ALL TO authenticated
   USING (public.is_manager() AND public.can_manage_province(provincia_id))
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
+-- Candidaturas: a gestão lê e trata. A escrita pública entra pela API, com
+-- `service_role`, que não passa por estas políticas.
+DROP POLICY IF EXISTS revendedor_candidaturas_select ON public.revendedor_candidaturas;
 DROP POLICY IF EXISTS revendedor_candidaturas_select ON public.revendedor_candidaturas;
 CREATE POLICY revendedor_candidaturas_select ON public.revendedor_candidaturas
   FOR SELECT TO authenticated
@@ -1533,6 +1847,8 @@ CREATE POLICY revendedor_candidaturas_update ON public.revendedor_candidaturas
   FOR UPDATE TO authenticated
   USING (public.is_manager() AND public.can_manage_province(provincia_id))
   WITH CHECK (public.is_manager() AND public.can_manage_province(provincia_id));
+-- Pedidos: o revendedor vê os seus; a gestão vê os da sua província.
+DROP POLICY IF EXISTS revendedor_pedidos_select ON public.revendedor_pedidos;
 DROP POLICY IF EXISTS revendedor_pedidos_select ON public.revendedor_pedidos;
 CREATE POLICY revendedor_pedidos_select ON public.revendedor_pedidos
   FOR SELECT TO authenticated
@@ -1583,9 +1899,15 @@ CREATE POLICY sale_events_read ON public.sale_events
   );
 
 -- ===========================================================================
--- 0038_area_do_colaborador_e_premios.sql  (2 instruções de visibilidade)
+-- 0038_area_do_colaborador_e_premios.sql  (4 instruções de visibilidade)
 -- ===========================================================================
 
+-- -----------------------------------------------------------------------------
+-- 3. QUEM VÊ O QUÊ
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.colaborador_premios ENABLE ROW LEVEL SECURITY;
+-- O colaborador vê os seus; a gestão vê os da província que gere.
+DROP POLICY IF EXISTS premios_read ON public.colaborador_premios;
 DROP POLICY IF EXISTS premios_read ON public.colaborador_premios;
 CREATE POLICY premios_read ON public.colaborador_premios
   FOR SELECT TO authenticated
