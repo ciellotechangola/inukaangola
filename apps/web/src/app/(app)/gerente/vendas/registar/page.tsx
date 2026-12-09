@@ -8,11 +8,13 @@ export const dynamic = "force-dynamic";
 /**
  * Registar venda na gestão.
  *
- * A diferença em relação à tela do colaborador é uma só: aqui escolhe-se a
- * quem pertence a venda. Sem escolha, a venda é da casa (fica com o gestor e
- * não gera comissão); com escolha, a comissão e a carteira do cliente vão para
- * esse colaborador. Um gestor provincial só vê os colaboradores da sua
- * província — a base de dados recusa os outros de qualquer forma.
+ * As diferenças em relação à tela do colaborador são duas: aqui escolhe-se a
+ * quem pertence a venda e em que estado ela fica — paga ou por pagar. Sem
+ * escolha de colaborador, a venda é da casa (fica com o gestor e não gera
+ * comissão); com escolha, a comissão e a carteira do cliente vão para esse
+ * colaborador. A venda registada pela gestão não fica pendente de validação.
+ * Um gestor provincial só vê os colaboradores da sua província — a base de
+ * dados recusa os outros de qualquer forma.
  */
 export default async function RegistoDeVendaDaGestao() {
   const profile = await getProfile();
@@ -53,6 +55,7 @@ export default async function RegistoDeVendaDaGestao() {
     <FormularioVenda
       colaboradores={colaboradores}
       podeEscolherColaborador
+      podeDefinirEstado
       voltar={{ href: "/gerente", label: "Painel de gestão" }}
       titulo="Registar venda"
     />

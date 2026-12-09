@@ -98,7 +98,7 @@ export default async function VendasPage() {
         </p>
       </header>
 
-      <Balcao produtos={produtos} provinciaId={provincia} />
+      <Balcao produtos={produtos} provinciaId={provincia} gestao={profile.role === "manager"} />
 
       <section className="mt-10">
         <h2 className="mb-3 text-lg font-medium text-[#F5F5F5]">Últimas vendas</h2>

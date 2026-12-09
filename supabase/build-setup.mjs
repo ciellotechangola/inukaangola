@@ -60,6 +60,8 @@ const PARTES = [
   { ficheiro: "migrations/0043_ciclo_mensal_e_taxa_por_venda.sql", titulo: "CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA" },
   { ficheiro: "migrations/0044_modelo_de_comissoes_por_escaloes.sql", titulo: "MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA" },
   { ficheiro: "migrations/0045_diagnostico_de_visibilidade.sql", titulo: "DIAGNÓSTICO DE VISIBILIDADE (RLS)" },
+  { ficheiro: "migrations/0046_estado_da_venda_por_perfil.sql", titulo: "ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE" },
+  { ficheiro: "migrations/0047_controlo_nacional_e_isolamento_provincial.sql", titulo: "CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL" },
 ];
 
 const cabecalho = `-- =============================================================================

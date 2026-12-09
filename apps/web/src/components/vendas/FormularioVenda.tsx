@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Clock3, Plus, Trash2, UserCheck } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
-import { registerSale, registerSaleByPhone, type PaymentStatus } from "@/lib/api";
+import {
+  registerSale,
+  registerSaleByPhone,
+  type EstadoNoRegisto,
+  type PaymentStatus,
+} from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
 
 interface ProductOption {
@@ -32,15 +37,21 @@ export interface ColaboradorDaVenda {
 /**
  * Registar uma venda.
  *
- * O mesmo formulário serve o colaborador e a gestão. A diferença é uma só: a
- * gestão pode dizer **para quem** é a venda — «sem colaborador» (venda da casa,
- * fica com quem a registou) ou um colaborador da sua província, que passa a
- * receber a comissão e o cliente na carteira. O resto do fluxo é igual de
- * propósito: quem atende ao balcão não tem de aprender duas telas.
+ * O mesmo formulário serve o colaborador e a gestão. As diferenças são duas:
+ * a gestão pode dizer **para quem** é a venda — «sem colaborador» (venda da
+ * casa, fica com quem a registou) ou um colaborador da sua província — e pode
+ * dizer **em que estado** ela fica: paga ou por pagar. O colaborador não tem
+ * nenhuma das duas: a venda dele nasce «Pendente de validação» e é a gestão que
+ * a valida e confirma o pagamento.
+ *
+ * O campo de estado não é uma porta escondida: a base de dados recusa com 42501
+ * quem não for gestão e tente indicá-lo (`register_sale`, migração 0046). Aqui
+ * só se deixa de mostrar um campo que a base não aceitaria.
  */
 export default function FormularioVenda({
   colaboradores = [],
   podeEscolherColaborador = false,
+  podeDefinirEstado = false,
   podeEditarPreco = true,
   voltar,
   titulo = "Registar venda",
@@ -48,6 +59,12 @@ export default function FormularioVenda({
   colaboradores?: ColaboradorDaVenda[];
   /** Só a gestão escolhe o colaborador — o colaborador vende em nome próprio. */
   podeEscolherColaborador?: boolean;
+  /**
+   * Mostrar «Pago / Não pago» e deixar a gestão decidir o estado no registo.
+   * Só a página da gestão liga isto: a venda registada por um gestor não fica
+   * pendente de validação.
+   */
+  podeDefinirEstado?: boolean;
   /**
    * Escrever o preço unitário de cada linha. Está ligado por omissão: quem
    * regista a venda é quem está ao balcão com o cliente, e é lá que o preço se
@@ -65,14 +82,14 @@ export default function FormularioVenda({
   const [customerPhone, setCustomerPhone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   /**
-   * Situação da venda — obrigatória e sem valor por omissão.
+   * Estado da venda no registo — só a gestão, e sem valor por omissão.
    *
-   * Antes vinha «Pago» escolhido, e como ninguém volta atrás num campo que já
-   * tem resposta, todas as vendas nasciam pagas: o saldo do colaborador nunca
-   * tinha nada «por confirmar» e a gestão não tinha o que confirmar. Deixar o
-   * campo vazio obriga a uma decisão consciente e é o que dá sentido aos três
-   * saldos — pendente é dinheiro possível, pago é dinheiro recebido.
+   * Sem omissão de propósito: um campo que já vem preenchido nunca é
+   * corrigido, e uma venda da gestão que nascesse paga por descuido punha
+   * dinheiro no saldo do colaborador que ninguém tinha recebido. O colaborador
+   * não vê este campo: a venda dele nasce «Pendente de validação».
    */
+  const [estado, setEstado] = useState<EstadoNoRegisto | "">("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -144,6 +161,10 @@ export default function FormularioVenda({
       setError("O preço de cada produto tem de ser maior que zero.");
       return;
     }
+    if (podeDefinirEstado && !estado) {
+      setError("Escolha o estado da venda: paga ou não paga.");
+      return;
+    }
     setSaving(true);
     try {
       const telefone = customerPhone.trim();
@@ -161,7 +182,15 @@ export default function FormularioVenda({
         paymentStatus: "pending" as PaymentStatus,
         notes: notes || undefined,
         sellerId: vendedor || null,
+        // Só a gestão envia o estado (0046). O colaborador não tem o campo, e
+        // a base recusaria o argumento com 42501 se alguém o inventasse.
+        estado: podeDefinirEstado && estado ? estado : undefined,
       };
+      const rotuloEstado = podeDefinirEstado
+        ? estado === "pago"
+          ? "Venda registada e paga."
+          : "Venda registada e validada, a aguardar pagamento."
+        : "Venda registada e pendente de validação.";
 
       // O telefone é o cadastro: a base de dados decide sozinha se o cliente já
       // tem conta (entra na carteira) ou não (fica reservado). Não há aqui
@@ -177,10 +206,14 @@ export default function FormularioVenda({
         setInfo(
           sale.duplicated
             ? "Operação já registada anteriormente."
-            : `${sale.conquistado
-                ? `Venda registada e pendente de validação. ${nome} entrou nos clientes conquistados${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""}.`
-                : `Venda registada e pendente de validação. ${nome} ficou por activar na carteira${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""} — recebe esta compra quando abrir conta com o número ${telefone}.`}${
-                colaboradorEscolhido ? ` A comissão será de ${colaboradorEscolhido.nome}, depois de validada.` : ""
+            : `${rotuloEstado} ${nome} ${
+                sale.conquistado
+                  ? `entrou nos clientes conquistados${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""}.`
+                  : `ficou por activar na carteira${colaboradorEscolhido ? ` de ${colaboradorEscolhido.nome}` : ""} — recebe esta compra quando abrir conta com o número ${telefone}.`
+              }${
+                colaboradorEscolhido
+                  ? ` A comissão será de ${colaboradorEscolhido.nome}${podeDefinirEstado ? "." : ", depois de validada."}`
+                  : ""
               }`
         );
       } else {
@@ -190,8 +223,8 @@ export default function FormularioVenda({
           sale.duplicated
             ? "Operação já registada anteriormente."
             : colaboradorEscolhido
-              ? `Venda registada e pendente de validação. A comissão será de ${colaboradorEscolhido.nome}, depois de validada.`
-              : "Venda registada e pendente de validação."
+              ? `${rotuloEstado} A comissão será de ${colaboradorEscolhido.nome}${podeDefinirEstado ? "." : ", depois de validada."}`
+              : rotuloEstado
         );
       }
 
@@ -199,6 +232,7 @@ export default function FormularioVenda({
       setNotes("");
       setCustomerName("");
       setCustomerPhone("");
+      setEstado("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível registar a venda.");
     } finally {
@@ -392,18 +426,59 @@ export default function FormularioVenda({
           </p>
         </div>
 
-        <div className="mb-5 rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
-          <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#B9A15A]">
-            <Clock3 className="h-3.5 w-3.5 text-[#D4A017]" />
-            Estado da venda
-          </p>
-          <p className="text-sm text-[#F5F5F5]">Pendente de validação</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#8A8A8A]">
-            A venda fica à espera da gestão e ainda não conta como venda nem como comissão. A
-            gestão valida o registo e confirma o pagamento quando os valores entrarem — quem
-            regista não confirma nada sozinho.
-          </p>
-        </div>
+        {podeDefinirEstado ? (
+          <div className="mb-5 rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
+            <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#B9A15A]">
+              <Clock3 className="h-3.5 w-3.5 text-[#D4A017]" />
+              Estado da venda
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  { valor: "pago", titulo: "Pago", nota: "Valor recebido e confirmado." },
+                  { valor: "nao_pago", titulo: "Não pago", nota: "Valor ainda por receber." },
+                ] as const
+              ).map((opcao) => {
+                const activo = estado === opcao.valor;
+                return (
+                  <button
+                    key={opcao.valor}
+                    type="button"
+                    onClick={() => setEstado(opcao.valor)}
+                    aria-pressed={activo}
+                    className={`rounded-lg border px-3 py-2.5 text-left transition ${
+                      activo
+                        ? "border-[#D4A017] bg-[#D4A017]/10 text-[#F5F5F5]"
+                        : "border-[#404040] bg-[#111111] text-[#A3A3A3] hover:border-[#D4A017]/60"
+                    }`}
+                  >
+                    <span className="block text-sm">{opcao.titulo}</span>
+                    <span className="mt-0.5 block text-[11px] text-[#8A8A8A]">{opcao.nota}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-[#8A8A8A]">
+              A venda registada pela gestão não fica pendente de validação: nasce validada por si.
+              Em «Não pago» fica a aguardar pagamento — confirme-o quando os valores entrarem.
+            </p>
+          </div>
+        ) : (
+          <div className="mb-5 rounded-xl border border-[#4A3F1F] bg-[#241E0E]/60 p-4">
+            <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#B9A15A]">
+              <Clock3 className="h-3.5 w-3.5 text-[#D4A017]" />
+              Estado da venda
+            </p>
+            <p className="text-sm text-[#F5F5F5]">Pendente de validação</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#8A8A8A]">
+              A venda fica à espera da gestão e ainda não conta como venda nem como comissão. A
+              gestão valida o registo e confirma o pagamento quando os valores entrarem — quem
+              regista não confirma nada sozinho.
+            </p>
+          </div>
+        )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <select

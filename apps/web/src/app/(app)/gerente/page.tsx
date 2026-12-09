@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
+import { ehGestorMaximo } from "@/lib/permissoes";
 import { formatCurrency } from "@/lib/utils";
 import { numero, iniciais, type OverviewColaboradores } from "@/lib/colaborador";
 import { normalizarActivo } from "@/lib/activo";
@@ -145,6 +146,9 @@ export default async function ManagerDashboardPage() {
           <Action href="/gerente/lojas" title="Lojas (stock, caixa e saldo)" />
           <Action href="/loja" title="Loja (stock e balcão)" />
           <Action href="/gerente/perfis" title="Perfis e permissões" />
+          {ehGestorMaximo(profile) && (
+            <Action href="/gerente/gestores" title="Gestão de Gestores" />
+          )}
           <Action href="/gerente/provincias" title="Províncias e delegações" />
           <Action href="/gerente/categorias" title="Categorias" />
           {/* A central junta encomendas, mensagens e as duas candidaturas:/n              é por aqui que se atende, não por quatro ecrãs diferentes. */}

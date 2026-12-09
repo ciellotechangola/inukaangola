@@ -129,6 +129,23 @@ async function vender(uid, itens, sellerId = null, status = "paid") {
   });
 }
 
+/** Regista uma venda a indicar o estado (0046) — só a gestão o pode fazer. */
+async function venderComEstado(uid, itens, sellerId, estado) {
+  return asUser(uid, async () => {
+    try {
+      const payload = JSON.stringify(itens).replace(/'/g, "''");
+      const { rows } = await db.query(
+        `SELECT public.register_sale('${payload}'::jsonb, NULL, 'cash', 'pending',
+                                    NULL, NULL, $1, $2) AS r`,
+        [sellerId, estado]
+      );
+      return { ok: rows[0].r };
+    } catch (e) {
+      return { erro: e.message, codigo: e.code };
+    }
+  });
+}
+
 const stock = async () =>
   Number((await um(`SELECT quantity FROM public.inventory
                     WHERE product_id = '${PROD}' AND provincia_id = '${PROV}'`)).quantity);
@@ -182,6 +199,11 @@ check("2. a base recusa com 42501", tPag.codigo === "42501", String(tPag.codigo)
 const tReab = await rpc(SELLER, `SELECT public.reabrir_pagamento_venda('${v1.ok.sale_id}', NULL) AS r`);
 check("2. nem reabre", !tReab.ok, tReab.erro);
 
+// No Supabase o papel `authenticated` tem privilégios de leitura e escrita nas
+// tabelas de `public` por omissão; a RLS é o que fecha as portas. Aqui dá-se o
+// mesmo para os testes medirem a regra (o gatilho) e não a falta de privilégio.
+await exec("GRANT SELECT, INSERT, UPDATE ON public.sales TO authenticated;");
+
 const tDirecto = await rpc(
   SELLER,
   `UPDATE public.sales SET estado_venda = 'pago' WHERE id = '${v1.ok.sale_id}' RETURNING id AS r`
@@ -193,6 +215,33 @@ const tAnular = await rpc(
   `UPDATE public.sales SET status = 'cancelled' WHERE id = '${v1.ok.sale_id}' RETURNING id AS r`
 );
 check("2. nem anula a própria venda", !tAnular.ok, tAnular.erro);
+
+// A política `sales_insert_seller` deixa o colaborador inserir a sua própria
+// venda na tabela. Se o gatilho não fechasse a porta do INSERT, bastava isto
+// para criar uma venda já paga sem passar por ninguém.
+const tForjada = await rpc(
+  SELLER,
+  `INSERT INTO public.sales (reference, seller_id, total_amount, payment_status, estado_venda)
+   VALUES ('VND-FORJADA-1', '${SELLER}', 10000, 'paid', 'pago')
+   RETURNING estado_venda AS r`
+);
+check("2. inserir a venda à mão não dá erro", !!tForjada.ok, tForjada.erro);
+check(
+  "2. mas nasce por validar na mesma",
+  tForjada.ok === "pendente_validacao",
+  String(tForjada.ok)
+);
+
+const forjada = await um(
+  `SELECT estado_venda, payment_status, payment_confirmed_by
+   FROM public.sales WHERE reference = 'VND-FORJADA-1'`
+);
+check("2. e não fica paga", forjada.payment_status === "pending", forjada.payment_status);
+check("2. nem tem quem confirmou", forjada.payment_confirmed_by === null);
+
+// A linha forjada sai do cenário: é só a prova da guarda.
+await exec(`DELETE FROM public.sales WHERE reference = 'VND-FORJADA-1'`);
+await exec("REVOKE SELECT, INSERT, UPDATE ON public.sales FROM authenticated;");
 
 /* ================================================== 3. pagar sem validar não dá */
 console.log("\n--- 3. sem validação não há pagamento ---");
@@ -355,15 +404,48 @@ check("9. o colaborador vê o histórico da sua venda", !!histSeller?.eventos?.l
 const histOutro = await rpc(OUTRO, `SELECT public.historico_venda('${v3.ok.sale_id}') AS r`);
 check("9. outro colaborador não vê", !histOutro.ok, histOutro.erro);
 
-/* ============================================ 10. a gestão e a loja também */
-console.log("\n--- 10. gestão e balcão também nascem por validar ---");
+/* ============================ 10. a gestão não passa pela fila (0046) */
+console.log("\n--- 10. a venda da gestão nasce validada, não pendente ---");
 const vGest = await vender(MANAGER, [{ product_id: PROD, quantity: 1 }], SELLER);
 check("10. venda registada pela gestão", vGest.ok?.sale_id, JSON.stringify(vGest));
 check(
-  "10. nasce por validar na mesma",
-  vGest.ok?.estado === "pendente_validacao",
+  "10. não fica pendente de validação",
+  vGest.ok?.estado === "validada",
   String(vGest.ok?.estado)
 );
+
+const linhaGest = await um(
+  `SELECT estado_venda, payment_status, validada_por, validada_em
+   FROM public.sales WHERE id = '${vGest.ok.sale_id}'`
+);
+check("10. fica validada", linhaGest.estado_venda === "validada", linhaGest.estado_venda);
+check("10. mas não paga", linhaGest.payment_status === "pending", linhaGest.payment_status);
+check("10. sabe-se quem a validou", linhaGest.validada_por === MANAGER, String(linhaGest.validada_por));
+check("10. e quando", !!linhaGest.validada_em, String(linhaGest.validada_em));
+check(
+  "10. a comissão já conta",
+  Number((await comissao(vGest.ok.sale_id))?.amount) === 1000,
+  JSON.stringify(await comissao(vGest.ok.sale_id))
+);
+
+const vGestPaga = await venderComEstado(MANAGER, [{ product_id: PROD, quantity: 1 }], SELLER, "pago");
+check("10. a gestão pode registar já paga", vGestPaga.ok?.estado === "pago", JSON.stringify(vGestPaga));
+
+const linhaGestPaga = await um(
+  `SELECT estado_venda, payment_status, payment_confirmed_by, validada_por
+   FROM public.sales WHERE id = '${vGestPaga.ok.sale_id}'`
+);
+check("10. fica paga", linhaGestPaga.estado_venda === "pago" && linhaGestPaga.payment_status === "paid");
+check("10. com quem confirmou o pagamento", linhaGestPaga.payment_confirmed_by === MANAGER);
+check("10. e quem a validou", linhaGestPaga.validada_por === MANAGER);
+
+const estadoInvalido = await venderComEstado(MANAGER, [{ product_id: PROD, quantity: 1 }], SELLER, "talvez");
+check("10. um estado inventado é recusado", !estadoInvalido.ok, estadoInvalido.erro);
+check("10. com 22023", estadoInvalido.codigo === "22023", String(estadoInvalido.codigo));
+
+const SellerTenta = await venderComEstado(SELLER, [{ product_id: PROD, quantity: 1 }], null, "pago");
+check("10. o colaborador não escolhe o estado", !SellerTenta.ok, SellerTenta.erro);
+check("10. a base recusa com 42501", SellerTenta.codigo === "42501", String(SellerTenta.codigo));
 
 const vLoja = await rpc(
   MANAGER,
@@ -372,17 +454,27 @@ const vLoja = await rpc(
 );
 check("10. venda ao balcão", vLoja.ok?.sale_id, JSON.stringify(vLoja));
 check(
-  "10. também nasce por validar",
-  vLoja.ok?.estado === "pendente_validacao",
+  "10. a da gestão também não fica por validar",
+  vLoja.ok?.estado === "validada",
   String(vLoja.ok?.estado)
 );
 const linhaLoja = await um(`SELECT estado_venda, payment_status FROM public.sales WHERE id = '${vLoja.ok.sale_id}'`);
 check("10. e não fica paga só por ser ao balcão", linhaLoja.payment_status === "pending", linhaLoja.payment_status);
 
+const vLojaSeller = await rpc(
+  SELLER,
+  `SELECT public.registar_venda_loja('[{"product_id":"${PROD}","quantity":1}]'::jsonb,
+     'dinheiro', NULL, NULL, NULL, '${PROV}', 'paid') AS r`
+);
+check("10. o colaborador não vende ao balcão", !vLojaSeller.ok, vLojaSeller.erro);
+
 /* ================================================= 11. a fila da gestão */
 console.log("\n--- 11. a fila da gestão ---");
+const vFila = await vender(SELLER, [{ product_id: PROD, quantity: 1 }]);
+check("11. a venda do colaborador fica na fila", vFila.ok?.estado === "pendente_validacao", String(vFila.ok?.estado));
+
 const fila = (await rpc(MANAGER, `SELECT public.vendas_gestao('por_validar') AS r`)).ok;
-check("11. a fila tem as duas por validar", Number(fila?.totais?.por_validar) === 2, JSON.stringify(fila?.totais));
+check("11. a fila tem só a do colaborador", Number(fila?.totais?.por_validar) === 1, JSON.stringify(fila?.totais));
 check(
   "11. as linhas vêm com o estado",
   (fila?.linhas ?? []).every((l) => l.estado_venda === "pendente_validacao"),

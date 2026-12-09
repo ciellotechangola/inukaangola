@@ -11,6 +11,12 @@ export type OrderStatus =
 
 export type PaymentStatus = "pending" | "partial" | "paid" | "refunded";
 
+/**
+ * Estado que a gestão pode dar a uma venda no momento em que a regista.
+ * O colaborador não tem esta escolha: a venda dele nasce pendente de validação.
+ */
+export type EstadoNoRegisto = "pago" | "nao_pago";
+
 export interface CartLine {
   product_id: string;
   quantity: number;
@@ -36,6 +42,8 @@ export interface SaleResult {
   reference: string;
   total: number;
   duplicated: boolean;
+  /** Estado em que a venda ficou: `pendente_validacao` para o colaborador. */
+  estado?: string;
 }
 
 export interface SellerStats {
@@ -153,6 +161,14 @@ export async function registerSale(
      * recusa o resto com 42501.
      */
     sellerId?: string | null;
+    /**
+     * Estado da venda no registo: `pago` (valor recebido e confirmado) ou
+     * `nao_pago` (valor por receber). **Só a gestão** — a base recusa com 42501
+     * quem não for gestor, e o colaborador nunca o envia. Omitido, a venda de
+     * um gestor nasce validada e não paga; a de um colaborador nasce pendente
+     * de validação.
+     */
+    estado?: EstadoNoRegisto;
   } = {}
 ): Promise<SaleResult> {
   const supabase = createClientBrowser();
@@ -164,6 +180,7 @@ export async function registerSale(
     p_notes: options.notes ?? null,
     p_client_ref: options.clientRef ?? crypto.randomUUID(),
     p_seller_id: options.sellerId ?? null,
+    p_estado: options.estado ?? null,
   });
   rpcError(error);
   return data as SaleResult;
@@ -194,6 +211,8 @@ export async function registerSaleByPhone(
     clientRef?: string;
     /** Só a gestão: a venda (e a carteira do cliente) fica com este colaborador. */
     sellerId?: string | null;
+    /** Só a gestão: `pago` ou `nao_pago`. Ver `registerSale`. */
+    estado?: EstadoNoRegisto;
   } = {}
 ): Promise<
   SaleResult & {
@@ -216,6 +235,7 @@ export async function registerSaleByPhone(
     p_client_ref: options.clientRef ?? crypto.randomUUID(),
     p_customer_name: options.customerName?.trim() || null,
     p_seller_id: options.sellerId ?? null,
+    p_estado: options.estado ?? null,
   });
   rpcError(error);
 

@@ -32,13 +32,20 @@ const PAGAMENTOS = [
  * O browser só envia `product_id` e `quantity`. O preço, o total e a baixa de
  * stock são calculados no servidor (`registar_venda_loja`), para que ninguém
  * consiga vender a um preço inventado.
+ *
+ * O estado da venda não se escolhe aqui: o colaborador de loja deixa-a pendente
+ * de validação; a gestão, que regista em nome próprio, deixa-a validada e por
+ * pagar (0046). O pagamento confirma-se depois, na fila da gestão.
  */
 export default function Balcao({
   produtos,
   provinciaId,
+  gestao = false,
 }: {
   produtos: ProdutoBalcao[];
   provinciaId: string | null;
+  /** Quem está ao balcão é da gestão: a venda não fica pendente de validação. */
+  gestao?: boolean;
 }) {
   const router = useRouter();
   const [pesquisa, setPesquisa] = useState("");
@@ -270,7 +277,9 @@ export default function Balcao({
             <p className="font-mono">{recibo.reference}</p>
             <p>{formatCurrency(recibo.total)}</p>
             <p className="mt-1 text-[11px] text-[#8A8A8A]">
-              Fica pendente de validação da gestão.
+              {gestao
+                ? "Fica validada e a aguardar confirmação do pagamento."
+                : "Fica pendente de validação da gestão."}
             </p>
           </div>
         )}

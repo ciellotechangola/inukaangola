@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ImagePlus, Package, Plus, Trash2, Upload, X } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { setProductStock } from "@/lib/api";
+import { ehGestorMaximo } from "@/lib/permissoes";
 import { formatCurrency } from "@/lib/utils";
 import { mensagemDeErro } from "@/lib/erros";
 import { listarProvincias, faltaPatchProvincial, AVISO_PATCH_PROVINCIAL, type Provincia } from "@/lib/provincias";
@@ -282,7 +283,7 @@ export default function ManagerProductsPage() {
 
   // Identidade provincial de quem está a gerir.
   const [minhaProvincia, setMinhaProvincia] = useState<string | null>(null);
-  const [souNacional, setSouNacional] = useState(true);
+  const [souDono, setSouDono] = useState(true);
 
   // Província cujo stock está a ser mostrado/alterado.
   // `""` representa o armazém-sede (provincia_id NULL).
@@ -344,12 +345,19 @@ export default function ManagerProductsPage() {
     if (userData?.user) {
       const { data: perfil } = await supabase
         .from("profiles")
-        .select("provincia_id, is_national_admin")
+        .select("role, phone, provincia_id, is_national_admin")
         .eq("id", userData.user.id)
         .maybeSingle();
-      const p = perfil as { provincia_id: string | null; is_national_admin: boolean } | null;
-      const nacional = !p || p.is_national_admin || p.provincia_id === null;
-      setSouNacional(nacional);
+      const p = perfil as {
+        role: "manager" | string;
+        phone: string | null;
+        provincia_id: string | null;
+        is_national_admin: boolean;
+      } | null;
+      // A visão nacional vem do número oficial, não de uma bandeira que um
+      // gestor provincial pudesse escrever (0047).
+      const dono = ehGestorMaximo({ role: "manager", phone: p?.phone ?? null });
+      setSouDono(dono);
       setMinhaProvincia(p?.provincia_id ?? null);
       // Mostrar, por omissão, o stock da província de quem está a gerir.
       setProvinciaStock((atual) => atual || (p?.provincia_id ?? ""));
@@ -359,7 +367,7 @@ export default function ManagerProductsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   // Histórico de movimentos da província selecionada.
@@ -434,7 +442,9 @@ export default function ManagerProductsPage() {
       promotional_price: "",
       stock: "0",
       imagemUrl: "",
-      provincia_id: souNacional ? "" : (minhaProvincia ?? ""),
+      // O produto é sempre da província de quem o cria; o dono pode mudar
+      // no formulário, os outros gestores nunca.
+      provincia_id: minhaProvincia ?? "",
     };
   }
 
@@ -493,9 +503,9 @@ export default function ManagerProductsPage() {
       description: form.description.trim() || null,
       official_price: price,
       promotional_price: form.promotional_price ? Number(form.promotional_price) : null,
-      // Produto nacional (NULL) ou de uma província. Um gestor provincial
-      // não pode escolher outra: o servidor corrige-o de qualquer forma.
-      provincia_id: form.provincia_id || null,
+      // O dono escolhe a província; o gestor provincial fica preso à dele.
+      // O gatilho 0047 corrige qualquer valor que venha do browser.
+      provincia_id: souDono ? (form.provincia_id || null) : (minhaProvincia ?? null),
     };
 
     if (editando) {
@@ -808,7 +818,7 @@ export default function ManagerProductsPage() {
           <select
             value={provinciaStock}
             onChange={(e) => setProvinciaStock(e.target.value)}
-            disabled={!souNacional}
+            disabled={!souDono}
             className={`${campo} disabled:opacity-60`}
             aria-label="Província do stock"
           >
@@ -905,20 +915,28 @@ export default function ManagerProductsPage() {
                 className={campo}
               />
             )}
-            <select
-              value={form.provincia_id}
-              onChange={(e) => setForm({ ...form, provincia_id: e.target.value })}
-              // Um gestor provincial não escolhe: o produto é da sua província.
-              disabled={!souNacional}
-              className={`${campo} disabled:opacity-60`}
-            >
-              <option value="">Produto nacional (todas as províncias)</option>
-              {provincias.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nome}
-                </option>
-              ))}
-            </select>
+            {souDono ? (
+              <select
+                value={form.provincia_id}
+                onChange={(e) => setForm({ ...form, provincia_id: e.target.value })}
+                className={campo}
+                aria-label="Província do produto"
+              >
+                {provincias.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="rounded-lg border border-[#3A3320] bg-[#181818] px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">Província do produto</p>
+                <p className="mt-0.5 text-sm text-[#D4A017]">
+                  {provincias.find((p) => p.id === (form.provincia_id || minhaProvincia))?.nome ??
+                    "A sua província"}
+                </p>
+              </div>
+            )}
             <input
               value={form.official_price}
               onChange={(e) => setForm({ ...form, official_price: e.target.value })}

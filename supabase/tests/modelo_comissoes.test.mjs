@@ -58,6 +58,7 @@ for (const rel of [
 }
 
 const MANAGER = "aaaaaaaa-0000-0000-0000-000000000001";
+const OWNER   = "11111111-2222-3333-4444-555555555555";
 const SELLER  = "aaaaaaaa-0000-0000-0000-000000000002";
 const OUTRO   = "aaaaaaaa-0000-0000-0000-000000000003";
 const PROD    = "bbbbbbbb-0000-0000-0000-000000000001";
@@ -65,16 +66,18 @@ const PROV = (await um(`SELECT id FROM public.provincias WHERE codigo = 'LDA'`))
 const OUTRA_PROV = (await um(`SELECT id FROM public.provincias WHERE codigo <> 'LDA' LIMIT 1`)).id;
 
 await exec(`
-  INSERT INTO auth.users (id) VALUES ('${MANAGER}'), ('${SELLER}'), ('${OUTRO}');
+  INSERT INTO auth.users (id) VALUES ('${MANAGER}'), ('${OWNER}'), ('${SELLER}'), ('${OUTRO}');
   INSERT INTO public.profiles (id, role, full_name, phone, provincia_id) VALUES
     ('${MANAGER}', 'manager', 'Gestão Luanda', '+244923000001', '${PROV}'),
+    ('${OWNER}',   'manager', 'Gestor Máximo', '+244930800698', '${PROV}'),
     ('${SELLER}',  'seller',  'Ana Vendedora', '+244923000002', '${PROV}'),
     ('${OUTRO}',   'seller',  'Bruno Vendedor', '+244923000003', '${OUTRA_PROV}')
-  ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, full_name = EXCLUDED.full_name;
+  ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, full_name = EXCLUDED.full_name,
+                                 phone = EXCLUDED.phone, provincia_id = EXCLUDED.provincia_id;
   INSERT INTO public.seller_profiles (id, code, commission_rate) VALUES
     ('${SELLER}', 'LDA-001', 0.10), ('${OUTRO}', 'LDA-002', 0.10);
-  INSERT INTO public.products (id, sku, name, official_price)
-    VALUES ('${PROD}', 'SKU-44', 'Perfume', 10000);
+  INSERT INTO public.products (id, sku, name, official_price, provincia_id)
+    VALUES ('${PROD}', 'SKU-44', 'Perfume', 10000, '${PROV}');
   INSERT INTO public.inventory (product_id, provincia_id, quantity)
     VALUES ('${PROD}', '${PROV}', 1000);
 `);
@@ -280,10 +283,13 @@ console.log("\n--- 11. o ranking da gestão ---");
 const rankResp = await rpc(MANAGER, `SELECT public.produtividade_gestao(NULL) AS r`);
 if (rankResp.erro) console.log("ERRO RANK:", rankResp.erro);
 const rank = rankResp.ok;
-check("11. a gestão vê o ranking", Array.isArray(rank.ranking) && rank.ranking.length >= 2, String(rank.ranking?.length));
+// Um gestor provincial vê só a sua província; o Bruno está noutra.
+check("11. a gestão vê o ranking da sua província", Array.isArray(rank.ranking) && rank.ranking.length === 1, String(rank.ranking?.length));
 check("11. a Ana está em primeiro", rank.ranking[0].nome === "Ana Vendedora", rank.ranking[0]?.nome);
 check("11. com as unidades confirmadas", num(rank.ranking[0].unidades) === 21, String(rank.ranking[0].unidades));
 check("11. e elegível para o prémio", rank.ranking[0].elegivel === true);
+const rankNacional = await rpc(OWNER, `SELECT public.produtividade_gestao(NULL) AS r`);
+check("11. o Gestor Máximo vê o ranking nacional", Array.isArray(rankNacional.ok?.ranking) && rankNacional.ok.ranking.length >= 2, String(rankNacional.ok?.ranking?.length));
 const comoVendedorRank = await rpc(SELLER, `SELECT public.produtividade_gestao(NULL) AS r`);
 check("11. o colaborador não vê o ranking", !comoVendedorRank.ok, comoVendedorRank.erro);
 

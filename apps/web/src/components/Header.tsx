@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Menu, X, ShoppingBag, User, LogOut, MessageSquare, ClipboardList } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
+import { ehGestorMaximo } from "@/lib/permissoes";
 import { useCart } from "@/components/cart-context";
 import { useNotificacoes } from "@/lib/notificacoes";
 import type { Profile, Provincia } from "@/types";
@@ -149,6 +150,11 @@ export default function Header() {
           // ecrãs largos, porque o menu da gestão já vai longo.
           { href: "/gerente/premios", label: "Prémios", desde: "lg" as const },
           { href: "/gerente/perfis", label: "Perfis" },
+          // A aba exclusive do proprietário. Um gestor provincial não a vê
+          // nem sabe que existe; escrever o URL não lhe dá dados (0047).
+          ...(ehGestorMaximo(profile)
+            ? [{ href: "/gerente/gestores", label: "Gestão de Gestores" }]
+            : []),
         ]
       : []),
     ...(profile?.role === "seller"

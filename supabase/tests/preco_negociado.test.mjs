@@ -66,10 +66,17 @@ async function vender(uid, itens, sellerId = null) {
 /**
  * Valida e confirma o pagamento de uma venda, como a gestão faz desde a 0042.
  * Sem isto a venda fica pendente de validação e não gera comissão nenhuma.
+ *
+ * Desde a 0046 a venda registada pela própria gestão já nasce validada: nesse
+ * caso só falta confirmar o pagamento, e validar outra vez é recusado.
  */
 async function aprovar(saleId) {
   return asUser(MANAGER, async () => {
-    await db.query(`SELECT public.validar_venda($1, 'validada', NULL)`, [saleId]);
+    try {
+      await db.query(`SELECT public.validar_venda($1, 'validada', NULL)`, [saleId]);
+    } catch (e) {
+      if (!/já está validada/i.test(e.message)) throw e;
+    }
     await db.query(`SELECT public.confirmar_pagamento_venda($1)`, [saleId]);
   });
 }

@@ -67,11 +67,12 @@ await exec(`
     ('${MANAGER}', 'manager', 'Gestão Luanda', '+244923000001', '${PROV}'),
     ('${SELLER}',  'seller',  'Ana Vendedora', '+244923000002', '${PROV}'),
     ('${OUTRO}',   'seller',  'Bruno Vendedor', '+244923000003', '${PROV}')
-  ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, full_name = EXCLUDED.full_name;
+  ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, full_name = EXCLUDED.full_name,
+                                 provincia_id = EXCLUDED.provincia_id;
   INSERT INTO public.seller_profiles (id, code, commission_rate) VALUES
     ('${SELLER}', 'LDA-001', 0.10), ('${OUTRO}', 'LDA-002', 0.10);
-  INSERT INTO public.products (id, sku, name, official_price)
-    VALUES ('${PROD}', 'SKU-CICLO', 'Perfume', 10000);
+  INSERT INTO public.products (id, sku, name, official_price, provincia_id)
+    VALUES ('${PROD}', 'SKU-CICLO', 'Perfume', 10000, '${PROV}');
   INSERT INTO public.inventory (product_id, provincia_id, quantity)
     VALUES ('${PROD}', '${PROV}', 1000);
 `);
