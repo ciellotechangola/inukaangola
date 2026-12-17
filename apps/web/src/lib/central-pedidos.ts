@@ -151,7 +151,7 @@ export interface OpcaoEstado {
  * não se inventa um estado que a tabela não conheça.
  */
 export const ESTADOS_ENCOMENDA: OpcaoEstado[] = [
-  { valor: "pending", rotulo: "Pedido registado" },
+  { valor: "pending", rotulo: "Pendente" },
   { valor: "confirmed", rotulo: "Confirmado" },
   { valor: "preparing", rotulo: "Em preparação" },
   { valor: "ready_pickup", rotulo: "Pronto para retirada" },

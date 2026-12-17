@@ -15,7 +15,7 @@ import {
   indicePasso,
   modalidadeDe,
   normalizarEstado,
-  proximosEstadosEncomenda,
+  opcoesEstadoEncomenda,
   rotuloEstadoEncomenda,
 } from "@/lib/estados-encomenda";
 import ValidacaoPagamentos from "@/components/pagamentos/ValidacaoPagamentos";
@@ -89,6 +89,7 @@ export default function ManagerOrdersPage() {
   const [transportadora, setTransportadora] = useState("");
   const [embarque, setEmbarque] = useState("");
   const [notaInterna, setNotaInterna] = useState("");
+  const [novoEstado, setNovoEstado] = useState("");
   const [aTrabalhar, setATrabalhar] = useState(false);
 
   const load = useCallback(async () => {
@@ -166,6 +167,7 @@ export default function ManagerOrdersPage() {
     setTransportadora(order.shipping_carrier ?? "");
     setEmbarque(order.shipping_reference ?? "");
     setNotaInterna(order.internal_notes ?? "");
+    setNovoEstado(normalizarEstado(order.status, modalidadeDe(order.delivery_method)));
     const supabase = createClientBrowser();
     const { data } = await supabase
       .from("order_status_history")
@@ -185,9 +187,11 @@ export default function ManagerOrdersPage() {
         shippingReference: embarque || null,
         internalNotes: notaInterna || null,
       });
-      setNotice(`Estado de ${order.tracking_code ?? order.reference} atualizado.`);
+      setNotice(
+        `Estado de ${order.tracking_code ?? order.reference} actualizado para «${ROTULO(status)}».`
+      );
       await load();
-      await abrirEncomenda(order);
+      await abrirEncomenda({ ...order, status });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível atualizar.");
     } finally {
@@ -302,7 +306,7 @@ export default function ManagerOrdersPage() {
             const passos = PASSOS[modalidade];
             const actual = indicePasso(order.status, modalidade);
             const estadoActual = normalizarEstado(order.status, modalidade);
-            const proximos = proximosEstadosEncomenda({
+            const estados = opcoesEstadoEncomenda({
               status: order.status,
               delivery_method: order.delivery_method,
               financial_status: order.financial_status,
@@ -310,8 +314,7 @@ export default function ManagerOrdersPage() {
               delivery_fee_pendente: order.delivery_fee_pendente,
               total_confirmacao_pendente: order.total_confirmacao_pendente,
             });
-            const avancar = proximos.opcoes.filter((x) => x.valor !== "cancelled");
-            const podeCancelar = proximos.opcoes.some((x) => x.valor === "cancelled");
+            const fechada = estadoActual === "completed" || estadoActual === "cancelled";
             return (
               <div key={order.id} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -464,46 +467,52 @@ export default function ManagerOrdersPage() {
                           </span>
                         )}
                       </p>
-                      {proximos.bloqueio && (
+                      {estados.bloqueio && (
                         <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
-                          {proximos.bloqueio}
+                          {estados.bloqueio}
                         </p>
                       )}
-                      {proximos.opcoes.length === 0 ? (
+                      {fechada ? (
                         <p className="text-[11px] text-[#6F6F6F]">
                           {estadoActual === "cancelled"
                             ? "Encomenda cancelada — não há mais alterações de estado."
-                            : "Encomenda concluída — não há próximo estado."}
+                            : "Encomenda concluída — não há mais alterações de estado."}
                         </p>
                       ) : (
-                        <div className="flex flex-wrap gap-2">
-                          {avancar.map((opcao) => (
-                            <button
-                              key={opcao.valor}
-                              onClick={() => void changeStatus(order, opcao.valor as OrderStatus)}
-                              disabled={aTrabalhar}
-                              className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
+                        <div className="flex flex-wrap items-end gap-3">
+                          <label className="text-[11px] text-[#8A8A8A]">
+                            Novo estado
+                            <select
+                              value={novoEstado}
+                              onChange={(e) => setNovoEstado(e.target.value)}
+                              className="mt-1 block min-w-60 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                             >
-                              Avançar para «{opcao.rotulo}»
-                            </button>
-                          ))}
-                          {podeCancelar && (
-                            <button
-                              onClick={() => void changeStatus(order, "cancelled")}
-                              disabled={aTrabalhar}
-                              className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
-                            >
-                              Cancelar encomenda
-                            </button>
-                          )}
+                              {estados.opcoes.map((op) => (
+                                <option
+                                  key={op.valor}
+                                  value={op.valor}
+                                  disabled={!op.permitido && !op.actual}
+                                >
+                                  {op.rotulo}
+                                  {op.actual ? " (actual)" : !op.permitido ? " — não permitido" : ""}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <button
+                            onClick={() => void changeStatus(order, novoEstado as OrderStatus)}
+                            disabled={aTrabalhar || !novoEstado || novoEstado === estadoActual}
+                            className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
+                          >
+                            Actualizar estado
+                          </button>
                         </div>
                       )}
                       <p className="mt-2 text-[11px] text-[#525252]">
-                        Só é apresentado o próximo estado permitido para esta modalidade
-                        {modalidade === "delivery"
-                          ? " (entrega ao cliente)"
-                          : " (retirada na loja)"}
-                        . O cliente e o revendedor vêem a alteração em tempo real.
+                        Fluxo da {modalidade === "delivery" ? "entrega ao cliente" : "retirada na loja"}:{" "}
+                        {estados.opcoes.map((o) => o.rotulo).join(" → ")}. Pode avançar para
+                        qualquer estado à frente (saltando passos); voltar atrás não é permitido.
+                        O cliente e o revendedor vêem a alteração em tempo real.
                       </p>
                     </div>
 
@@ -523,6 +532,9 @@ export default function ManagerOrdersPage() {
                               {" · "}
                               <span className="text-[#6F6F6F]">{autor}</span>
                               {h.notes && <p className="text-[#6F6F6F]">{h.notes}</p>}
+                              {String(detalhe.salto) === "true" ? (
+                                <p className="text-[#6F6F6F]">Avanço directo — saltou passos intermédios.</p>
+                              ) : null}
                               {Boolean(detalhe.normalizacao) && (
                                 <p className="text-[#6F6F6F]">
                                   Estado antigo «{String(detalhe.estado_anterior ?? "")}» normalizado para o fluxo único.

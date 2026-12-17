@@ -1,22 +1,27 @@
 /**
- * FLUXO ÚNICO DE ESTADOS DA ENCOMENDA (0052) — testes de comportamento.
+ * ESTADOS FUNCIONAIS DO PEDIDO (0052/0053) — testes de comportamento.
  *
  *   pending ─▶ confirmed ─▶ preparing ─┬▶ ready_pickup ─▶ delivered ─▶ completed
  *                                      └▶ in_delivery ──▶ delivered ─▶ completed
  *
- * A interface nunca pode oferecer um estado que `update_order_status()` recusa:
- * um só fluxo, com `ready_pickup` só na retirada, `in_delivery` só na entrega,
- * travas de pagamento (0049) e de taxa de entrega (0048).
+ * A gestão pode avançar para qualquer estado à frente no fluxo da modalidade
+ * (saltando passos) — nunca só o passo imediato — mas não pode voltar atrás,
+ * nem usar estados da outra modalidade, nem estados antigos descontinuados.
+ * As travas de pagamento (0049) e de taxa (0048) continuam a valer.
  *
  * Corre com `node tests/central-estados.test.mjs`.
  */
 
 import { proximosEstados } from "../src/lib/central-pedidos.ts";
 import {
+  ESTADOS_TODOS,
+  FLUXO,
   PASSOS,
   ROTULO_ESTADO,
   indicePasso,
   normalizarEstado,
+  opcoesEstadoEncomenda,
+  podeConfirmarRecebimento,
 } from "../src/lib/estados-encomenda.ts";
 
 let ok = 0;
@@ -62,45 +67,83 @@ function encomenda(over = {}) {
 const valores = (p) => proximosEstados(p).opcoes.map((o) => o.valor);
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-console.log("\n1. Pendente — só confirmar ou cancelar");
+console.log("\n1. Os oito estados funcionais existem");
 check(
-  "retirada: pending -> confirmed, cancelled",
-  igual(valores(encomenda({ modalidade: "pickup" })), ["confirmed", "cancelled"]),
+  "lista completa: pendente, confirmado, preparação, retirada, entrega, entregue, concluído, cancelado",
+  igual(ESTADOS_TODOS, [
+    "pending",
+    "confirmed",
+    "preparing",
+    "ready_pickup",
+    "in_delivery",
+    "delivered",
+    "completed",
+    "cancelled",
+  ])
+);
+check(
+  "rótulos do fluxo único",
+  ROTULO_ESTADO.pending === "Pendente" &&
+    ROTULO_ESTADO.confirmed === "Confirmado" &&
+    ROTULO_ESTADO.preparing === "Em preparação" &&
+    ROTULO_ESTADO.ready_pickup === "Pronto para retirada" &&
+    ROTULO_ESTADO.in_delivery === "Em entrega" &&
+    ROTULO_ESTADO.delivered === "Entregue" &&
+    ROTULO_ESTADO.completed === "Concluído" &&
+    ROTULO_ESTADO.cancelled === "Cancelado"
+);
+
+console.log("\n2. Pendente — todos os estados à frente, não só Confirmado");
+check(
+  "retirada: pending -> confirmed, preparing, ready_pickup, delivered, completed, cancelled",
+  igual(valores(encomenda({ modalidade: "pickup" })), [
+    "confirmed",
+    "preparing",
+    "ready_pickup",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
   JSON.stringify(valores(encomenda({ modalidade: "pickup" })))
 );
 check(
-  "entrega: pending -> confirmed, cancelled",
-  igual(valores(encomenda({ modalidade: "delivery" })), ["confirmed", "cancelled"]),
+  "entrega: pending -> confirmed, preparing, in_delivery, delivered, completed, cancelled",
+  igual(valores(encomenda({ modalidade: "delivery" })), [
+    "confirmed",
+    "preparing",
+    "in_delivery",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
   JSON.stringify(valores(encomenda({ modalidade: "delivery" })))
 );
-check(
-  "não oferece preparing a partir de pending",
-  !valores(encomenda()).includes("preparing")
-);
-check(
-  "não oferece ready_pickup a partir de pending",
-  !valores(encomenda()).includes("ready_pickup")
-);
 
-console.log("\n2. Retirada na loja — fluxo independente");
+console.log("\n3. Retirada na loja — fluxo independente");
 check(
-  "confirmed -> preparing, cancelled",
+  "confirmed -> preparing, ready_pickup, delivered, completed, cancelled",
   igual(valores(encomenda({ estado: "confirmed", modalidade: "pickup" })), [
     "preparing",
+    "ready_pickup",
+    "delivered",
+    "completed",
     "cancelled",
   ])
 );
 check(
-  "preparing -> ready_pickup, cancelled",
+  "preparing -> ready_pickup, delivered, completed, cancelled",
   igual(valores(encomenda({ estado: "preparing", modalidade: "pickup" })), [
     "ready_pickup",
+    "delivered",
+    "completed",
     "cancelled",
   ])
 );
 check(
-  "ready_pickup -> delivered, cancelled",
+  "ready_pickup -> delivered, completed, cancelled",
   igual(valores(encomenda({ estado: "ready_pickup", modalidade: "pickup" })), [
     "delivered",
+    "completed",
     "cancelled",
   ])
 );
@@ -109,47 +152,47 @@ check(
   igual(valores(encomenda({ estado: "delivered", modalidade: "pickup" })), ["completed"])
 );
 check(
-  "completed -> fechada",
-  valores(encomenda({ estado: "completed", modalidade: "pickup" })).length === 0
-);
-check(
-  "retirada nunca oferece estados de entrega",
-  !valores(encomenda({ estado: "confirmed", modalidade: "pickup" })).some((v) =>
-    ["picked_up", "shipped", "in_transit", "in_delivery", "arrived"].includes(v)
+  "retirada nunca oferece «em entrega» nem estados antigos",
+  FLUXO.pickup.every((estado) =>
+    !valores(encomenda({ estado, modalidade: "pickup" })).some((v) =>
+      ["in_delivery", "picked_up", "shipped", "in_transit", "arrived"].includes(v)
+    )
   )
 );
 
-console.log("\n3. Entrega ao cliente — fluxo independente");
+console.log("\n4. Entrega ao cliente — fluxo independente");
 check(
-  "confirmed -> preparing, cancelled",
+  "confirmed -> preparing, in_delivery, delivered, completed, cancelled",
   igual(valores(encomenda({ estado: "confirmed", modalidade: "delivery" })), [
     "preparing",
+    "in_delivery",
+    "delivered",
+    "completed",
     "cancelled",
   ])
 );
 check(
-  "preparing -> in_delivery, cancelled",
+  "preparing -> in_delivery, delivered, completed, cancelled",
   igual(valores(encomenda({ estado: "preparing", modalidade: "delivery" })), [
     "in_delivery",
+    "delivered",
+    "completed",
     "cancelled",
   ])
 );
 check(
-  "in_delivery -> delivered (sem cancelar)",
-  igual(valores(encomenda({ estado: "in_delivery", modalidade: "delivery" })), ["delivered"])
+  "in_delivery -> delivered, completed (sem cancelar)",
+  igual(valores(encomenda({ estado: "in_delivery", modalidade: "delivery" })), [
+    "delivered",
+    "completed",
+  ])
 );
 check(
-  "delivered -> completed",
-  igual(valores(encomenda({ estado: "delivered", modalidade: "delivery" })), ["completed"])
-);
-check(
-  "entrega nunca oferece ready_pickup",
-  !valores(encomenda({ estado: "preparing", modalidade: "delivery" })).includes("ready_pickup")
-);
-check(
-  "estados descontinuados não aparecem",
-  !valores(encomenda({ estado: "preparing", modalidade: "delivery" })).some((v) =>
-    ["picked_up", "shipped", "in_transit", "arrived"].includes(v)
+  "entrega nunca oferece «pronto para retirada» nem estados antigos",
+  FLUXO.delivery.every((estado) =>
+    !valores(encomenda({ estado, modalidade: "delivery" })).some((v) =>
+      ["ready_pickup", "picked_up", "shipped", "in_transit", "arrived"].includes(v)
+    )
   )
 );
 check(
@@ -163,7 +206,7 @@ check(
   valores(encomenda({ estado: "in_delivery", modalidade: "pickup" })).includes("delivered")
 );
 
-console.log("\n4. Travas de pagamento (0049) e taxa (0048)");
+console.log("\n5. Travas de pagamento (0049) e taxa (0048)");
 {
   const r = proximosEstados(
     encomenda({
@@ -188,8 +231,14 @@ console.log("\n4. Travas de pagamento (0049) e taxa (0048)");
     })
   );
   check(
-    "antecipado pago já prepara",
-    igual(r.opcoes.map((o) => o.valor), ["preparing", "cancelled"]),
+    "antecipado pago deixa avançar",
+    igual(r.opcoes.map((o) => o.valor), [
+      "preparing",
+      "ready_pickup",
+      "delivered",
+      "completed",
+      "cancelled",
+    ]),
     JSON.stringify(r.opcoes)
   );
   check("sem bloqueio quando pago", r.bloqueio === null, r.bloqueio);
@@ -223,39 +272,47 @@ console.log("\n4. Travas de pagamento (0049) e taxa (0048)");
     encomenda({ estado: "confirmed", modalidade: "delivery", taxaPorDefinir: true })
   );
   check(
-    "taxa por definir não impede confirmar -> preparar",
-    valores(encomenda({ estado: "confirmed", modalidade: "delivery", taxaPorDefinir: true })).includes(
-      "preparing"
-    )
+    "taxa por definir deixa preparar mas não expedir",
+    igual(r.opcoes.map((o) => o.valor), ["preparing", "cancelled"]),
+    JSON.stringify(r.opcoes)
   );
-  check("confirmed com taxa pendente não tem bloqueio ainda", r.bloqueio === null, r.bloqueio);
+  check("explica a taxa em falta", /taxa/i.test(r.bloqueio ?? ""), r.bloqueio);
 }
 {
   const r = proximosEstados(
     encomenda({ estado: "preparing", modalidade: "delivery", taxaPorDefinir: true })
   );
-  const vals = r.opcoes.map((o) => o.valor);
-  check("taxa por definir bloqueia «em entrega»", !vals.includes("in_delivery"), JSON.stringify(vals));
-  check("só resta cancelar", igual(vals, ["cancelled"]), JSON.stringify(vals));
+  check(
+    "preparing com taxa pendente só deixa cancelar",
+    igual(r.opcoes.map((o) => o.valor), ["cancelled"]),
+    JSON.stringify(r.opcoes)
+  );
   check("explica a taxa em falta", /taxa/i.test(r.bloqueio ?? ""), r.bloqueio);
 }
 {
   const r = proximosEstados(
     encomenda({ estado: "in_delivery", modalidade: "delivery", taxaPorDefinir: true })
   );
-  check("taxa por definir bloqueia «entregue»", !r.opcoes.some((o) => o.valor === "delivered"));
+  check("taxa pendente em entrega bloqueia entregue/concluído", r.opcoes.length === 0);
   check("explica a taxa em falta", /taxa/i.test(r.bloqueio ?? ""), r.bloqueio);
 }
 {
-  const r = proximosEstados(encomenda({ estado: "preparing", modalidade: "pickup", taxaPorDefinir: true }));
+  const r = proximosEstados(
+    encomenda({ estado: "preparing", modalidade: "pickup", taxaPorDefinir: true })
+  );
   check(
     "taxa pendente não afecta retirada na loja",
-    igual(r.opcoes.map((o) => o.valor), ["ready_pickup", "cancelled"]),
+    igual(r.opcoes.map((o) => o.valor), ["ready_pickup", "delivered", "completed", "cancelled"]),
     JSON.stringify(r.opcoes)
   );
+  check("retirada não tem bloqueio de taxa", r.bloqueio === null, r.bloqueio);
 }
 
-console.log("\n5. Encomendas fechadas, passos e pedidos de grosso");
+console.log("\n6. Encomendas fechadas, passos e pedidos de grosso");
+check(
+  "completed não tem próximos estados",
+  valores(encomenda({ estado: "completed", modalidade: "pickup" })).length === 0
+);
 check(
   "cancelled não tem próximos estados",
   valores(encomenda({ estado: "cancelled" })).length === 0
@@ -290,16 +347,102 @@ check("pending fica antes do primeiro passo", indicePasso("pending", "pickup") =
 check("preparing é o 2.º passo (índice 1)", indicePasso("preparing", "delivery") === 1);
 check("completed é o último passo", indicePasso("completed", "pickup") === 4);
 check("cancelado não tem passo", indicePasso("cancelled", "pickup") === -1);
+
+console.log("\n7. Dropdown do gestor — todos os estados visíveis");
+function paraTransicao(over = {}) {
+  return {
+    status: "pending",
+    delivery_method: "pickup",
+    financial_status: "PAGAMENTO_COMBINADO",
+    payment_policy: "pagamento_combinado",
+    delivery_fee_pendente: false,
+    total_confirmacao_pendente: false,
+    ...over,
+  };
+}
+{
+  const { opcoes } = opcoesEstadoEncomenda(
+    paraTransicao({ status: "pending", delivery_method: "pickup" })
+  );
+  check(
+    "retirada mostra os 7 estados da modalidade",
+    igual(opcoes.map((o) => o.valor), [
+      "pending",
+      "confirmed",
+      "preparing",
+      "ready_pickup",
+      "delivered",
+      "completed",
+      "cancelled",
+    ]),
+    JSON.stringify(opcoes.map((o) => o.valor))
+  );
+  check(
+    "o actual está marcado e não é escolhido como destino",
+    opcoes[0].actual && !opcoes[0].permitido
+  );
+  check(
+    "todos os estados à frente estão permitidos (inclui cancelar)",
+    opcoes.slice(1).every((o) => o.permitido)
+  );
+}
+{
+  const { opcoes } = opcoesEstadoEncomenda(
+    paraTransicao({ status: "pending", delivery_method: "delivery" })
+  );
+  const vals = opcoes.map((o) => o.valor);
+  check(
+    "entrega mostra in_delivery e não ready_pickup",
+    vals.includes("in_delivery") && !vals.includes("ready_pickup"),
+    JSON.stringify(vals)
+  );
+  check(
+    "entrega mostra pending, confirmed, preparing, in_delivery, delivered, completed, cancelled",
+    igual(vals, [
+      "pending",
+      "confirmed",
+      "preparing",
+      "in_delivery",
+      "delivered",
+      "completed",
+      "cancelled",
+    ]),
+    JSON.stringify(vals)
+  );
+}
+{
+  const { opcoes, bloqueio } = opcoesEstadoEncomenda(
+    paraTransicao({
+      status: "confirmed",
+      delivery_method: "pickup",
+      financial_status: "AGUARDA_PAGAMENTO",
+      payment_policy: "pagamento_antecipado",
+    })
+  );
+  const permitidos = opcoes.filter((o) => o.permitido).map((o) => o.valor);
+  check("bloqueado só permite cancelar", igual(permitidos, ["cancelled"]), JSON.stringify(permitidos));
+  check(
+    "mostra os estados antigos como não permitidos",
+    opcoes.filter((o) => !o.actual && !o.permitido).length === 5
+  );
+  check("explica o bloqueio", /pagamento/i.test(bloqueio ?? ""), bloqueio);
+}
+{
+  const { opcoes } = opcoesEstadoEncomenda(
+    paraTransicao({ status: "delivered", delivery_method: "pickup" })
+  );
+  const permitidos = opcoes.filter((o) => o.permitido).map((o) => o.valor);
+  check("entregue só permite concluído", igual(permitidos, ["completed"]), JSON.stringify(permitidos));
+}
+
+console.log("\n8. «Confirmo que recebi» — opcional, a partir de Entregue");
+check("disponível em Entregue", podeConfirmarRecebimento("delivered", null) === true);
+check("disponível em Concluído", podeConfirmarRecebimento("completed", null) === true);
+check("indisponível antes de Entregue", podeConfirmarRecebimento("preparing", null) === false);
+check("indisponível em Cancelado", podeConfirmarRecebimento("cancelled", null) === false);
 check(
-  "rótulos do fluxo único",
-  ROTULO_ESTADO.pending === "Pedido registado" &&
-    ROTULO_ESTADO.confirmed === "Confirmado" &&
-    ROTULO_ESTADO.preparing === "Em preparação" &&
-    ROTULO_ESTADO.ready_pickup === "Pronto para retirada" &&
-    ROTULO_ESTADO.in_delivery === "Em entrega" &&
-    ROTULO_ESTADO.delivered === "Entregue" &&
-    ROTULO_ESTADO.completed === "Concluído" &&
-    ROTULO_ESTADO.cancelled === "Cancelado"
+  "desaparece depois de confirmado",
+  podeConfirmarRecebimento("delivered", "2026-12-17T10:00:00Z") === false
 );
 
 console.log(`\n${ok} ok, ${falhas} falhas`);

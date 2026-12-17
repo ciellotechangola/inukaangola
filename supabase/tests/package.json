@@ -10,11 +10,12 @@
     "preco": "node preco_negociado.test.mjs ..",
     "validacao": "node validacao_vendas.test.mjs ..",
     "ciclo": "node ciclo_mensal.test.mjs ..",
-    "check": "node validate.mjs .. && node functional.test.mjs .. && node premios.test.mjs .. && node preco_negociado.test.mjs .. && node validacao_vendas.test.mjs .. && node ciclo_mensal.test.mjs .. && node modelo_comissoes.test.mjs .. && node reparar_rls.test.mjs .. && node permissoes_provinciais.test.mjs .. && node logistica_encomendas.test.mjs .. && node pagamentos_encomendas.test.mjs .. && node checkout_revendedor.test.mjs .. && node central_pedidos.test.mjs ..",
+    "check": "node validate.mjs .. && node functional.test.mjs .. && node premios.test.mjs .. && node preco_negociado.test.mjs .. && node validacao_vendas.test.mjs .. && node ciclo_mensal.test.mjs .. && node modelo_comissoes.test.mjs .. && node reparar_rls.test.mjs .. && node permissoes_provinciais.test.mjs .. && node logistica_encomendas.test.mjs .. && node pagamentos_encomendas.test.mjs .. && node checkout_revendedor.test.mjs .. && node central_pedidos.test.mjs .. && node estados_funcionais.test.mjs ..",
     "logistica": "node logistica_encomendas.test.mjs ..",
     "pagamentos": "node pagamentos_encomendas.test.mjs ..",
     "revendedor": "node checkout_revendedor.test.mjs ..",
     "central": "node central_pedidos.test.mjs ..",
+    "estados": "node estados_funcionais.test.mjs ..",
     "permissoes": "node permissoes_provinciais.test.mjs ..",
     "modelo": "node modelo_comissoes.test.mjs ..",
     "rls": "node reparar_rls.test.mjs .."

@@ -1,5 +1,5 @@
 /**
- * FLUXO ÚNICO DE ESTADOS DA ENCOMENDA (0052).
+ * FLUXO ÚNICO DE ESTADOS DA ENCOMENDA (0052/0053).
  *
  * O mesmo vocabulário para cliente, revendedor e gestão:
  *
@@ -7,8 +7,10 @@
  *                                      └▶ in_delivery ──▶ delivered ─▶ completed
  *
  * `ready_pickup` só na retirada na loja; `in_delivery` só na entrega ao
- * cliente; `cancelled` só antes de sair. A base (`update_order_status`) é
- * quem manda: este ficheiro repete a mesma regra para a interface nunca
+ * cliente; `cancelled` só antes de sair. A gestão pode avançar para qualquer
+ * estado à frente no fluxo da modalidade (saltando passos), mas nunca voltar
+ * atrás nem usar estados da outra modalidade. A base (`update_order_status`)
+ * é quem manda: este ficheiro repete a mesma regra para a interface nunca
  * oferecer um estado que a base vai recusar.
  *
  * Puro TypeScript — pode ser importado por componentes de servidor e browser.
@@ -17,7 +19,7 @@
 export type ModalidadeEncomenda = "pickup" | "delivery";
 
 export const ROTULO_ESTADO: Record<string, string> = {
-  pending: "Pedido registado",
+  pending: "Pendente",
   confirmed: "Confirmado",
   preparing: "Em preparação",
   ready_pickup: "Pronto para retirada",
@@ -55,6 +57,24 @@ export function corEstadoEncomenda(estado: string): string {
   return COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]";
 }
 
+/** Os oito estados funcionais do sistema de pedidos. */
+export const ESTADOS_TODOS: string[] = [
+  "pending",
+  "confirmed",
+  "preparing",
+  "ready_pickup",
+  "in_delivery",
+  "delivered",
+  "completed",
+  "cancelled",
+];
+
+/** Ordem do fluxo por modalidade (sem cancelado). */
+export const FLUXO: Record<ModalidadeEncomenda, string[]> = {
+  pickup: ["pending", "confirmed", "preparing", "ready_pickup", "delivered", "completed"],
+  delivery: ["pending", "confirmed", "preparing", "in_delivery", "delivered", "completed"],
+};
+
 /** As etapas que o cliente vê na barra de progresso, por modalidade. */
 export const PASSOS: Record<ModalidadeEncomenda, { estado: string; rotulo: string }[]> = {
   pickup: [
@@ -87,30 +107,14 @@ export function modalidadeDe(deliveryMethod: string | null | undefined): Modalid
   return deliveryMethod === "delivery" ? "delivery" : "pickup";
 }
 
-/** Índice da etapa actual na barra de progresso (-1 = ainda «Pedido registado»). */
+/** Índice da etapa actual na barra de progresso (-1 = ainda «Pendente»). */
 export function indicePasso(estado: string, modalidade: ModalidadeEncomenda): number {
   if (estado === "cancelled") return -1;
   const normalizado = normalizarEstado(estado, modalidade);
   return PASSOS[modalidade].findIndex((p) => p.estado === normalizado);
 }
 
-const TRANSICOES: Record<ModalidadeEncomenda, Record<string, string[]>> = {
-  pickup: {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["preparing", "cancelled"],
-    preparing: ["ready_pickup", "cancelled"],
-    ready_pickup: ["delivered", "cancelled"],
-    delivered: ["completed"],
-  },
-  delivery: {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["preparing", "cancelled"],
-    preparing: ["in_delivery", "cancelled"],
-    in_delivery: ["delivered"],
-    delivered: ["completed"],
-  },
-};
-
+const ESTADOS_CANCELAVEIS = ["pending", "confirmed", "preparing", "ready_pickup"];
 const ESTADOS_COM_TAXA_OBRIGATORIA = ["in_delivery", "delivered", "completed"];
 
 export interface EncomendaParaTransicao {
@@ -128,18 +132,32 @@ export interface ProximosEstados {
 }
 
 /**
- * Próximos estados possíveis, com as travas da 0048 (taxa por definir) e da
- * 0049 (pagamento rejeitado, antecipado por confirmar, total pendente).
- * `bloqueio` explica por que motivo só resta (ou nem isso) cancelar.
+ * Estados para onde a encomenda pode ir agora: qualquer estado à frente no
+ * fluxo da modalidade (saltos permitidos) e «Cancelado» enquanto não saiu.
+ * Aplica as travas da 0048 (taxa por definir) e da 0049 (pagamento rejeitado,
+ * antecipado por confirmar, total pendente). `bloqueio` explica o motivo.
  */
 export function proximosEstadosEncomenda(o: EncomendaParaTransicao): ProximosEstados {
   const modalidade = modalidadeDe(o.delivery_method);
   const estado = normalizarEstado(o.status, modalidade);
-  const brutos = TRANSICOES[modalidade][estado] ?? [];
-  let opcoes = brutos.map((valor) => ({
+
+  if (estado === "completed" || estado === "cancelled") {
+    return { opcoes: [], bloqueio: "Encomenda fechada — não há próximo estado." };
+  }
+
+  const fluxo = FLUXO[modalidade];
+  const rank = fluxo.indexOf(estado);
+  if (rank < 0) {
+    return { opcoes: [], bloqueio: "Estado desconhecido — não há próximo estado." };
+  }
+
+  let opcoes = fluxo.slice(rank + 1).map((valor) => ({
     valor,
     rotulo: rotuloEstadoEncomenda(valor),
   }));
+  if (ESTADOS_CANCELAVEIS.includes(estado)) {
+    opcoes.push({ valor: "cancelled", rotulo: rotuloEstadoEncomenda("cancelled") });
+  }
 
   if (opcoes.length === 0) {
     return { opcoes: [], bloqueio: "Encomenda fechada — não há próximo estado." };
@@ -173,4 +191,48 @@ export function proximosEstadosEncomenda(o: EncomendaParaTransicao): ProximosEst
   }
 
   return { opcoes, bloqueio };
+}
+
+export interface OpcaoEstadoEncomenda {
+  valor: string;
+  rotulo: string;
+  /** Pode ser escolhido agora (estado à frente e sem trava). */
+  permitido: boolean;
+  /** É o estado actual da encomenda. */
+  actual: boolean;
+}
+
+/**
+ * Lista completa de estados para o dropdown do painel de gestão: os estados
+ * do fluxo da modalidade (mais «Cancelado»). O actual fica marcado e os que
+ * não são permitidos (passados, já fechados ou bloqueados) vêm `permitido:
+ * false` para a interface os mostrar desactivados — nunca escondidos.
+ */
+export function opcoesEstadoEncomenda(o: EncomendaParaTransicao): {
+  opcoes: OpcaoEstadoEncomenda[];
+  bloqueio: string | null;
+} {
+  const modalidade = modalidadeDe(o.delivery_method);
+  const estado = normalizarEstado(o.status, modalidade);
+  const { opcoes: permitidos, bloqueio } = proximosEstadosEncomenda(o);
+  const permitidoSet = new Set(permitidos.map((p) => p.valor));
+  const valores = [...FLUXO[modalidade], "cancelled"];
+  return {
+    opcoes: valores.map((valor) => ({
+      valor,
+      rotulo: rotuloEstadoEncomenda(valor),
+      permitido: permitidoSet.has(valor),
+      actual: valor === estado,
+    })),
+    bloqueio,
+  };
+}
+
+/** «Confirmo que recebi» — opcional, disponível a partir de ENTREGUE. */
+export function podeConfirmarRecebimento(
+  estado: string,
+  confirmadoEm?: string | null
+): boolean {
+  if (confirmadoEm) return false;
+  return estado === "delivered" || estado === "completed";
 }

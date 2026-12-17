@@ -67,6 +67,7 @@ const PARTES = [
   { ficheiro: "migrations/0050_checkout_revendedor.sql", titulo: "CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES" },
   { ficheiro: "migrations/0051_central_de_pedidos_rls_e_contagens.sql", titulo: "CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS" },
   { ficheiro: "migrations/0052_fluxo_unico_de_pedidos.sql", titulo: "FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO" },
+  { ficheiro: "migrations/0053_estados_funcionais_do_pedido.sql", titulo: "TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)" },
 ];
 
 const cabecalho = `-- =============================================================================

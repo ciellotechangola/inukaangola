@@ -623,7 +623,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
-              {p.origem === "grosso" ? "Estado" : "Próximo estado"}
+              {p.origem === "grosso" ? "Estado" : "Novo estado"}
             </span>
             <select
               value={escolhido}

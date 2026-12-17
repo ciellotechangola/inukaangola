@@ -9,7 +9,7 @@ import {
   ROTULO_ESTADO,
   modalidadeDe,
   normalizarEstado,
-  proximosEstadosEncomenda,
+  opcoesEstadoEncomenda,
 } from "@/lib/estados-encomenda";
 
 interface OrderRow {
@@ -163,87 +163,97 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
         </p>
       ) : (
         <ul className="space-y-2">
-          {visiveis.map((o) => {
-            const modalidade = modalidadeDe(o.delivery_method);
-            const estado = estadoDe(o);
-            const proximos = proximosEstadosEncomenda({
-              status: o.status,
-              delivery_method: o.delivery_method,
-              financial_status: o.financial_status,
-              payment_policy: o.payment_policy,
-              delivery_fee_pendente: o.delivery_fee_pendente,
-              total_confirmacao_pendente: o.total_confirmacao_pendente,
-            });
-            const avancar = proximos.opcoes.filter((x) => x.valor !== "cancelled");
-            const podeCancelar = proximos.opcoes.some((x) => x.valor === "cancelled");
-            return (
-              <li
-                key={o.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#141414] p-4"
-              >
-                <div className="min-w-[200px] flex-1">
-                  <p className="font-mono text-xs text-[#D4A017]">{o.reference}</p>
-                  <p className="text-sm text-[#EDEDED]">
-                    {o.customer?.full_name ?? "Cliente"}
-                    {o.customer?.phone ? ` · ${o.customer.phone}` : ""}
-                  </p>
-                  <p className="text-[11px] text-[#6F6F6F]">
-                    {modalidade === "delivery" ? "Entrega ao cliente" : "Retirada na loja"} ·{" "}
-                    {new Date(o.created_at).toLocaleString("pt-PT", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </p>
-                </div>
-
-                <span className="text-sm font-medium text-[#D4A017]">
-                  {formatCurrency(Number(o.total_amount))}
-                </span>
-
-                <div className="flex flex-col items-end gap-1.5">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs ${COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]"}`}
-                  >
-                    {ROTULO_ESTADO[estado] ?? estado}
-                  </span>
-                  {proximos.opcoes.length > 0 ? (
-                    <div className="flex flex-wrap justify-end gap-1.5">
-                      {avancar.map((opcao) => (
-                        <button
-                          key={opcao.valor}
-                          onClick={() => void mudar(o.id, opcao.valor as OrderStatus)}
-                          disabled={aTrabalhar}
-                          className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
-                        >
-                          Avançar para «{opcao.rotulo}»
-                        </button>
-                      ))}
-                      {podeCancelar && (
-                        <button
-                          onClick={() => void mudar(o.id, "cancelled")}
-                          disabled={aTrabalhar}
-                          className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
-                        >
-                          Cancelar
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-[11px] text-[#6F6F6F]">Sem próximo estado.</span>
-                  )}
-                  {proximos.bloqueio && (
-                    <span className="max-w-xs text-right text-[10.5px] text-[#B9A15A]">
-                      {proximos.bloqueio}
-                    </span>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+          {visiveis.map((o) => (
+            <LinhaLoja key={o.id} o={o} aTrabalhar={aTrabalhar} mudar={mudar} />
+          ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function LinhaLoja({
+  o,
+  aTrabalhar,
+  mudar,
+}: {
+  o: OrderRow;
+  aTrabalhar: boolean;
+  mudar: (id: string, status: OrderStatus) => Promise<void>;
+}) {
+  const modalidade = modalidadeDe(o.delivery_method);
+  const estado = estadoDe(o);
+  const [novoEstado, setNovoEstado] = useState(estado);
+  const { opcoes, bloqueio } = opcoesEstadoEncomenda({
+    status: o.status,
+    delivery_method: o.delivery_method,
+    financial_status: o.financial_status,
+    payment_policy: o.payment_policy,
+    delivery_fee_pendente: o.delivery_fee_pendente,
+    total_confirmacao_pendente: o.total_confirmacao_pendente,
+  });
+  const fechada = estado === "completed" || estado === "cancelled";
+
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#141414] p-4">
+      <div className="min-w-[200px] flex-1">
+        <p className="font-mono text-xs text-[#D4A017]">{o.reference}</p>
+        <p className="text-sm text-[#EDEDED]">
+          {o.customer?.full_name ?? "Cliente"}
+          {o.customer?.phone ? ` · ${o.customer.phone}` : ""}
+        </p>
+        <p className="text-[11px] text-[#6F6F6F]">
+          {modalidade === "delivery" ? "Entrega ao cliente" : "Retirada na loja"} ·{" "}
+          {new Date(o.created_at).toLocaleString("pt-PT", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+      </div>
+
+      <span className="text-sm font-medium text-[#D4A017]">
+        {formatCurrency(Number(o.total_amount))}
+      </span>
+
+      <div className="flex flex-col items-end gap-1.5">
+        <span
+          className={`rounded-full px-3 py-1 text-xs ${COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]"}`}
+        >
+          {ROTULO_ESTADO[estado] ?? estado}
+        </span>
+        {fechada ? (
+          <span className="text-[11px] text-[#6F6F6F]">
+            {estado === "cancelled" ? "Cancelada" : "Concluída"} — sem alterações.
+          </span>
+        ) : (
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <select
+              value={novoEstado}
+              onChange={(e) => setNovoEstado(e.target.value)}
+              className="rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+            >
+              {opcoes.map((op) => (
+                <option key={op.valor} value={op.valor} disabled={!op.permitido && !op.actual}>
+                  {op.rotulo}
+                  {op.actual ? " (actual)" : !op.permitido ? " — não permitido" : ""}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={() => void mudar(o.id, novoEstado as OrderStatus)}
+              disabled={aTrabalhar || !novoEstado || novoEstado === estado}
+              className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
+            >
+              Actualizar
+            </button>
+          </div>
+        )}
+        {bloqueio && (
+          <span className="max-w-xs text-right text-[10.5px] text-[#B9A15A]">{bloqueio}</span>
+        )}
+      </div>
+    </li>
   );
 }

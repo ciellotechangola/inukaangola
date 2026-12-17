@@ -6,11 +6,11 @@ import { PackageCheck } from "lucide-react";
 import { confirmarRecebimentoEncomenda } from "@/lib/api";
 
 /**
- * «CONFIRMO QUE RECEBI O PEDIDO» (0052).
+ * «CONFIRMO QUE RECEBI» (0052/0053).
  *
- * Só aparece quando a encomenda já está CONCLUÍDA. É opcional: não altera o
- * estado nem bloqueia a conclusão — fica registado como comprovativo de
- * recebimento (data/hora, autor e linha no histórico).
+ * Aparece quando a encomenda está ENTREGUE (ou já CONCLUÍDA). É opcional:
+ * não altera o estado nem bloqueia a conclusão — fica registado como
+ * comprovativo de recebimento (data/hora, autor e linha no histórico).
  */
 export default function ConfirmarRecebimento({
   orderId,
@@ -64,7 +64,7 @@ export default function ConfirmarRecebimento({
           className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
         >
           <PackageCheck className="h-3.5 w-3.5" />
-          {aConfirmar ? "A confirmar…" : "CONFIRMO QUE RECEBI O PEDIDO"}
+          {aConfirmar ? "A confirmar…" : "CONFIRMO QUE RECEBI"}
         </button>
         <span className="text-[11px] text-[#6F6F6F]">
           Opcional — serve apenas como comprovativo de recebimento.

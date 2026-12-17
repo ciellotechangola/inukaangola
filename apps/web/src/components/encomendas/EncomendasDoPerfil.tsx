@@ -15,6 +15,7 @@ import {
   indicePasso,
   modalidadeDe,
   normalizarEstado,
+  podeConfirmarRecebimento,
 } from "@/lib/estados-encomenda";
 import SeguirEncomendas from "@/app/(app)/cliente/encomendas/SeguirEncomendas";
 import type { EstadoFinanceiro } from "@/lib/api";
@@ -383,7 +384,11 @@ export default async function EncomendasDoPerfil({
                     />
                   </div>
 
-                  {estado === "completed" && (
+                  {podeConfirmarRecebimento(
+                    estado,
+                    (order as { receipt_confirmed_at?: string | null }).receipt_confirmed_at ??
+                      null
+                  ) && (
                     <ConfirmarRecebimento
                       orderId={order.id}
                       confirmadoEm={
