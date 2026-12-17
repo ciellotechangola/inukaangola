@@ -564,8 +564,16 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
         if (error) throw new Error(error.message);
       } else {
         // Mesmo estado + nota: a 0054 grava a nota no histórico, notifica o
-        // cliente e não mexe no estado logístico.
-        await updateOrderStatus(p.id, estado as OrderStatus, resposta.trim());
+        // cliente e não mexe no estado logístico. Sem a 0054 a base devolve
+        // `changed:false` sem `nota_guardada` — a resposta não pode
+        // desaparecer em silêncio: diz-se o que falta aplicar.
+        const r = await updateOrderStatus(p.id, estado as OrderStatus, resposta.trim());
+        if (!r?.nota_guardada && !r?.changed) {
+          setErro(
+            "A resposta não ficou guardada: aplique a migração 0054 (`supabase/PATCH_RESPOSTA_SOLICITANTE.sql`) no SQL Editor do Supabase."
+          );
+          return;
+        }
       }
       setFeito(true);
       router.refresh();

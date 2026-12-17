@@ -243,6 +243,16 @@ export async function placeOrder(
   return data as PlaceOrderResult;
 }
 
+export interface ResultadoMudancaEstado {
+  changed?: boolean;
+  /** 0054: a nota (resposta ao solicitante) ficou gravada no histórico. */
+  nota_guardada?: boolean;
+  status?: string;
+  rotulo?: string;
+  salto?: boolean;
+  [chave: string]: unknown;
+}
+
 export async function updateOrderStatus(
   orderId: string,
   status: OrderStatus,
@@ -252,9 +262,9 @@ export async function updateOrderStatus(
     shippingReference?: string | null;
     internalNotes?: string | null;
   } = {}
-): Promise<void> {
+): Promise<ResultadoMudancaEstado> {
   const supabase = createClientBrowser();
-  const { error } = await supabase.rpc("update_order_status", {
+  const { data, error } = await supabase.rpc("update_order_status", {
     p_order_id: orderId,
     p_status: status,
     p_notes: notes ?? null,
@@ -263,6 +273,7 @@ export async function updateOrderStatus(
     p_internal_notes: transporte.internalNotes ?? null,
   });
   rpcError(error);
+  return (data ?? {}) as ResultadoMudancaEstado;
 }
 
 /**
