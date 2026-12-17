@@ -262,7 +262,7 @@ const o8 = await criarRev(REV_U, BGL);
 check("8. encomenda criada", !!o8.ok?.order_id, o8.erro);
 const id8 = o8.ok.order_id;
 check("8. seguimento independente", (await um(`SELECT tracking_code FROM public.orders WHERE id='${id8}'`)).tracking_code !== o5.ok.tracking_code);
-for (const status of ["confirmed", "preparing", "picked_up"]) {
+for (const status of ["confirmed", "preparing"]) {
   const r = await rpc(DONO, `SELECT public.update_order_status(
     '${id8}', '${status}'::public.order_status) AS r`);
   check(`8. transição inicial ${status}`, r.ok?.changed === true, r.erro);
@@ -272,17 +272,17 @@ check("8. taxa definida", Number(taxa.ok?.delivery_fee) === 1500, taxa.erro);
 check("8. total actualizado", Number(taxa.ok?.total) === 66500, String(taxa.ok?.total));
 check("8. confirmação pendente", (await um(`SELECT total_confirmacao_pendente FROM public.orders WHERE id='${id8}'`)).total_confirmacao_pendente === true);
 const semConfirmar = await rpc(DONO, `SELECT public.update_order_status(
-  '${id8}', 'shipped'::public.order_status) AS r`);
-check("8. não embarca sem confirmar total", /confirmar o novo total/i.test(semConfirmar.erro ?? ""), semConfirmar.erro);
+  '${id8}', 'in_delivery'::public.order_status) AS r`);
+check("8. não expede sem confirmar total", /confirmar o novo total/i.test(semConfirmar.erro ?? ""), semConfirmar.erro);
 await rpc(REV_U, `SELECT public.confirmar_total_encomenda('${id8}') AS r`);
-for (const status of ["shipped", "in_transit", "arrived", "delivered"]) {
+for (const status of ["in_delivery", "delivered", "completed"]) {
   const r = await rpc(DONO, `SELECT public.update_order_status(
     '${id8}', '${status}'::public.order_status) AS r`);
   check(`8. transição ${status}`, r.ok?.changed === true, r.erro);
 }
 check("8. histórico público completo", Number((await um(
   `SELECT count(*)::int n FROM public.order_status_history
-    WHERE order_id='${id8}' AND publico=true`)).n) >= 7);
+    WHERE order_id='${id8}' AND publico=true`)).n) >= 5);
 
 /* ============================== 9. LEVANTAMENTO EM LUANDA */
 console.log("\n--- 9. levantamento em Luanda ---");
@@ -298,9 +298,16 @@ for (const status of ["confirmed", "preparing", "ready_pickup"]) {
 const transporteInvalido = await rpc(DONO, `SELECT public.update_order_status(
   '${id9}', 'shipped'::public.order_status) AS r`);
 check("9. levantamento não entra em transporte", !!transporteInvalido.erro, transporteInvalido.erro);
-const levantou = await rpc(REV_L, `SELECT public.update_order_status(
+const clienteMarca = await rpc(REV_L, `SELECT public.update_order_status(
   '${id9}', 'delivered'::public.order_status) AS r`);
-check("9. revendedor confirma levantamento", levantou.ok?.changed === true, levantou.erro);
+check("9. revendedor não altera o estado", clienteMarca.codigo === "42501", clienteMarca.erro);
+for (const status of ["delivered", "completed"]) {
+  const r = await rpc(DONO, `SELECT public.update_order_status(
+    '${id9}', '${status}'::public.order_status) AS r`);
+  check(`9. gestão avança para ${status}`, r.ok?.changed === true, r.erro);
+}
+const levantou = await rpc(REV_L, `SELECT public.confirmar_recebimento_encomenda('${id9}') AS r`);
+check("9. revendedor confirma que recebeu", levantou.ok?.confirmado === true, levantou.erro);
 
 /* ======================= 10. ENCOMENDAS E COTAÇÕES ANTIGAS */
 console.log("\n--- 10. histórico preservado ---");

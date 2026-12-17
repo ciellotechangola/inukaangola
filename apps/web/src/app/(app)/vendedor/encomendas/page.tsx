@@ -3,23 +3,9 @@ import Link from "next/link";
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
+import { COR_ESTADO, ROTULO_ESTADO, modalidadeDe, normalizarEstado } from "@/lib/estados-encomenda";
 
 export const dynamic = "force-dynamic";
-
-const ESTADO: Record<string, { rotulo: string; cor: string }> = {
-  pending: { rotulo: "Registada", cor: "bg-yellow-950/60 text-yellow-200" },
-  confirmed: { rotulo: "Encomenda confirmada", cor: "bg-blue-950/60 text-blue-200" },
-  preparing: { rotulo: "Em preparação", cor: "bg-indigo-950/60 text-indigo-200" },
-  picked_up: { rotulo: "Retirado da loja", cor: "bg-cyan-950/60 text-cyan-200" },
-  shipped: { rotulo: "Embarcado", cor: "bg-sky-950/60 text-sky-200" },
-  in_transit: { rotulo: "A caminho", cor: "bg-purple-950/60 text-purple-200" },
-  arrived: { rotulo: "Chegada ao destino", cor: "bg-emerald-950/60 text-emerald-200" },
-  ready_pickup: { rotulo: "Disponível para levantamento", cor: "bg-cyan-950/60 text-cyan-200" },
-  in_delivery: { rotulo: "A caminho", cor: "bg-purple-950/60 text-purple-200" },
-  delivered: { rotulo: "Entregue ao cliente", cor: "bg-green-950/60 text-green-200" },
-  completed: { rotulo: "Entregue ao cliente", cor: "bg-green-950/60 text-green-200" },
-  cancelled: { rotulo: "Cancelada", cor: "bg-red-950/60 text-red-200" },
-};
 
 /**
  * Encomendas do colaborador.
@@ -73,7 +59,11 @@ export default async function EncomendasColaboradorPage() {
     }
   }
 
-  const abertas = encomendas.filter((e) => e.status !== "completed" && e.status !== "cancelled");
+  const estadoNormalizado = (e: { status: string; delivery_method: string }) =>
+    normalizarEstado(e.status, modalidadeDe(e.delivery_method));
+  const abertas = encomendas.filter(
+    (e) => !["delivered", "completed", "cancelled"].includes(estadoNormalizado(e))
+  );
   const total = encomendas.reduce((s, e) => s + Number(e.total_amount), 0);
 
   return (
@@ -84,8 +74,8 @@ export default async function EncomendasColaboradorPage() {
 
       <h1 className="text-3xl font-light text-[#F5F5F5]">Encomendas da minha carteira</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A3A3A3]">
-        Encomendas feitas pelos seus clientes. O estado é actualizado pela gestão; o cliente
-        confirma a recepção quando a encomenda chega.
+        Encomendas feitas pelos seus clientes. O estado é actualizado pela gestão; quando a
+        encomenda fica concluída, o cliente pode confirmar o recebimento.
       </p>
 
       {error && (
@@ -119,7 +109,7 @@ export default async function EncomendasColaboradorPage() {
 
       <div className="mt-6 space-y-3">
         {encomendas.map((e) => {
-          const estado = ESTADO[e.status] ?? { rotulo: e.status, cor: "bg-[#262626] text-[#A3A3A3]" };
+          const estado = estadoNormalizado(e);
           const cliente = clientes.get(e.customer_id);
 
           return (
@@ -135,7 +125,7 @@ export default async function EncomendasColaboradorPage() {
                   {new Date(e.created_at).toLocaleDateString("pt-PT")}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#6F6F6F]">
-                  {e.delivery_method === "delivery" ? "Entrega ao domicílio" : "Levantamento"}
+                  {e.delivery_method === "delivery" ? "Entrega ao cliente" : "Retirada na loja"}
                 </p>
               </div>
 
@@ -143,7 +133,11 @@ export default async function EncomendasColaboradorPage() {
                 <span className="text-sm text-[#D4A017]">
                   {formatCurrency(Number(e.total_amount))}
                 </span>
-                <span className={`rounded-full px-3 py-1 text-xs ${estado.cor}`}>{estado.rotulo}</span>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs ${COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]"}`}
+                >
+                  {ROTULO_ESTADO[estado] ?? estado}
+                </span>
               </div>
             </div>
           );

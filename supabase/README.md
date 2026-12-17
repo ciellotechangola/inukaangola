@@ -27,10 +27,10 @@ npm run setup:sql     # concatena migrations/ em SETUP_COMPLETO.sql e gera setup
 
 O SQL Editor recusa o ficheiro único por ser demasiado grande. Use
 `supabase/setup/parte-01.sql` … `parte-05.sql`, **por ordem**, sem cortar a
-meio. A última parte cobre as migrações 0048, 0049, 0050 e 0051: logística
+meio. A última parte cobre as migrações 0048 a 0052: logística
 nacional, pagamentos/excepções provinciais, o checkout partilhado com os
-revendedores e a Central de Pedidos (contagens reais + RLS de
-`sequencias_rastreio`). Sem ela, `/revenda/checkout`, `/revenda/encomendas` e
+revendedores, a Central de Pedidos (contagens reais + RLS de
+`sequencias_rastreio`) e o fluxo único de estados da encomenda. Sem ela, `/revenda/checkout`, `/revenda/encomendas` e
 os filtros CLIENTE/REVENDEDOR do painel de gestão não encontram as colunas
 novas.
 
@@ -41,6 +41,7 @@ individuais idênticos às migrações:
 |---|---|---|
 | `PATCH_CHECKOUT_REVENDEDOR.sql` | 0050 | `orders.tipo_conta`, `place_order(..., p_tipo_conta)` com preço de grosso e mínimo de unidades, autorização de pagamento combinado para contas revendedor |
 | `PATCH_CENTRAL_PEDIDOS.sql` | 0051 | Política de leitura de `sequencias_rastreio` (só o dono) e `central_resumo()` com contagens exactas |
+| `PATCH_FLUXO_UNICO_PEDIDOS.sql` | 0052 | Fluxo único `pending → confirmed → preparing → (ready_pickup \| in_delivery) → delivered → completed`, normalização dos estados antigos com histórico, `update_order_status` reescrito e `confirmar_recebimento_encomenda()` |
 
 ## Depois de executar
 

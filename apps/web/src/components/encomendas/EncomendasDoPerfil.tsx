@@ -7,7 +7,15 @@ import { conversasDosPedidos, type ConversaDePedido } from "@/lib/conversas-pedi
 import MarcarPedidosVistos from "@/components/MarcarPedidosVistos";
 import CopiarReferencia from "@/components/CopiarReferencia";
 import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
-import ConfirmarEntrega from "@/app/(app)/cliente/encomendas/ConfirmarEntrega";
+import ConfirmarRecebimento from "@/app/(app)/cliente/encomendas/ConfirmarRecebimento";
+import {
+  COR_ESTADO,
+  PASSOS,
+  ROTULO_ESTADO,
+  indicePasso,
+  modalidadeDe,
+  normalizarEstado,
+} from "@/lib/estados-encomenda";
 import SeguirEncomendas from "@/app/(app)/cliente/encomendas/SeguirEncomendas";
 import type { EstadoFinanceiro } from "@/lib/api";
 import type { Profile } from "@/types";
@@ -22,59 +30,7 @@ import type { Profile } from "@/types";
  * não existe uma versão simplificada para revenda.
  */
 
-export const STATUS_LABEL: Record<string, string> = {
-  pending: "Encomenda registada",
-  confirmed: "Encomenda confirmada",
-  preparing: "Em preparação",
-  picked_up: "Retirado da loja",
-  shipped: "Embarcado",
-  in_transit: "A caminho",
-  arrived: "Chegada ao destino",
-  ready_pickup: "Disponível para levantamento",
-  delivered: "Entregue ao cliente",
-  in_delivery: "A caminho",
-  completed: "Entregue ao cliente",
-  cancelled: "Cancelada",
-};
-
-const STATUS_STYLE: Record<string, string> = {
-  pending: "bg-yellow-950/60 text-yellow-200",
-  confirmed: "bg-blue-950/60 text-blue-200",
-  preparing: "bg-indigo-950/60 text-indigo-200",
-  picked_up: "bg-cyan-950/60 text-cyan-200",
-  shipped: "bg-sky-950/60 text-sky-200",
-  in_transit: "bg-purple-950/60 text-purple-200",
-  arrived: "bg-emerald-950/60 text-emerald-200",
-  ready_pickup: "bg-cyan-950/60 text-cyan-200",
-  delivered: "bg-green-950/60 text-green-200",
-  in_delivery: "bg-purple-950/60 text-purple-200",
-  completed: "bg-green-950/60 text-green-200",
-  cancelled: "bg-red-950/60 text-red-200",
-};
-
-/** Fluxos distintos: o levantamento não tem etapas de transporte. */
-const PASSOS_ENTREGA = [
-  ["confirmed", "Encomenda confirmada"],
-  ["preparing", "Em preparação"],
-  ["picked_up", "Retirado da loja"],
-  ["shipped", "Embarcado"],
-  ["in_transit", "A caminho"],
-  ["arrived", "Chegada ao destino"],
-  ["delivered", "Entregue"],
-] as const;
-const PASSOS_LEVANTAMENTO = [
-  ["confirmed", "Confirmada"],
-  ["preparing", "Em preparação"],
-  ["ready_pickup", "Pronto para levantamento"],
-  ["delivered", "Levantada"],
-] as const;
-
-/** Valores antigos continuam a significar a mesma coisa no percurso. */
-function indicePasso(status: string, passos: readonly (readonly [string, string])[]): number {
-  const equivalente =
-    status === "in_delivery" ? "in_transit" : status === "completed" ? "delivered" : status;
-  return passos.findIndex(([s]) => s === equivalente);
-}
+export const STATUS_LABEL = ROTULO_ESTADO;
 
 interface Passo {
   id: string;
@@ -210,10 +166,11 @@ export default async function EncomendasDoPerfil({
           <div className="space-y-5">
             {(orders ?? []).map((order) => {
               const hist = porEncomenda.get(order.id) ?? [];
-              const passos =
-                order.delivery_method === "delivery" ? PASSOS_ENTREGA : PASSOS_LEVANTAMENTO;
-              const actual = indicePasso(order.status, passos);
-              const emCurso = !["delivered", "completed", "cancelled"].includes(order.status);
+              const modalidade = modalidadeDe(order.delivery_method);
+              const passos = PASSOS[modalidade];
+              const estado = normalizarEstado(order.status, modalidade);
+              const actual = indicePasso(order.status, modalidade);
+              const emCurso = !["delivered", "completed", "cancelled"].includes(estado);
               const conversa = conversas.get(order.id);
               const pendente = order.delivery_fee_pendente === true;
               const estadoFinanceiro = {
@@ -277,17 +234,15 @@ export default async function EncomendasDoPerfil({
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-3 py-1 text-xs ${
-                        STATUS_STYLE[order.status] ?? "bg-[#262626] text-[#A3A3A3]"
-                      }`}
+                      className={`rounded-full px-3 py-1 text-xs ${COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]"}`}
                     >
-                      {STATUS_LABEL[order.status] ?? order.status}
+                      {ROTULO_ESTADO[estado] ?? estado}
                     </span>
                   </div>
 
-                  {order.status !== "cancelled" && (
+                  {estado !== "cancelled" && (
                     <ol className="mb-5 flex flex-wrap gap-x-2 gap-y-3 border-y border-[#262626] py-4">
-                      {passos.map(([estado, rotulo], i) => {
+                      {passos.map((passo, i) => {
                         const concluido = i <= actual;
                         const cor =
                           i === actual
@@ -296,13 +251,13 @@ export default async function EncomendasDoPerfil({
                               ? "border-[#D4A017]/40 text-[#C9C9C9]"
                               : "border-[#333] text-[#5C5C5C]";
                         return (
-                          <li key={estado} className="flex items-center gap-2">
+                          <li key={passo.estado} className="flex items-center gap-2">
                             <span
                               className={`inline-flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${cor}`}
                             >
                               {concluido ? "✓" : i + 1}
                             </span>
-                            <span className={`text-[11px] ${cor}`}>{rotulo}</span>
+                            <span className={`text-[11px] ${cor}`}>{passo.rotulo}</span>
                             {i < passos.length - 1 && (
                               <span className="ml-1 hidden h-px w-5 bg-[#333] sm:block" />
                             )}
@@ -321,8 +276,8 @@ export default async function EncomendasDoPerfil({
                       )}
                       <span>
                         {order.delivery_method === "delivery"
-                          ? "Entrega ao domicílio"
-                          : "Levantamento na delegação de Luanda"}
+                          ? "Entrega ao cliente"
+                          : "Retirada na loja · Luanda"}
                         <br />
                         {order.delivery_method === "delivery" ? (
                           <span className="text-[#6F6F6F]">
@@ -384,7 +339,7 @@ export default async function EncomendasDoPerfil({
                                 }`}
                               />
                               <span className="text-[#F5F5F5]">
-                                {STATUS_LABEL[passo.status] ?? passo.status}
+                                {ROTULO_ESTADO[passo.status] ?? passo.status}
                               </span>
                               <span className="text-[#525252]">
                                 {" · "}
@@ -428,8 +383,14 @@ export default async function EncomendasDoPerfil({
                     />
                   </div>
 
-                  {["arrived", "ready_pickup", "in_delivery"].includes(order.status) && (
-                    <ConfirmarEntrega orderId={order.id} modalidade={order.delivery_method} />
+                  {estado === "completed" && (
+                    <ConfirmarRecebimento
+                      orderId={order.id}
+                      confirmadoEm={
+                        (order as { receipt_confirmed_at?: string | null }).receipt_confirmed_at ??
+                        null
+                      }
+                    />
                   )}
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#262626] pt-3">

@@ -10,6 +10,14 @@ import {
   type OrderStatus,
 } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
+import {
+  PASSOS,
+  indicePasso,
+  modalidadeDe,
+  normalizarEstado,
+  proximosEstadosEncomenda,
+  rotuloEstadoEncomenda,
+} from "@/lib/estados-encomenda";
 import ValidacaoPagamentos from "@/components/pagamentos/ValidacaoPagamentos";
 import AutorizacaoPagamento from "@/components/pagamentos/AutorizacaoPagamento";
 
@@ -27,6 +35,11 @@ interface OrderRow {
   delivery_ponto_referencia: string | null;
   delivery_fee: number;
   delivery_fee_pendente: boolean;
+  financial_status: string | null;
+  payment_policy: string | null;
+  total_confirmacao_pendente: boolean | null;
+  receipt_confirmed_at: string | null;
+  completed_at: string | null;
   taxa_observacao: string | null;
   taxa_confirmada_por: string | null;
   shipping_carrier: string | null;
@@ -41,27 +54,20 @@ interface OrderRow {
   customer: { full_name: string; phone: string | null } | null;
 }
 
-const STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: "pending", label: "Registada" },
-  { value: "confirmed", label: "Encomenda confirmada" },
-  { value: "preparing", label: "Em preparação" },
-  { value: "picked_up", label: "Retirado da loja" },
-  { value: "shipped", label: "Embarcado" },
-  { value: "in_transit", label: "A caminho" },
-  { value: "arrived", label: "Chegada ao destino" },
-  { value: "ready_pickup", label: "Disponível para levantamento" },
-  { value: "delivered", label: "Entregue ao cliente" },
-  { value: "cancelled", label: "Cancelada" },
+// Fluxo único (0052). Só estes estados existem; `ready_pickup` é exclusivo
+// da retirada na loja e `in_delivery` da entrega ao cliente.
+const STATUSES: { value: string; label: string }[] = [
+  { value: "pending", label: rotuloEstadoEncomenda("pending") },
+  { value: "confirmed", label: rotuloEstadoEncomenda("confirmed") },
+  { value: "preparing", label: rotuloEstadoEncomenda("preparing") },
+  { value: "ready_pickup", label: rotuloEstadoEncomenda("ready_pickup") },
+  { value: "in_delivery", label: rotuloEstadoEncomenda("in_delivery") },
+  { value: "delivered", label: rotuloEstadoEncomenda("delivered") },
+  { value: "completed", label: rotuloEstadoEncomenda("completed") },
+  { value: "cancelled", label: rotuloEstadoEncomenda("cancelled") },
 ];
 
-const ROTULO: Record<string, string> = Object.fromEntries(
-  STATUSES.map((s) => [s.value, s.label])
-);
-
-const PASSOS_ENTREGA: OrderStatus[] = [
-  "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "delivered",
-];
-const PASSOS_LEVANTAMENTO: OrderStatus[] = ["confirmed", "preparing", "ready_pickup", "delivered"];
+const ROTULO = rotuloEstadoEncomenda;
 
 function nomeDe(perfis: Map<string, string>, id: string | null | undefined): string {
   return id ? perfis.get(id) ?? id.slice(0, 8) : "Sistema";
@@ -93,6 +99,8 @@ export default function ManagerOrdersPage() {
         `id, reference, tracking_code, status, total_amount, delivery_method,
          delivery_provincia_id, delivery_municipio, delivery_bairro, delivery_rua,
          delivery_ponto_referencia, delivery_fee, delivery_fee_pendente,
+         financial_status, payment_policy, total_confirmacao_pendente,
+         receipt_confirmed_at, completed_at,
          taxa_observacao, taxa_confirmada_por, shipping_carrier, shipping_reference,
          internal_notes, created_at, customer_id, tipo_conta, contact_phone,
          seller:profiles!orders_seller_id_fkey(full_name)`
@@ -102,8 +110,8 @@ export default function ManagerOrdersPage() {
 
     if (err) {
       setError(
-        /tipo_conta|tracking_code/i.test(err.message)
-          ? "Aplique as migrações 0048–0050 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
+        /tipo_conta|tracking_code|receipt_confirmed|completed_at|financial_status|payment_policy/i.test(err.message)
+          ? "Aplique as migrações 0048–0052 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
           : err.message
       );
       setLoading(false);
@@ -212,7 +220,12 @@ export default function ManagerOrdersPage() {
 
   const doTipo =
     tipoFiltro === "all" ? orders : orders.filter((o) => (o.tipo_conta ?? "cliente") === tipoFiltro);
-  const visible = filter === "all" ? doTipo : doTipo.filter((o) => o.status === filter);
+  const visible =
+    filter === "all"
+      ? doTipo
+      : doTipo.filter(
+          (o) => normalizarEstado(o.status, modalidadeDe(o.delivery_method)) === filter
+        );
   const pendentes = doTipo.filter((o) => o.delivery_fee_pendente).length;
   const clientes = orders.filter((o) => (o.tipo_conta ?? "cliente") === "cliente").length;
   const revendedores = orders.filter((o) => o.tipo_conta === "revendedor").length;
@@ -285,8 +298,20 @@ export default function ManagerOrdersPage() {
       ) : (
         <div className="space-y-3">
           {visible.map((order) => {
-            const passos = order.delivery_method === "delivery" ? PASSOS_ENTREGA : PASSOS_LEVANTAMENTO;
-            const actual = passos.indexOf(order.status);
+            const modalidade = modalidadeDe(order.delivery_method);
+            const passos = PASSOS[modalidade];
+            const actual = indicePasso(order.status, modalidade);
+            const estadoActual = normalizarEstado(order.status, modalidade);
+            const proximos = proximosEstadosEncomenda({
+              status: order.status,
+              delivery_method: order.delivery_method,
+              financial_status: order.financial_status,
+              payment_policy: order.payment_policy,
+              delivery_fee_pendente: order.delivery_fee_pendente,
+              total_confirmacao_pendente: order.total_confirmacao_pendente,
+            });
+            const avancar = proximos.opcoes.filter((x) => x.valor !== "cancelled");
+            const podeCancelar = proximos.opcoes.some((x) => x.valor === "cancelled");
             return (
               <div key={order.id} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -315,9 +340,9 @@ export default function ManagerOrdersPage() {
                       </span>
                     </p>
                     <p className="mt-0.5 text-xs text-[#6F6F6F]">
-                      {order.delivery_method === "delivery"
-                        ? `Entrega · ${provincias.get(order.delivery_provincia_id ?? "") ?? "—"}`
-                        : "Levantamento · Luanda"}
+                      {modalidade === "delivery"
+                        ? `Entrega ao cliente · ${provincias.get(order.delivery_provincia_id ?? "") ?? "—"}`
+                        : "Retirada na loja · Luanda"}
                       {order.seller?.full_name ? ` · ${order.seller.full_name}` : " · sem colaborador"}
                     </p>
                   </button>
@@ -334,21 +359,21 @@ export default function ManagerOrdersPage() {
                       </p>
                     </div>
                     <span className="rounded-full bg-[#262626] px-3 py-1 text-xs text-[#C9C9C9]">
-                      {ROTULO[order.status] ?? order.status}
+                      {ROTULO(order.status)}
                     </span>
                   </div>
                 </div>
 
-                {order.status !== "cancelled" && actual >= 0 && (
+                {order.status !== "cancelled" && (
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {passos.map((s, i) => (
+                    {passos.map((p, i) => (
                       <span
-                        key={s}
+                        key={p.estado}
                         className={`rounded-full px-2.5 py-1 text-[10px] ${
                           i <= actual ? "bg-[#D4A017]/15 text-[#D4A017]" : "bg-[#202020] text-[#575757]"
                         }`}
                       >
-                        {ROTULO[s]}
+                        {p.rotulo}
                       </span>
                     ))}
                   </div>
@@ -427,36 +452,58 @@ export default function ManagerOrdersPage() {
 
                     <div>
                       <p className="mb-2 text-[11px] uppercase tracking-wider text-[#6F6F6F]">
-                        Actualizar estado
+                        Estado do pedido
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {passos.map((s) => (
-                          <button
-                            key={s}
-                            onClick={() => void changeStatus(order, s)}
-                            disabled={aTrabalhar || s === order.status}
-                            className={`rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-40 ${
-                              s === order.status
-                                ? "border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
-                                : "border-[#404040] text-[#A3A3A3] hover:border-[#D4A017] hover:text-[#D4A017]"
-                            }`}
-                          >
-                            {ROTULO[s]}
-                          </button>
-                        ))}
-                        {!["delivered", "cancelled"].includes(order.status) && (
-                          <button
-                            onClick={() => void changeStatus(order, "cancelled")}
-                            disabled={aTrabalhar}
-                            className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
-                          >
-                            Cancelar
-                          </button>
+                      <p className="mb-3 text-xs text-[#A3A3A3]">
+                        Estado actual:{" "}
+                        <span className="text-[#D4A017]">{ROTULO(estadoActual)}</span>
+                        {order.receipt_confirmed_at && (
+                          <span className="text-[#6F6F6F]">
+                            {" "}· recebimento confirmado pelo cliente em{" "}
+                            {new Date(order.receipt_confirmed_at).toLocaleString("pt-PT")}
+                          </span>
                         )}
-                      </div>
+                      </p>
+                      {proximos.bloqueio && (
+                        <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
+                          {proximos.bloqueio}
+                        </p>
+                      )}
+                      {proximos.opcoes.length === 0 ? (
+                        <p className="text-[11px] text-[#6F6F6F]">
+                          {estadoActual === "cancelled"
+                            ? "Encomenda cancelada — não há mais alterações de estado."
+                            : "Encomenda concluída — não há próximo estado."}
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          {avancar.map((opcao) => (
+                            <button
+                              key={opcao.valor}
+                              onClick={() => void changeStatus(order, opcao.valor as OrderStatus)}
+                              disabled={aTrabalhar}
+                              className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
+                            >
+                              Avançar para «{opcao.rotulo}»
+                            </button>
+                          ))}
+                          {podeCancelar && (
+                            <button
+                              onClick={() => void changeStatus(order, "cancelled")}
+                              disabled={aTrabalhar}
+                              className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
+                            >
+                              Cancelar encomenda
+                            </button>
+                          )}
+                        </div>
+                      )}
                       <p className="mt-2 text-[11px] text-[#525252]">
-                        A base recusa estados de transporte em levantamentos, avanços inválidos e
-                        envio sem taxa confirmada.
+                        Só é apresentado o próximo estado permitido para esta modalidade
+                        {modalidade === "delivery"
+                          ? " (entrega ao cliente)"
+                          : " (retirada na loja)"}
+                        . O cliente e o revendedor vêem a alteração em tempo real.
                       </p>
                     </div>
 
@@ -470,12 +517,20 @@ export default function ManagerOrdersPage() {
                           const autor = h.changed_by ? nomeDe(perfis, String(h.changed_by)) : "Sistema";
                           return (
                             <li key={h.id} className="text-xs text-[#A3A3A3]">
-                              <span className="text-[#F5F5F5]">{ROTULO[h.status] ?? h.status}</span>
+                              <span className="text-[#F5F5F5]">{ROTULO(h.status)}</span>
                               {" · "}
                               {new Date(h.created_at).toLocaleString("pt-PT")}
                               {" · "}
                               <span className="text-[#6F6F6F]">{autor}</span>
                               {h.notes && <p className="text-[#6F6F6F]">{h.notes}</p>}
+                              {Boolean(detalhe.normalizacao) && (
+                                <p className="text-[#6F6F6F]">
+                                  Estado antigo «{String(detalhe.estado_anterior ?? "")}» normalizado para o fluxo único.
+                                </p>
+                              )}
+                              {Boolean(detalhe.recebimento || detalhe.tipo === "recebimento") && (
+                                <p className="text-[#6F6F6F]">Confirmado pelo destinatário.</p>
+                              )}
                               {Boolean(detalhe.transportadora || detalhe.referencia_embarque) && (
                                 <p className="text-[#6F6F6F]">
                                   {[detalhe.transportadora, detalhe.referencia_embarque]

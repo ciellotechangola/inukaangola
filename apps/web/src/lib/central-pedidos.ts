@@ -14,6 +14,8 @@
 
 export type TipoCentral = "produtos" | "mensagens" | "revendedores" | "colaboradores";
 
+import { proximosEstadosEncomenda, rotuloEstadoEncomenda } from "./estados-encomenda.ts";
+
 export interface LinhaProduto {
   nome: string;
   quantidade: number;
@@ -149,18 +151,14 @@ export interface OpcaoEstado {
  * não se inventa um estado que a tabela não conheça.
  */
 export const ESTADOS_ENCOMENDA: OpcaoEstado[] = [
-  { valor: "pending", rotulo: "Pendente" },
-  { valor: "confirmed", rotulo: "Confirmada" },
+  { valor: "pending", rotulo: "Pedido registado" },
+  { valor: "confirmed", rotulo: "Confirmado" },
   { valor: "preparing", rotulo: "Em preparação" },
-  { valor: "ready_pickup", rotulo: "Pronta para levantamento" },
-  { valor: "picked_up", rotulo: "Recolhida para envio" },
+  { valor: "ready_pickup", rotulo: "Pronto para retirada" },
   { valor: "in_delivery", rotulo: "Em entrega" },
-  { valor: "shipped", rotulo: "Expedida" },
-  { valor: "in_transit", rotulo: "Em trânsito" },
-  { valor: "arrived", rotulo: "Chegou ao destino" },
   { valor: "delivered", rotulo: "Entregue" },
-  { valor: "completed", rotulo: "Concluída" },
-  { valor: "cancelled", rotulo: "Cancelada" },
+  { valor: "completed", rotulo: "Concluído" },
+  { valor: "cancelled", rotulo: "Cancelado" },
 ];
 
 export const ESTADOS_GROSSO: OpcaoEstado[] = [
@@ -219,8 +217,10 @@ export function corEstado(estado: string): string {
 
 /** O nome do estado no ecrã, sem depender de o chamador saber a tabela. */
 export function rotuloEstado(estado: string): string {
-  const todas = [...ESTADOS_ENCOMENDA, ...ESTADOS_GROSSO, ...ESTADOS_CANDIDATURA];
-  return todas.find((e) => e.valor === estado)?.rotulo ?? estado;
+  const grossos = [...ESTADOS_GROSSO, ...ESTADOS_CANDIDATURA];
+  const outro = grossos.find((e) => e.valor === estado);
+  if (outro) return outro.rotulo;
+  return rotuloEstadoEncomenda(estado);
 }
 
 /**
@@ -247,88 +247,26 @@ export function rotuloFinanceiro(estado: string | null): string | null {
 }
 
 /**
- * As transições que `update_order_status()` aceita, iguais às da 0048.
- * A Central mostrava todos os estados em qualquer momento e o gerente batia
- * sempre na mesma parede: «Transição de estado inválida: pending → preparing».
- * A lista de opções passa a ser só a das transições possíveis a partir do
- * estado actual — o estado actual já está no selo do cartão.
- */
-const TRANSICOES_ENCOMENDA: Record<"pickup" | "delivery", Record<string, string[]>> = {
-  pickup: {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["preparing", "cancelled"],
-    preparing: ["ready_pickup", "cancelled"],
-    ready_pickup: ["delivered", "cancelled"],
-  },
-  delivery: {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["preparing", "cancelled"],
-    preparing: ["picked_up", "in_delivery", "cancelled"],
-    picked_up: ["shipped", "cancelled"],
-    in_delivery: ["in_transit", "delivered"],
-    shipped: ["in_transit"],
-    in_transit: ["arrived"],
-    arrived: ["delivered"],
-  },
-};
-
-const ESTADOS_DE_EXPEDICAO = ["shipped", "in_transit", "arrived", "delivered"];
-
-/**
- * Próximos estados possíveis para um pedido, já com as travas da 0049
- * (pagamento rejeitado, pagamento antecipado por confirmar, total pendente)
- * e da 0048 (taxa de entrega por definir). `bloqueio` explica por que motivo
- * só resta (ou nem isso) cancelar.
+ * Próximos estados possíveis para um pedido. Para encomendas delega na regra
+ * única da 0052 (`estados-encomenda.ts`), que já inclui as travas da 0048
+ * (taxa por definir) e da 0049 (pagamento). Para grosso não há máquina de
+ * estados: responder aceita qualquer estado da tabela.
  */
 export function proximosEstados(p: PedidoProduto): {
   opcoes: OpcaoEstado[];
   bloqueio: string | null;
 } {
   if (p.origem === "grosso") {
-    // O grosso não tem máquina de estados: responder ao pedido aceita qualquer
-    // um dos estados da tabela, e o actual fica seleccionado por defeito.
     return { opcoes: ESTADOS_GROSSO, bloqueio: null };
   }
-
-  const modalidade = p.modalidade ?? "pickup";
-  const brutos = TRANSICOES_ENCOMENDA[modalidade][p.estado] ?? [];
-  let opcoes: OpcaoEstado[] = brutos.map((valor) => ({
-    valor,
-    rotulo: rotuloEstado(valor),
-  }));
-  if (opcoes.length === 0) {
-    return { opcoes: [], bloqueio: "Encomenda fechada — não há próximo estado." };
-  }
-
-  const podeCancelar = () => opcoes.filter((o) => o.valor === "cancelled");
-  let bloqueio: string | null = null;
-
-  if (opcoes.some((o) => o.valor !== "cancelled")) {
-    if (p.financeiro === "PAGAMENTO_REJEITADO") {
-      bloqueio =
-        "Pagamento rejeitado: o cliente tem de enviar um novo comprovativo antes de a encomenda avançar.";
-      opcoes = podeCancelar();
-    } else if (
-      p.politicaPagamento === "pagamento_antecipado" &&
-      p.financeiro !== "PAGO_CONFIRMADO"
-    ) {
-      bloqueio =
-        "Pagamento antecipado por confirmar. Valide o pagamento em «Validação de pagamentos» antes de preparar a encomenda.";
-      opcoes = podeCancelar();
-    } else if (p.totalPorConfirmar) {
-      bloqueio = "O cliente ainda tem de confirmar o novo total da encomenda.";
-      opcoes = podeCancelar();
-    } else if (modalidade === "delivery" && p.taxaPorDefinir) {
-      const filtradas = opcoes.filter((o) => !ESTADOS_DE_EXPEDICAO.includes(o.valor));
-      if (filtradas.length < opcoes.length) {
-        bloqueio =
-          "Taxa de entrega por definir: defina a taxa antes de expedir a encomenda.";
-      }
-      opcoes = filtradas;
-    }
-  }
-
-  return { opcoes, bloqueio };
+  return proximosEstadosEncomenda({
+    status: p.estado,
+    delivery_method: p.modalidade,
+    financial_status: p.financeiro,
+    payment_policy: p.politicaPagamento,
+    delivery_fee_pendente: p.taxaPorDefinir,
+    total_confirmacao_pendente: p.totalPorConfirmar,
+  });
 }
 
 /** Está à espera de alguém? É isto que conta no badge de cada categoria. */

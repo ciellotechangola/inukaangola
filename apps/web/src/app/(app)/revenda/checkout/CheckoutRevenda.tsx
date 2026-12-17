@@ -78,7 +78,8 @@ export default function CheckoutRevenda({
   const router = useRouter();
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
   const [ready, setReady] = useState(false);
-  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
+  // Obrigatório escolher: retirada na loja ou entrega ao cliente (0052).
+  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery" | null>(null);
   const [provincias, setProvincias] = useState<Provincia[]>([]);
   const [destino, setDestino] = useState<DadosEntrega>({
     provinciaId: "",
@@ -178,7 +179,7 @@ export default function CheckoutRevenda({
   const unidades = linhas.reduce((soma, l) => soma + l.quantidade, 0);
   const total = linhas.reduce((soma, l) => soma + l.produto.preco_grosso * l.quantidade, 0);
   const faltam = Math.max(0, minimo - unidades);
-  const podeFinalizar = linhas.length > 0 && faltam === 0 && revendedor.activo;
+  const podeFinalizar = linhas.length > 0 && faltam === 0 && revendedor.activo && !!deliveryMethod;
 
   const taxaPorDefinir = deliveryMethod === "delivery" && (entrega?.porDefinir ?? true);
   const taxa = taxaPorDefinir ? 0 : (entrega?.taxa ?? 0);
@@ -186,7 +187,8 @@ export default function CheckoutRevenda({
 
   const codigoDestino = provincias.find((p) => p.id === destino.provinciaId)?.codigo ?? "";
   const pagamentoCombinado =
-    deliveryMethod === "pickup" || codigoDestino === "LDA" || codigoDestino === "UIG";
+    deliveryMethod === "pickup" ||
+    (deliveryMethod === "delivery" && (codigoDestino === "LDA" || codigoDestino === "UIG"));
 
   function mudarQuantidade(id: string, quantidade: number) {
     setCarrinho((anterior) => {
@@ -210,6 +212,10 @@ export default function CheckoutRevenda({
     }
     if (faltam > 0) {
       setError(`As encomendas de revenda exigem ${minimo} unidades. Faltam ${faltam}.`);
+      return;
+    }
+    if (!deliveryMethod) {
+      setError("Escolha o método de recebimento: retirada na loja ou entrega ao cliente.");
       return;
     }
 
@@ -491,6 +497,9 @@ export default function CheckoutRevenda({
           )}
 
           <div className="mb-4 space-y-2">
+            <p className="text-[11px] uppercase tracking-wider text-[#8A8A8A]">
+              Método de recebimento <span className="text-[#D4A017]">*</span>
+            </p>
             <label
               className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition ${
                 deliveryMethod === "pickup"
@@ -505,7 +514,7 @@ export default function CheckoutRevenda({
                 className="accent-[#D4A017]"
               />
               <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Levantamento na delegação de Luanda</span>
+              <span className="flex-1">Retirada na loja (Luanda)</span>
               <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">gratuito</span>
             </label>
 
@@ -523,7 +532,7 @@ export default function CheckoutRevenda({
                 className="accent-[#D4A017]"
               />
               <Truck className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Entrega ao domicílio</span>
+              <span className="flex-1">Entrega ao cliente</span>
               <span className="shrink-0 text-[11px] font-medium text-[#D4A017]">
                 {entrega ? etiquetaTaxa(entrega.taxa) : "…"}
               </span>
@@ -656,6 +665,12 @@ export default function CheckoutRevenda({
             )}
           </div>
 
+          {!deliveryMethod && (
+            <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
+              Escolha o método de recebimento para continuar: retirada na loja ou entrega ao cliente.
+            </p>
+          )}
+
           <button
             onClick={handleCheckout}
             disabled={submitting || !podeFinalizar}
@@ -666,9 +681,11 @@ export default function CheckoutRevenda({
           </button>
 
           <p className="mt-3 text-xs leading-relaxed text-[#8A8A8A]">
-            {pagamentoCombinado
-              ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
-              : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida à sua conta."}
+            {!deliveryMethod
+              ? "Escolha o método de recebimento para ver as condições de pagamento."
+              : pagamentoCombinado
+                ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
+                : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida à sua conta."}
           </p>
         </div>
       </div>

@@ -266,6 +266,25 @@ export async function updateOrderStatus(
 }
 
 /**
+ * «Confirmo que recebi o pedido» (0052).
+ *
+ * Opcional e só quando a encomenda está CONCLUÍDO. Não muda o estado: grava
+ * a data, o autor e uma entrada no histórico como comprovativo de recebimento.
+ */
+export async function confirmarRecebimentoEncomenda(orderId: string): Promise<{
+  confirmado: boolean;
+  ja_confirmado?: boolean;
+  receipt_confirmed_at: string;
+}> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("confirmar_recebimento_encomenda", {
+    p_order_id: orderId,
+  });
+  rpcError(error);
+  return data as { confirmado: boolean; ja_confirmado?: boolean; receipt_confirmed_at: string };
+}
+
+/**
  * Confirmar a taxa de transporte. O total da encomenda só passa a incluir a
  * taxa depois deste passo — e a base recusa expedir sem ele.
  */

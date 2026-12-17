@@ -22,7 +22,8 @@ export default function CartPage() {
   const router = useRouter();
   const { items, total, setQuantity, remove, clear, ready } = useCart();
 
-  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
+  // Obrigatório escolher: retirada na loja ou entrega ao cliente (0052).
+  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery" | null>(null);
   const [provincias, setProvincias] = useState<Provincia[]>([]);
   const [destino, setDestino] = useState<DadosEntrega>({
     provinciaId: "",
@@ -129,10 +130,16 @@ export default function CartPage() {
   // antecipamos a regra territorial para avisar o cliente antes de confirmar.
   const codigoDestino = provincias.find((p) => p.id === destino.provinciaId)?.codigo ?? "";
   const pagamentoCombinado =
-    deliveryMethod === "pickup" || codigoDestino === "LDA" || codigoDestino === "UIG";
+    deliveryMethod === "pickup" ||
+    (deliveryMethod === "delivery" && (codigoDestino === "LDA" || codigoDestino === "UIG"));
 
   async function handleCheckout() {
     setError("");
+
+    if (!deliveryMethod) {
+      setError("Escolha o método de recebimento: retirada na loja ou entrega ao cliente.");
+      return;
+    }
 
     const supabase = createClientBrowser();
     const { data } = await supabase.auth.getUser();
@@ -393,6 +400,9 @@ export default function CartPage() {
           )}
 
           <div className="mb-4 space-y-2">
+            <p className="text-[11px] uppercase tracking-wider text-[#8A8A8A]">
+              Método de recebimento <span className="text-[#D4A017]">*</span>
+            </p>
             <label
               className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition ${
                 deliveryMethod === "pickup"
@@ -407,7 +417,7 @@ export default function CartPage() {
                 className="accent-[#D4A017]"
               />
               <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Levantamento na delegação de Luanda</span>
+              <span className="flex-1">Retirada na loja (Luanda)</span>
               <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">gratuito</span>
             </label>
 
@@ -425,7 +435,7 @@ export default function CartPage() {
                 className="accent-[#D4A017]"
               />
               <Truck className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Entrega ao domicílio</span>
+              <span className="flex-1">Entrega ao cliente</span>
               <span className="shrink-0 text-[11px] font-medium text-[#D4A017]">
                 {entrega ? etiquetaTaxa(entrega.taxa) : "…"}
               </span>
@@ -555,9 +565,15 @@ export default function CartPage() {
             </p>
           )}
 
+          {!deliveryMethod && (
+            <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
+              Escolha o método de recebimento para continuar: retirada na loja ou entrega ao cliente.
+            </p>
+          )}
+
           <button
             onClick={handleCheckout}
-            disabled={submitting}
+            disabled={submitting || !deliveryMethod}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {submitting ? "A processar..." : "Confirmar encomenda"}
@@ -565,9 +581,11 @@ export default function CartPage() {
           </button>
 
           <p className="mt-3 text-xs leading-relaxed text-[#8A8A8A]">
-            {pagamentoCombinado
-              ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
-              : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida pela gestão INUKA."}
+            {!deliveryMethod
+              ? "Escolha o método de recebimento para ver as condições de pagamento."
+              : pagamentoCombinado
+                ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
+                : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida pela gestão INUKA."}
           </p>
         </div>
       </div>

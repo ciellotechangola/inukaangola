@@ -229,12 +229,12 @@ const taxa = await rpc(DONO, `SELECT public.definir_taxa_encomenda('${ordB.ok.or
 check("8. taxa definida", taxa.ok?.confirmada === true, taxa.erro);
 check("8. total actualizado", Number((await um(`SELECT total_amount FROM public.orders WHERE id='${ordB.ok.order_id}'`)).total_amount) === 21500);
 check("8. confirmação pendente", (await um(`SELECT total_confirmacao_pendente FROM public.orders WHERE id='${ordB.ok.order_id}'`)).total_confirmacao_pendente === true);
-const bloqueioTotal = await rpc(DONO, `SELECT public.update_order_status('${ordB.ok.order_id}', 'picked_up'::public.order_status, NULL) AS r`);
+const bloqueioTotal = await rpc(DONO, `SELECT public.update_order_status('${ordB.ok.order_id}', 'in_delivery'::public.order_status, NULL) AS r`);
 check("8. avanço bloqueado até aceitar total", /confirmar o novo total/.test(bloqueioTotal.erro ?? ""), bloqueioTotal.erro);
 const aceite = await rpc(CLI_B, `SELECT public.confirmar_total_encomenda('${ordB.ok.order_id}') AS r`);
 check("8. cliente confirma novo total", aceite.ok?.alterado === true, aceite.erro);
 check("8. bandeira limpa", (await um(`SELECT total_confirmacao_pendente FROM public.orders WHERE id='${ordB.ok.order_id}'`)).total_confirmacao_pendente === false);
-const retoma = await rpc(DONO, `SELECT public.update_order_status('${ordB.ok.order_id}', 'picked_up'::public.order_status, NULL) AS r`);
+const retoma = await rpc(DONO, `SELECT public.update_order_status('${ordB.ok.order_id}', 'in_delivery'::public.order_status, NULL) AS r`);
 check("8. logística retoma após aceitação", retoma.ok?.changed === true, retoma.erro);
 
 /* ========================================== 9. ISOLAMENTO DE DADOS */

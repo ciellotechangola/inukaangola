@@ -4,6 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { updateOrderStatus, type OrderStatus } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
+import {
+  COR_ESTADO,
+  ROTULO_ESTADO,
+  modalidadeDe,
+  normalizarEstado,
+  proximosEstadosEncomenda,
+} from "@/lib/estados-encomenda";
 
 interface OrderRow {
   id: string;
@@ -11,6 +18,10 @@ interface OrderRow {
   status: OrderStatus;
   total_amount: number;
   delivery_method: string;
+  financial_status: string | null;
+  payment_policy: string | null;
+  delivery_fee_pendente: boolean | null;
+  total_confirmacao_pendente: boolean | null;
   created_at: string;
   customer_id: string;
   contact_phone: string | null;
@@ -18,27 +29,24 @@ interface OrderRow {
   customer?: { full_name: string; phone: string | null } | null;
 }
 
-const STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: "pending", label: "Registada" },
-  { value: "confirmed", label: "Encomenda confirmada" },
-  { value: "preparing", label: "Em preparação" },
-  { value: "picked_up", label: "Retirado da loja" },
-  { value: "shipped", label: "Embarcado" },
-  { value: "in_transit", label: "A caminho" },
-  { value: "arrived", label: "Chegada ao destino" },
-  { value: "ready_pickup", label: "Disponível para levantamento" },
-  { value: "in_delivery", label: "A caminho (antigo)" },
-  { value: "delivered", label: "Entregue ao cliente" },
-  { value: "completed", label: "Concluída (antigo)" },
-  { value: "cancelled", label: "Cancelada" },
-];
+const ESTADOS_ATIVOS = ["pending", "confirmed", "preparing", "ready_pickup", "in_delivery"];
 
 const FILTROS: { valor: string; etiqueta: string }[] = [
-  { valor: "ativas", etiqueta: "Por preparar" },
+  { valor: "ativas", etiqueta: "Em curso" },
   { valor: "ready_pickup", etiqueta: "Prontas" },
   { valor: "completed", etiqueta: "Concluídas" },
   { valor: "all", etiqueta: "Todas" },
 ];
+
+function estadoDe(o: OrderRow): string {
+  return normalizarEstado(o.status, modalidadeDe(o.delivery_method));
+}
+
+function pertenceAoFiltro(o: OrderRow, filtro: string): boolean {
+  if (filtro === "all") return true;
+  if (filtro === "ativas") return ESTADOS_ATIVOS.includes(estadoDe(o));
+  return estadoDe(o) === filtro;
+}
 
 export default function EncomendasLoja({ provinciaId }: { provinciaId: string | null }) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -46,6 +54,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [filtro, setFiltro] = useState("ativas");
+  const [aTrabalhar, setATrabalhar] = useState(false);
 
   const load = useCallback(async () => {
     const supabase = createClientBrowser();
@@ -53,7 +62,9 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
     let consulta = supabase
       .from("orders")
       .select(
-        "id, reference, status, total_amount, delivery_method, created_at, customer_id, contact_phone, provincia_id"
+        `id, reference, status, total_amount, delivery_method, created_at, customer_id,
+         contact_phone, provincia_id, financial_status, payment_policy,
+         delivery_fee_pendente, total_confirmacao_pendente`
       )
       .order("created_at", { ascending: false })
       .limit(100);
@@ -62,12 +73,18 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
 
     const { data, error } = await consulta;
     if (error) {
-      setErro(error.message);
+      setErro(
+        /financial_status|payment_policy|delivery_fee_pendente|total_confirmacao_pendente/i.test(
+          error.message
+        )
+          ? "Aplique as migrações 0048–0052 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
+          : error.message
+      );
       setLoading(false);
       return;
     }
 
-    const linhas = (data ?? []) as OrderRow[];
+    const linhas = (data ?? []) as unknown as OrderRow[];
     const ids = [...new Set(linhas.map((o) => o.customer_id).filter(Boolean))];
 
     const clientes = new Map<string, { full_name: string; phone: string | null }>();
@@ -96,20 +113,19 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
   async function mudar(id: string, status: OrderStatus) {
     setErro("");
     setAviso("");
+    setATrabalhar(true);
     try {
       await updateOrderStatus(id, status);
-      setAviso("Estado actualizado.");
+      setAviso(`Estado actualizado para «${ROTULO_ESTADO[status] ?? status}».`);
       await load();
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível actualizar.");
+    } finally {
+      setATrabalhar(false);
     }
   }
 
-  const visiveis = orders.filter((o) => {
-    if (filtro === "all") return true;
-    if (filtro === "ativas") return ["pending", "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "in_delivery"].includes(o.status);
-    return o.status === filtro;
-  });
+  const visiveis = orders.filter((o) => pertenceAoFiltro(o, filtro));
 
   return (
     <div>
@@ -126,13 +142,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
           >
             {f.etiqueta}
             <span className="ml-2 text-[10px] text-[#6F6F6F]">
-              {f.valor === "all"
-                ? orders.length
-                : orders.filter((o) =>
-                    f.valor === "ativas"
-                      ? ["pending", "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "in_delivery"].includes(o.status)
-                      : o.status === f.valor
-                  ).length}
+              {orders.filter((o) => pertenceAoFiltro(o, f.valor)).length}
             </span>
           </button>
         ))}
@@ -153,45 +163,85 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
         </p>
       ) : (
         <ul className="space-y-2">
-          {visiveis.map((o) => (
-            <li
-              key={o.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#141414] p-4"
-            >
-              <div className="min-w-[200px] flex-1">
-                <p className="font-mono text-xs text-[#D4A017]">{o.reference}</p>
-                <p className="text-sm text-[#EDEDED]">
-                  {o.customer?.full_name ?? "Cliente"}
-                  {o.customer?.phone ? ` · ${o.customer.phone}` : ""}
-                </p>
-                <p className="text-[11px] text-[#6F6F6F]">
-                  {o.delivery_method === "delivery" ? "Entrega em casa" : "Levantamento"} ·{" "}
-                  {new Date(o.created_at).toLocaleString("pt-PT", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </div>
-
-              <span className="text-sm font-medium text-[#D4A017]">
-                {formatCurrency(Number(o.total_amount))}
-              </span>
-
-              <select
-                value={o.status}
-                onChange={(e) => mudar(o.id, e.target.value as OrderStatus)}
-                className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#5FBF8F] focus:outline-none"
+          {visiveis.map((o) => {
+            const modalidade = modalidadeDe(o.delivery_method);
+            const estado = estadoDe(o);
+            const proximos = proximosEstadosEncomenda({
+              status: o.status,
+              delivery_method: o.delivery_method,
+              financial_status: o.financial_status,
+              payment_policy: o.payment_policy,
+              delivery_fee_pendente: o.delivery_fee_pendente,
+              total_confirmacao_pendente: o.total_confirmacao_pendente,
+            });
+            const avancar = proximos.opcoes.filter((x) => x.valor !== "cancelled");
+            const podeCancelar = proximos.opcoes.some((x) => x.valor === "cancelled");
+            return (
+              <li
+                key={o.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#141414] p-4"
               >
-                {STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </li>
-          ))}
+                <div className="min-w-[200px] flex-1">
+                  <p className="font-mono text-xs text-[#D4A017]">{o.reference}</p>
+                  <p className="text-sm text-[#EDEDED]">
+                    {o.customer?.full_name ?? "Cliente"}
+                    {o.customer?.phone ? ` · ${o.customer.phone}` : ""}
+                  </p>
+                  <p className="text-[11px] text-[#6F6F6F]">
+                    {modalidade === "delivery" ? "Entrega ao cliente" : "Retirada na loja"} ·{" "}
+                    {new Date(o.created_at).toLocaleString("pt-PT", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </div>
+
+                <span className="text-sm font-medium text-[#D4A017]">
+                  {formatCurrency(Number(o.total_amount))}
+                </span>
+
+                <div className="flex flex-col items-end gap-1.5">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs ${COR_ESTADO[estado] ?? "bg-[#262626] text-[#A3A3A3]"}`}
+                  >
+                    {ROTULO_ESTADO[estado] ?? estado}
+                  </span>
+                  {proximos.opcoes.length > 0 ? (
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {avancar.map((opcao) => (
+                        <button
+                          key={opcao.valor}
+                          onClick={() => void mudar(o.id, opcao.valor as OrderStatus)}
+                          disabled={aTrabalhar}
+                          className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
+                        >
+                          Avançar para «{opcao.rotulo}»
+                        </button>
+                      ))}
+                      {podeCancelar && (
+                        <button
+                          onClick={() => void mudar(o.id, "cancelled")}
+                          disabled={aTrabalhar}
+                          className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
+                        >
+                          Cancelar
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-[11px] text-[#6F6F6F]">Sem próximo estado.</span>
+                  )}
+                  {proximos.bloqueio && (
+                    <span className="max-w-xs text-right text-[10.5px] text-[#B9A15A]">
+                      {proximos.bloqueio}
+                    </span>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

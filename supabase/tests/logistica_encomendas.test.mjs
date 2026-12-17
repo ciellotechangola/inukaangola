@@ -106,8 +106,10 @@ const semBairro = await rpc(CLI_U, `SELECT public.place_order(
   '${BGL}', 'Lobito', '', 'Rua da Praia', 'Farol') AS r`);
 check("A2. bairro obrigatório recusado", semBairro.codigo === "22023", semBairro.erro);
 
-const cedo = await rpc(GEST, `SELECT public.update_order_status('${entrega.ok.order_id}', 'shipped'::public.order_status, NULL) AS r`);
-check("A3. não embarca sem taxa", cedo.codigo === "22023", cedo.erro);
+const cedo = await rpc(GEST, `SELECT public.update_order_status('${entrega.ok.order_id}', 'in_delivery'::public.order_status, NULL) AS r`);
+check("A3. não salta de pending para em entrega", cedo.codigo === "22023", cedo.erro);
+const descontinuado = await rpc(GEST, `SELECT public.update_order_status('${entrega.ok.order_id}', 'shipped'::public.order_status, NULL) AS r`);
+check("A3. estados antigos descontinuados recusados", descontinuado.codigo === "22023" && /descontinuado/i.test(descontinuado.erro ?? ""), descontinuado.erro);
 const clienteEstado = await rpc(CLI_U, `SELECT public.update_order_status('${entrega.ok.order_id}', 'preparing'::public.order_status, NULL) AS r`);
 check("A3. cliente não escolhe preparação", clienteEstado.codigo === "42501", clienteEstado.erro);
 const fora = await rpc(OUTRO, `SELECT public.update_order_status('${entrega.ok.order_id}', 'confirmed'::public.order_status, NULL) AS r`);
@@ -138,10 +140,9 @@ check("A4. financeiro não inventado na entrega",
 for (const [estado, carrier, embarque, interno] of [
   ["confirmed", null, null, null],
   ["preparing", null, null, "Separar na loja"],
-  ["picked_up", "EXPRESSO-778", null, null],
-  ["shipped", null, "EXP-778", "Embarcado no camião 12"],
-  ["in_transit", null, null, null],
-  ["arrived", null, null, null],
+  ["in_delivery", "EXPRESSO-778", null, null],
+  ["delivered", null, "EXP-778", "Embarcado no camião 12"],
+  ["completed", null, null, null],
 ]) {
   const r = await rpc(GEST, `SELECT public.update_order_status(
     '${entrega.ok.order_id}', '${estado}'::public.order_status, 'Nota ${estado}',
@@ -150,12 +151,22 @@ for (const [estado, carrier, embarque, interno] of [
     ${interno ? "'" + interno + "'" : "NULL"}) AS r`);
   check(`A5. ${estado}`, r.ok?.changed === true, r.erro);
 }
-const entregaFinal = await rpc(CLI_U, `SELECT public.update_order_status('${entrega.ok.order_id}', 'delivered'::public.order_status, 'Recebi') AS r`);
-check("A6. confirmação do cliente", entregaFinal.ok?.pelo_cliente === true || entregaFinal.erro?.includes("já fechada"), entregaFinal.erro ?? "ok");
+const clienteTenta = await rpc(CLI_U, `SELECT public.update_order_status('${entrega.ok.order_id}', 'completed'::public.order_status, 'Recebi') AS r`);
+check("A6. cliente não altera o estado", clienteTenta.codigo === "42501", clienteTenta.erro);
+const recibo = await rpc(CLI_U, `SELECT public.confirmar_recebimento_encomenda('${entrega.ok.order_id}') AS r`);
+check("A6. cliente confirma recebimento", recibo.ok?.confirmado === true, recibo.erro);
+const depoisRecibo = await um(`SELECT status, receipt_confirmed_at, receipt_confirmed_by, completed_at FROM public.orders WHERE id='${entrega.ok.order_id}'`);
+check("A6. recebimento não muda o estado", depoisRecibo.status === "completed" && !!depoisRecibo.receipt_confirmed_at && depoisRecibo.receipt_confirmed_by === CLI_U && !!depoisRecibo.completed_at, JSON.stringify(depoisRecibo));
+const reciboOutro = await rpc(OUTRO, `SELECT public.confirmar_recebimento_encomenda('${entrega.ok.order_id}') AS r`);
+check("A6. outro cliente não confirma recebimento", reciboOutro.codigo === "42501", reciboOutro.erro);
+const reciboRepetido = await rpc(CLI_U, `SELECT public.confirmar_recebimento_encomenda('${entrega.ok.order_id}') AS r`);
+check("A6. confirmação idempotente", reciboRepetido.ok?.ja_confirmado === true, reciboRepetido.erro);
 const transp = await um(`SELECT shipping_carrier, shipping_reference FROM public.orders WHERE id='${entrega.ok.order_id}'`);
 check("A6. transportadora e embarque gravados", transp.shipping_carrier === "EXPRESSO-778" && transp.shipping_reference === "EXP-778", JSON.stringify(transp));
 const hist = await q(`SELECT status, created_at, publico FROM public.order_status_history WHERE order_id='${entrega.ok.order_id}' ORDER BY created_at`);
-check("A7. histórico cronológico", hist.length >= 8, `linhas=${hist.length}`);
+check("A7. histórico cronológico", hist.length >= 7, `linhas=${hist.length}`);
+const histRecibo = await um(`SELECT count(*)::int n FROM public.order_status_history WHERE order_id='${entrega.ok.order_id}' AND (detalhe->>'tipo') = 'recebimento'`);
+check("A7. recebimento fica no histórico", Number(histRecibo.n) === 1, JSON.stringify(histRecibo));
 check("A7. todas com data/hora", hist.every((h) => !!h.created_at));
 check("A7. nota interna escondida do cliente", hist.some((h) => h.publico === false));
 const historyCliente = await asUser(CLI_U, async () =>
@@ -180,9 +191,18 @@ for (const estado of ["confirmed", "preparing", "ready_pickup"]) {
   const r = await rpc(GEST, `SELECT public.update_order_status('${pickup.ok.order_id}', '${estado}'::public.order_status, NULL) AS r`);
   check(`B3. ${estado}`, r.ok?.changed === true, r.erro);
 }
-const entregaPickup = await rpc(CLI_L, `SELECT public.update_order_status('${pickup.ok.order_id}', 'delivered'::public.order_status, 'Levantei na delegação') AS r`);
-check("B4. cliente confirma levantamento", entregaPickup.ok?.changed === true, entregaPickup.erro);
-check("B4. levantamento concluído", (await um(`SELECT status FROM public.orders WHERE id='${pickup.ok.order_id}'`)).status === "delivered");
+const pickupEntrega = await rpc(GEST, `SELECT public.update_order_status('${pickup.ok.order_id}', 'in_delivery'::public.order_status, NULL) AS r`);
+check("B3. levantamento recusa «em entrega»", pickupEntrega.codigo === "22023", pickupEntrega.erro);
+const pickupCliente = await rpc(CLI_L, `SELECT public.update_order_status('${pickup.ok.order_id}', 'delivered'::public.order_status, 'Levantei') AS r`);
+check("B4. cliente não marca entregue sozinho", pickupCliente.codigo === "42501", pickupCliente.erro);
+for (const estado of ["delivered", "completed"]) {
+  const r = await rpc(GEST, `SELECT public.update_order_status('${pickup.ok.order_id}', '${estado}'::public.order_status, NULL) AS r`);
+  check(`B4. gestão avança para ${estado}`, r.ok?.changed === true, r.erro);
+}
+const reciboPickup = await rpc(CLI_L, `SELECT public.confirmar_recebimento_encomenda('${pickup.ok.order_id}') AS r`);
+check("B4. cliente confirma que levantou", reciboPickup.ok?.confirmado === true, reciboPickup.erro);
+const estadoPickup = await um(`SELECT status, receipt_confirmed_at FROM public.orders WHERE id='${pickup.ok.order_id}'`);
+check("B4. levantamento concluído", estadoPickup.status === "completed" && !!estadoPickup.receipt_confirmed_at, JSON.stringify(estadoPickup));
 
 const directo = await asUser(CLI_L, async () => {
   const r = await db.query(
