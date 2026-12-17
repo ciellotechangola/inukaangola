@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "INUKA Business",
+  "name": "INUKA Angola",
   "short_name": "INUKA",
-  "description": "Plataforma oficial INUKA Business em Angola — perfumes, cosméticos e acessórios.",
+  "description": "Plataforma oficial INUKA Angola — perfumes, cosméticos e acessórios. Sempre com você.",
   "start_url": "/?sharecode=J27FVBMTIH",
   "scope": "/",
   "display": "standalone",

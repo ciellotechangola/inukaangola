@@ -31,10 +31,10 @@ export const metadata: Metadata = {
   // As imagens de partilha são relativas: sem `metadataBase` o Next avisa e o
   // `og:image` sai incompleto em alguns leitores.
   metadataBase: new URL(APP_URL),
-  title: "INUKA Business · Angola",
-  description: "Plataforma oficial INUKA Business em Angola — perfumes, cosméticos e acessórios.",
+  title: "INUKA Angola · Sempre com você",
+  description: "Plataforma oficial INUKA Angola — perfumes, cosméticos e acessórios. Sempre com você.",
   manifest: "/manifest.json",
-  applicationName: "INUKA Business",
+  applicationName: "INUKA Angola",
   // "Adicionar ao ecrã principal" no iPhone: sem `capable` o iOS abre o Safari
   // com barra de endereço em vez de uma app; sem `title` fica o título da
   // página, que é comprido debaixo do ícone.
@@ -55,16 +55,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_AO",
-    siteName: "INUKA Business",
-    title: "INUKA Business",
-    description: "Perfumes, cosméticos e acessórios. Perfumamos momentos, marcamos presenças.",
-    images: [{ url: "/brand/inuka-business-og.png", width: 1200, height: 630, alt: "INUKA Business" }],
+    siteName: "INUKA Angola",
+    title: "INUKA Angola",
+    description: "Perfumes, cosméticos e acessórios. Sempre com você.",
+    images: [{ url: "/brand/inuka-angola-og.png", width: 1200, height: 630, alt: "INUKA Angola — Sempre com você" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "INUKA Business",
-    description: "Perfumes, cosméticos e acessórios. Perfumamos momentos, marcamos presenças.",
-    images: ["/brand/inuka-business-og.png"],
+    title: "INUKA Angola",
+    description: "Perfumes, cosméticos e acessórios. Sempre com você.",
+    images: ["/brand/inuka-angola-og.png"],
   },
   formatDetection: { telephone: false, address: false, email: false },
 };

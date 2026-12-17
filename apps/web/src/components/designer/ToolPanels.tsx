@@ -265,11 +265,11 @@ export function ImagensPanel({
       <Seccao titulo="Logótipo INUKA">
         <button
           type="button"
-          onClick={() => inserir("/brand/inuka-business-emblema.png", null)}
+          onClick={() => inserir("/brand/inuka-angola-logo.png", null)}
           className="flex w-full items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#111] p-4 transition hover:border-[#D4A017]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/inuka-business-emblema.png" alt="INUKA Business" className="h-10 w-auto" />
+          <img src="/brand/inuka-angola-logo.png" alt="INUKA Angola" className="h-9 w-auto" />
         </button>
       </Seccao>
 

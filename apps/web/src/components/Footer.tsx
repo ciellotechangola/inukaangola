@@ -8,20 +8,15 @@ export default function Footer() {
     <footer className="border-t border-[#262626] bg-[#111111] px-4 py-10">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col items-center gap-6 border-b border-[#262626] pb-8 sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center">
+            {/* A logo já traz o nome e o lema («Sempre com você»). */}
             <Image
-              src="/brand/inuka-business-emblema.png"
-              alt="INUKA Business"
-              width={80}
-              height={80}
-              className="h-10 w-10 object-contain"
+              src="/brand/inuka-angola-logo.png"
+              alt="INUKA Angola — Sempre com você"
+              width={1200}
+              height={223}
+              className="h-10 w-auto object-contain sm:h-12"
             />
-            <div>
-              <p className="text-sm font-light tracking-wide text-[#D4A017]">INUKA Business</p>
-              <p className="mt-0.5 text-[11px] text-[#6F6F6F]">
-                Perfumamos momentos, marcamos presenças.
-              </p>
-            </div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 text-sm text-[#A3A3A3]">
@@ -36,7 +31,7 @@ export default function Footer() {
 
         <div className="mt-6 flex flex-col items-center justify-between gap-2 sm:flex-row">
           <p className="text-center text-sm text-[#A3A3A3] sm:text-left">
-            © {year} INUKA Business Angola. Todos os direitos reservados.
+            © {year} INUKA Angola. Todos os direitos reservados.
           </p>
           <a
             href={mailHref()}

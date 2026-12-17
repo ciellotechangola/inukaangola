@@ -157,7 +157,7 @@ export default async function SerRevendedorPage() {
       {/* -------------------------------------------------- PERTENCER À MARCA */}
       <section className="mt-16 border-t border-[#1F1F1F] pt-14 sm:mt-20 sm:pt-16">
         <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
-          INUKA Angola Business
+          INUKA Angola
         </p>
 
         <h2 className="mt-4 max-w-3xl text-3xl font-light leading-tight tracking-tight text-[#F5F5F5] sm:text-4xl">
@@ -169,7 +169,7 @@ export default async function SerRevendedorPage() {
         </p>
 
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#A3A3A3]">
-          Faça parte da INUKA Angola Business e transforme a sua vontade de empreender numa
+          Faça parte da INUKA Angola e transforme a sua vontade de empreender numa
           oportunidade de negócio. Tenha acesso a produtos, acompanhamento, formação e uma
           plataforma digital criada para facilitar o seu trabalho e impulsionar os seus resultados.
         </p>
@@ -256,7 +256,7 @@ export default async function SerRevendedorPage() {
               Está pronto para fazer parte?
             </p>
             <p className="mt-2 max-w-xl text-sm text-[#E5E5E5]">
-              Junte-se à INUKA Angola Business e comece hoje a construir o seu futuro comercial.
+              Junte-se à INUKA Angola e comece hoje a construir o seu futuro comercial.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">

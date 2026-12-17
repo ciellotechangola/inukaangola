@@ -260,11 +260,11 @@ export default async function HomePage() {
                 className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4A017]/10 blur-3xl"
               />
               <Image
-                src="/brand/inuka-business-emblema.png"
-                alt="INUKA Business"
-                width={320}
-                height={320}
-                className="h-20 w-20 object-contain"
+                src="/brand/inuka-angola-logo.png"
+                alt="INUKA Angola — Sempre com você"
+                width={1200}
+                height={223}
+                className="h-12 w-auto object-contain sm:h-14"
                 priority
               />
               <p className="mt-8 font-light leading-relaxed tracking-wide text-[#D4A017]">

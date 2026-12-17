@@ -1,8 +1,8 @@
-# Identidade visual — INUKA Business
+# Identidade visual — INUKA Angola
 
-A marca digital é o **emblema circular dourado** (`Inuka` + folha + `Business`).
-O emblema completo com NIF, contactos e redes é material institucional, não de
-interface.
+A marca digital é o **logótipo dourado «INUKA ANGOLA — SEMPRE COM VOCÊ»**
+sobre preto. É a mesma arte em todo o lado: site, app, ícones, ecrãs de
+arranque e imagem de partilha.
 
 ## Recursos
 
@@ -10,26 +10,32 @@ Todos vivem em `apps/web/public/brand/`. Não há segunda versão da mesma logo.
 
 | Ficheiro | Para quê |
 |---|---|
-| `inuka-business-emblema.png` | **A logo da interface.** 512 px, fundo transparente — o branco do papel foi retirado e o dourado ficou intacto. É a versão para fundos escuros. |
-| `inuka-business-emblema-claro.png` | O mesmo emblema sobre branco, para superfícies claras, impressão ou documentos. |
-| `inuka-business-institucional.png` | Emblema completo (serviços, contactos, NIF). Só para material institucional — nunca abaixo de ~240 px, senão o texto desaparece. |
-| `inuka-business-og.png` | 1200 × 630, emblema ao centro sobre `#111111` com brilho dourado. É a imagem de partilha. |
+| `inuka-angola-logo.png` | **A logo da interface.** 1200 px de largura, fundo transparente — o preto do papel foi transformado em alfa e o dourado (com o halo) ficou intacto. É a versão para fundos escuros. |
+| `inuka-angola-logo-claro.png` | O mesmo logótipo sobre branco, para superfícies claras, impressão ou documentos. |
+| `inuka-angola-og.png` | 1200 × 630, logótipo ao centro sobre `#111111` com brilho dourado. É a imagem de partilha. |
 
-O ficheiro antigo `public/logo-inuka.png` continua a existir **apenas** como
-aliás: já foi substituído pelo emblema novo, para que conteúdos publicados
-anteriormente no designer ou no feed não fiquem com uma imagem quebrada.
+Os ficheiros antigos (`inuka-business-emblema.png`, `inuka-business-emblema-claro.png`,
+`inuka-business-institucional.png`, `inuka-business-og.png`) continuam a existir
+**apenas** como aliás: já foram substituídos pelo logótipo novo, para que
+conteúdos publicados anteriormente no designer ou no feed não fiquem com uma
+imagem quebrada. O mesmo vale para `public/logo-inuka.png`.
+
+A fonte única é `assets/logo-inuka.png` (o logótipo original em preto). O
+logótipo antigo ficou guardado em `assets/logo-inuka-business-antigo.png`.
 
 ## Ícones
 
-Gerados a partir do emblema, sobre `#111111`:
+Gerados a partir de `public/brand/inuka-angola-logo.png` com
+`cd apps/web && node scripts/gerar-icones.mjs`, sobre `#111111`:
 
 - `public/ios/icon-192.png`, `icon-512.png`, `icon-1024.png`, `icon-167.png`
-- `public/ios/icon-maskable-512.png` — emblema a 68 % (zona segura do Android)
+- `public/ios/icon-maskable-512.png` — logótipo a 58 % (zona segura do Android)
 - `public/apple-touch-icon.png` — 180 px
-- `public/favicon.ico` e `src/app/favicon.ico` — 16/32/48 px, **RGBA**
-  (o descodificador do Next recusa PNG em RGB dentro do `.ico`; foi um 500 em
-  todas as páginas até se corrigir)
+- `public/favicon.ico`, `public/favicon.ico` e `src/app/favicon.ico` — 32/48 px,
+  **RGBA** (o descodificador do Next recusa PNG em RGB dentro do `.ico`; foi um
+  500 em todas as páginas até se corrigir)
 - `public/ios/splash-*.png` — ecrãs de arranque do iPhone, fundo `#111111`
+- `apps/mobile/android/.../mipmap-*` — lançador Android (marca + ícone adaptativo)
 
 ## Paleta
 
@@ -58,4 +64,4 @@ realce, nunca fundo.
 | Designer (bloco «Logótipo») | `src/components/designer/ToolPanels.tsx` |
 | Metadados, favicon, PWA | `src/app/layout.tsx`, `public/manifest.json` |
 
-Regra: `object-contain`, proporção original, nunca esticar, nunca cortar o anel.
+Regra: `object-contain`, proporção original (1200 × 223), nunca esticar, nunca cortar.

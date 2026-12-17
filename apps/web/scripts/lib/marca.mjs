@@ -1,57 +1,46 @@
-// Utilitário partilhado para desenhar a marca INUKA.
+// Utilitário partilhado para desenhar a marca INUKA ANGOLA.
 //
 // Existe porque três sítios diferentes precisam do mesmo ícone: o site (PWA e
 // favicon), a app Android (mipmaps + ícone adaptativo) e o shell iOS. Antes
 // cada um tinha a sua cópia da lógica e todos partilhavam o mesmo defeito.
 //
-// O DEFEITO: `assets/logo-inuka.png` é um quadrado de 375×375 com a assinatura
-// ao centro e muito preto à volta. Redimensionar o ficheiro inteiro para 60–80%
-// do ícone punha a marca a ocupar ~40% — no ecrã principal do telemóvel lia-se
-// mal. A correcção é recortar primeiro as margens (`trim`) e só depois escalar.
+// A fonte única é `public/brand/inuka-angola-logo.png`: o logótipo «INUKA
+// ANGOLA — SEMPRE COM VOCÊ» já recortado às margens visíveis e com o preto
+// transformado em transparência. Assim o mesmo ficheiro serve o site (fundos
+// escuros) e a geração de ícones, sem costura quadrada à volta da marca.
 import sharp from "sharp";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 
-/** Fonte única da verdade: o logótipo original da INUKA Angola. */
-export const ORIGEM = resolve(AQUI, "../../../../assets/logo-inuka.png");
+/** Fonte única da verdade: o logótipo oficial da INUKA Angola (transparente). */
+export const ORIGEM = resolve(AQUI, "../../public/brand/inuka-angola-logo.png");
 
-// O logótipo não é transparente: traz o seu próprio fundo. Se usarmos um preto
-// diferente do dele, aparece uma costura quadrada à volta da marca.
-const canto = await sharp(ORIGEM)
-  .extract({ left: 0, top: 0, width: 1, height: 1 })
-  .raw()
-  .toBuffer();
-
-export const FUNDO = { r: canto[0], g: canto[1], b: canto[2] };
+/** Preto elegante da aplicação — o mesmo fundo dos ícones e dos ecrãs de arranque. */
+export const FUNDO = { r: 17, g: 17, b: 17 };
 
 /** `#rrggbb` do fundo, para o XML do ícone adaptativo do Android. */
-export const FUNDO_HEX =
-  "#" +
-  [canto[0], canto[1], canto[2]]
-    .map((v) => v.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
+export const FUNDO_HEX = "#111111";
 
-let _recortada = null;
+let _marca = null;
 
-/** O logótipo sem as margens pretas. Calculado uma vez por execução. */
+/** O logótipo (já sem margens). Calculado uma vez por execução. */
 export async function marca() {
-  if (!_recortada) {
-    _recortada = await sharp(ORIGEM).trim({ threshold: 18 }).png().toBuffer();
-    const m = await sharp(_recortada).metadata();
-    console.log(`marca recortada: ${m.width}×${m.height} (de 375×375)`);
+  if (!_marca) {
+    _marca = await sharp(ORIGEM).png().toBuffer();
+    const m = await sharp(_marca).metadata();
+    console.log(`marca: ${m.width}×${m.height}`);
   }
-  return _recortada;
+  return _marca;
 }
 
 /**
  * Ícone quadrado com a marca centrada.
  *
- * `ocupacao` é a fracção do lado que a marca pode ocupar **depois** do recorte.
- * 0,80 serve para ícones de ecrã (iOS/PWA); 0,60 é o limite seguro do ícone
- * adaptativo do Android, onde o sistema recorta a 66% com a máscara que quiser.
+ * `ocupacao` é a fracção do lado que a marca pode ocupar. 0,80 serve para
+ * ícones de ecrã (iOS/PWA); 0,58 é o limite seguro do ícone adaptativo do
+ * Android, onde o sistema recorta a 66% com a máscara que quiser.
  */
 export async function icone(lado, ocupacao, { saida, fundo = FUNDO } = {}) {
   const m = await marca();
@@ -73,8 +62,8 @@ export async function icone(lado, ocupacao, { saida, fundo = FUNDO } = {}) {
   return imagem.png().toBuffer();
 }
 
-/** Ecrã de arranque: fundo liso com a marca pequena ao centro. */
-export async function arranque(largura, altura, saida, fraccao = 0.34) {
+/** Ecrã de arranque: fundo liso com a marca ao centro. */
+export async function arranque(largura, altura, saida, fraccao = 0.52) {
   const m = await marca();
   const alvo = Math.round(largura * fraccao);
   const marcaRedim = await sharp(m).resize(alvo, alvo, { fit: "inside" }).toBuffer();
