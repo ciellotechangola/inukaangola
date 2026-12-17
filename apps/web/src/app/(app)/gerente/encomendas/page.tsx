@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import {
@@ -89,8 +89,9 @@ export default function ManagerOrdersPage() {
   const [transportadora, setTransportadora] = useState("");
   const [embarque, setEmbarque] = useState("");
   const [notaInterna, setNotaInterna] = useState("");
-  const [novoEstado, setNovoEstado] = useState("");
   const [aTrabalhar, setATrabalhar] = useState(false);
+  const [erroEstado, setErroEstado] = useState<{ id: string; msg: string } | null>(null);
+  const abertoRef = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = createClientBrowser();
@@ -152,12 +153,59 @@ export default function ManagerOrdersPage() {
   }, [load]);
 
   useEffect(() => {
+    abertoRef.current = aberto;
+  }, [aberto]);
+
+  // Tempo real: qualquer mudança de estado (outro gestor, loja, cliente a
+  // cancelar, confirmação de recebimento) aparece sem recarregar a página.
+  useEffect(() => {
+    const supabase = createClientBrowser();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const canal = supabase
+      .channel("gestao-encomendas-tempo-real")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        () => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            void load();
+            const id = abertoRef.current;
+            if (id) {
+              void supabase
+                .from("order_status_history")
+                .select("id, status, previous_status, notes, detalhe, publico, created_at, changed_by")
+                .eq("order_id", id)
+                .order("created_at", { ascending: true })
+                .then(({ data }) => setHistorico((data ?? []) as HistoricoEncomenda[]));
+            }
+          }, 300);
+        }
+      )
+      .subscribe();
+    return () => {
+      if (timer) clearTimeout(timer);
+      void supabase.removeChannel(canal);
+    };
+  }, [load]);
+
+  useEffect(() => {
     // O cartão de pagamento dentro da conversa leva o tipo da conta aqui
     // (`?tipo=revendedor`), para a gestão abrir a lista já filtrada.
     void Promise.resolve().then(() => {
       const tipo = new URLSearchParams(window.location.search).get("tipo");
       if (tipo === "cliente" || tipo === "revendedor") setTipoFiltro(tipo);
     });
+  }, []);
+
+  const carregarHistorico = useCallback(async (orderId: string) => {
+    const supabase = createClientBrowser();
+    const { data } = await supabase
+      .from("order_status_history")
+      .select("id, status, previous_status, notes, detalhe, publico, created_at, changed_by")
+      .eq("order_id", orderId)
+      .order("created_at", { ascending: true });
+    setHistorico((data ?? []) as HistoricoEncomenda[]);
   }, []);
 
   const abrirEncomenda = useCallback(async (order: OrderRow) => {
@@ -167,20 +215,18 @@ export default function ManagerOrdersPage() {
     setTransportadora(order.shipping_carrier ?? "");
     setEmbarque(order.shipping_reference ?? "");
     setNotaInterna(order.internal_notes ?? "");
-    setNovoEstado(normalizarEstado(order.status, modalidadeDe(order.delivery_method)));
-    const supabase = createClientBrowser();
-    const { data } = await supabase
-      .from("order_status_history")
-      .select("id, status, previous_status, notes, detalhe, publico, created_at, changed_by")
-      .eq("order_id", order.id)
-      .order("created_at", { ascending: true });
-    setHistorico((data ?? []) as HistoricoEncomenda[]);
-  }, []);
+    await carregarHistorico(order.id);
+  }, [carregarHistorico]);
 
   async function changeStatus(order: OrderRow, status: OrderStatus) {
+    if (aTrabalhar || status === order.status) return;
     setError("");
     setNotice("");
+    setErroEstado(null);
     setATrabalhar(true);
+    // Actualização optimista: o selo, a barra de passos e o filtro mudam no
+    // instante em que o gestor escolhe o estado; a base confirma (ou reverte).
+    setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status } : o)));
     try {
       await updateOrderStatus(order.id, status, undefined, {
         carrier: transportadora || null,
@@ -191,9 +237,11 @@ export default function ManagerOrdersPage() {
         `Estado de ${order.tracking_code ?? order.reference} actualizado para «${ROTULO(status)}».`
       );
       await load();
-      await abrirEncomenda({ ...order, status });
+      await carregarHistorico(order.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível atualizar.");
+      const msg = e instanceof Error ? e.message : "Não foi possível actualizar o estado.";
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: order.status } : o)));
+      setErroEstado({ id: order.id, msg });
     } finally {
       setATrabalhar(false);
     }
@@ -214,7 +262,7 @@ export default function ManagerOrdersPage() {
         `Taxa de ${formatCurrency(Number(r.delivery_fee))} confirmada. Total: ${formatCurrency(Number(r.total))}. O cliente foi notificado.`
       );
       await load();
-      await abrirEncomenda(order);
+      await carregarHistorico(order.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível confirmar a taxa.");
     } finally {
@@ -481,11 +529,17 @@ export default function ManagerOrdersPage() {
                       ) : (
                         <div className="flex flex-wrap items-end gap-3">
                           <label className="text-[11px] text-[#8A8A8A]">
-                            Novo estado
+                            Mudar estado (aplica de imediato)
                             <select
-                              value={novoEstado}
-                              onChange={(e) => setNovoEstado(e.target.value)}
-                              className="mt-1 block min-w-60 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                              value={estadoActual}
+                              onChange={(e) => {
+                                const valor = e.target.value;
+                                if (valor && valor !== estadoActual) {
+                                  void changeStatus(order, valor as OrderStatus);
+                                }
+                              }}
+                              disabled={aTrabalhar}
+                              className="mt-1 block min-w-60 rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
                             >
                               {estados.opcoes.map((op) => (
                                 <option
@@ -499,14 +553,15 @@ export default function ManagerOrdersPage() {
                               ))}
                             </select>
                           </label>
-                          <button
-                            onClick={() => void changeStatus(order, novoEstado as OrderStatus)}
-                            disabled={aTrabalhar || !novoEstado || novoEstado === estadoActual}
-                            className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
-                          >
-                            Actualizar estado
-                          </button>
+                          {aTrabalhar && (
+                            <span className="pb-2 text-[11px] text-[#B9A15A]">A actualizar…</span>
+                          )}
                         </div>
+                      )}
+                      {erroEstado?.id === order.id && (
+                        <p className="mt-2 rounded-lg border border-[#5A2626] bg-[#2A1010]/60 px-3 py-2 text-[11px] text-[#F87171]">
+                          {erroEstado.msg}
+                        </p>
                       )}
                       <p className="mt-2 text-[11px] text-[#525252]">
                         Fluxo da {modalidade === "delivery" ? "entrega ao cliente" : "retirada na loja"}:{" "}

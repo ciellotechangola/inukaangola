@@ -110,15 +110,43 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
     void Promise.resolve().then(load);
   }, [load]);
 
+  // Tempo real: o estado muda na base (gestão, cliente, outro posto) e a
+  // lista da loja actualiza-se sozinha.
+  useEffect(() => {
+    const supabase = createClientBrowser();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const canal = supabase
+      .channel("loja-encomendas-tempo-real")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        () => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => void load(), 300);
+        }
+      )
+      .subscribe();
+    return () => {
+      if (timer) clearTimeout(timer);
+      void supabase.removeChannel(canal);
+    };
+  }, [load]);
+
   async function mudar(id: string, status: OrderStatus) {
+    if (aTrabalhar) return;
+    const anterior = orders.find((o) => o.id === id)?.status;
+    if (!anterior || anterior === status) return;
     setErro("");
     setAviso("");
     setATrabalhar(true);
+    // Optimista: o selo muda já; se a base recusar, volta atrás e mostra o erro.
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
     try {
       await updateOrderStatus(id, status);
       setAviso(`Estado actualizado para «${ROTULO_ESTADO[status] ?? status}».`);
       await load();
     } catch (e) {
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: anterior } : o)));
       setErro(e instanceof Error ? e.message : "Não foi possível actualizar.");
     } finally {
       setATrabalhar(false);
@@ -183,7 +211,6 @@ function LinhaLoja({
 }) {
   const modalidade = modalidadeDe(o.delivery_method);
   const estado = estadoDe(o);
-  const [novoEstado, setNovoEstado] = useState(estado);
   const { opcoes, bloqueio } = opcoesEstadoEncomenda({
     status: o.status,
     delivery_method: o.delivery_method,
@@ -230,9 +257,13 @@ function LinhaLoja({
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <select
-              value={novoEstado}
-              onChange={(e) => setNovoEstado(e.target.value)}
-              className="rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+              value={estado}
+              onChange={(e) => {
+                const valor = e.target.value;
+                if (valor && valor !== estado) void mudar(o.id, valor as OrderStatus);
+              }}
+              disabled={aTrabalhar}
+              className="rounded-lg border border-[#404040] bg-[#111111] px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:opacity-50"
             >
               {opcoes.map((op) => (
                 <option key={op.valor} value={op.valor} disabled={!op.permitido && !op.actual}>
@@ -241,13 +272,7 @@ function LinhaLoja({
                 </option>
               ))}
             </select>
-            <button
-              onClick={() => void mudar(o.id, novoEstado as OrderStatus)}
-              disabled={aTrabalhar || !novoEstado || novoEstado === estado}
-              className="rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-40"
-            >
-              Actualizar
-            </button>
+            {aTrabalhar && <span className="text-[10.5px] text-[#B9A15A]">A actualizar…</span>}
           </div>
         )}
         {bloqueio && (
