@@ -68,6 +68,7 @@ const PARTES = [
   { ficheiro: "migrations/0051_central_de_pedidos_rls_e_contagens.sql", titulo: "CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS" },
   { ficheiro: "migrations/0052_fluxo_unico_de_pedidos.sql", titulo: "FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO" },
   { ficheiro: "migrations/0053_estados_funcionais_do_pedido.sql", titulo: "TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)" },
+  { ficheiro: "migrations/0054_resposta_ao_solicitante.sql", titulo: "RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO" },
 ];
 
 const cabecalho = `-- =============================================================================

@@ -248,6 +248,18 @@ check("F4. conclusão não é bloqueada pela confirmação", concluir.ok?.change
 const recConcluido = await um(`SELECT status::text, receipt_confirmed_at FROM public.orders WHERE id='${rec.ok.order_id}'`);
 check("F4. estado concluído com recebimento registado", recConcluido.status === "completed" && !!recConcluido.receipt_confirmed_at);
 
+/* ============================================ G. RESPOSTA SEM MUDAR DE ESTADO */
+console.log("\n--- G. resposta ao solicitante sem mudar de estado (0054) ---");
+const resp = await rpc(CLI, `SELECT public.place_order('${j([{ product_id: PROD, quantity: 1 }])}'::jsonb, 'pickup') AS r`);
+const nota = await rpc(GEST, `SELECT public.update_order_status('${resp.ok.order_id}', 'pending'::public.order_status, 'A sua encomenda segue amanhã.') AS r`);
+check("G1. resposta com o mesmo estado não muda o estado", nota.ok?.changed === false && nota.ok?.nota_guardada === true && (await estadoDe(resp.ok.order_id)) === "pending", JSON.stringify(nota.ok ?? nota.erro));
+const histNota = await um(`SELECT count(*)::int n FROM public.order_status_history WHERE order_id='${resp.ok.order_id}' AND detalhe->>'tipo'='resposta' AND notes='A sua encomenda segue amanhã.'`);
+check("G2. resposta fica no histórico", Number(histNota.n) === 1, JSON.stringify(histNota));
+const notifNota = await um(`SELECT count(*)::int n FROM public.notifications WHERE user_id='${CLI}' AND title='Resposta da gestão INUKA'`);
+check("G2. cliente é notificado da resposta", Number(notifNota.n) >= 1, JSON.stringify(notifNota));
+const notaCliente = await rpc(CLI, `SELECT public.update_order_status('${resp.ok.order_id}', 'pending'::public.order_status, 'nota do cliente') AS r`);
+check("G3. cliente não grava notas", notaCliente.codigo === "42501", notaCliente.erro);
+
 console.log(`\n${failures === 0 ? "TUDO PASSOU" : failures + " FALHAS"}`);
 await db.close();
 process.exit(failures === 0 ? 0 : 1);

@@ -27,11 +27,11 @@ npm run setup:sql     # concatena migrations/ em SETUP_COMPLETO.sql e gera setup
 
 O SQL Editor recusa o ficheiro único por ser demasiado grande. Use
 `supabase/setup/parte-01.sql` … `parte-05.sql`, **por ordem**, sem cortar a
-meio. A última parte cobre as migrações 0048 a 0053: logística
+meio. A última parte cobre as migrações 0048 a 0054: logística
 nacional, pagamentos/excepções provinciais, o checkout partilhado com os
 revendedores, a Central de Pedidos (contagens reais + RLS de
-`sequencias_rastreio`), o fluxo único de estados da encomenda e o avanço
-para qualquer estado funcional do fluxo. Sem ela, `/revenda/checkout`, `/revenda/encomendas` e
+`sequencias_rastreio`), o fluxo único de estados da encomenda, o avanço
+para qualquer estado funcional do fluxo e a resposta ao solicitante sem mudar de estado. Sem ela, `/revenda/checkout`, `/revenda/encomendas` e
 os filtros CLIENTE/REVENDEDOR do painel de gestão não encontram as colunas
 novas.
 
@@ -44,6 +44,7 @@ individuais idênticos às migrações:
 | `PATCH_CENTRAL_PEDIDOS.sql` | 0051 | Política de leitura de `sequencias_rastreio` (só o dono) e `central_resumo()` com contagens exactas |
 | `PATCH_FLUXO_UNICO_PEDIDOS.sql` | 0052 | Fluxo único `pending → confirmed → preparing → (ready_pickup \| in_delivery) → delivered → completed`, normalização dos estados antigos com histórico, `update_order_status` reescrito e `confirmar_recebimento_encomenda()` |
 | `PATCH_ESTADOS_FUNCIONAIS.sql` | 0053 | `update_order_status` aceita qualquer estado à frente no fluxo da modalidade (com salto de passos), mantendo proibidas regressões, estados da outra modalidade, estados antigos e cancelamento depois de expedido; `confirmar_recebimento_encomenda()` passa a valer a partir de «Entregue» |
+| `PATCH_RESPOSTA_SOLICITANTE.sql` | 0054 | `update_order_status` com o mesmo estado + nota grava a resposta da gestão no histórico, notifica o cliente e audita; `revendedor_pedidos` na publicação `supabase_realtime` |
 
 ## Depois de executar
 

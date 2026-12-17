@@ -72,6 +72,7 @@
 --    PARTE 51  CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
 --    PARTE 52  FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
 --    PARTE 53  TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
+--    PARTE 54  RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -79,7 +80,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 53 — ESQUEMA
+-- ##  PARTE 1 de 54 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -900,7 +901,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 53 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 54 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1707,7 +1708,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 53 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 54 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3146,7 +3147,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 53 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 54 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3955,7 +3956,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 53 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 54 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5906,7 +5907,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 53 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 54 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7321,7 +7322,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 53 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 54 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8404,7 +8405,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 53 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 54 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -9044,7 +9045,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 53 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 54 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9415,7 +9416,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 53 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 54 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9721,7 +9722,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 53 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 54 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10056,7 +10057,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 53 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 54 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10108,7 +10109,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 53 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 54 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11165,7 +11166,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 53 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 54 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11446,7 +11447,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 53 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 54 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12882,7 +12883,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 53 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 54 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13127,7 +13128,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 53 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 54 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13554,7 +13555,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 53 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 54 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13958,7 +13959,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 53 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 54 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14272,7 +14273,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 53 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 54 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14658,7 +14659,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 53 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 54 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15841,7 +15842,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 53 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 54 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -16054,7 +16055,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 53 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 54 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16596,7 +16597,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 53 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 54 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17626,7 +17627,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 53 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 54 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18754,7 +18755,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 53 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 54 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19592,7 +19593,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 53 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 54 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19699,7 +19700,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 53 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 54 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19792,7 +19793,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 53 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 54 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20182,7 +20183,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 53 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 54 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20428,7 +20429,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 53 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 54 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21030,7 +21031,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 53 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 54 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21550,7 +21551,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 53 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 54 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -22028,7 +22029,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 53 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 54 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22682,7 +22683,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 53 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 54 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23278,7 +23279,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 53 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 54 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23786,7 +23787,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 53 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 54 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23877,7 +23878,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 53 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 54 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24834,7 +24835,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 53 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 54 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25177,7 +25178,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 53 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 54 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25470,7 +25471,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 41 de 53 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ##  PARTE 41 de 54 — PREÇO EDITÁVEL POR QUEM VENDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -25730,7 +25731,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 42 de 53 — VALIDAÇÃO DA VENDA PELA GESTÃO
+-- ##  PARTE 42 de 54 — VALIDAÇÃO DA VENDA PELA GESTÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -29002,7 +29003,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 43 de 53 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
+-- ##  PARTE 43 de 54 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -30704,7 +30705,7 @@ GRANT EXECUTE ON FUNCTION public.definir_taxa_venda(uuid, numeric, text)  TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 44 de 53 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- ##  PARTE 44 de 54 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -32811,7 +32812,7 @@ GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 45 de 53 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
+-- ##  PARTE 45 de 54 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -32916,7 +32917,7 @@ COMMENT ON FUNCTION public.diagnostico_rls() IS
 
 
 -- ###########################################################################
--- ##  PARTE 46 de 53 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
+-- ##  PARTE 46 de 54 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -33778,7 +33779,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 47 de 53 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
+-- ##  PARTE 47 de 54 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -35045,7 +35046,7 @@ GRANT EXECUTE ON FUNCTION public.historico_gestor_provincial(uuid) TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 48 de 53 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
+-- ##  PARTE 48 de 54 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -35835,7 +35836,7 @@ CREATE POLICY order_status_history_insert ON public.order_status_history
 
 
 -- ###########################################################################
--- ##  PARTE 49 de 53 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
+-- ##  PARTE 49 de 54 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -36977,7 +36978,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_total_encomenda(uuid) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 50 de 53 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
+-- ##  PARTE 50 de 54 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -37388,7 +37389,7 @@ GRANT EXECUTE ON FUNCTION public.autorizar_pagamento_combinado(
 
 
 -- ###########################################################################
--- ##  PARTE 51 de 53 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
+-- ##  PARTE 51 de 54 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -37608,7 +37609,7 @@ CREATE INDEX IF NOT EXISTS idx_reseller_applications_status_created
 
 
 -- ###########################################################################
--- ##  PARTE 52 de 53 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
+-- ##  PARTE 52 de 54 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38038,7 +38039,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 53 de 53 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
+-- ##  PARTE 53 de 54 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -38494,3 +38495,358 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authenticated;
+
+
+-- ###########################################################################
+-- ##  PARTE 54 de 54 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
+-- ###########################################################################
+
+-- =============================================================================
+--  0054 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO
+-- =============================================================================
+--  PORQUÊ
+--  Na Central de Pedidos a gestão escreve uma «Resposta ao solicitante» e
+--  carrega em «Responder». Se o estado já tiver sido aplicado (o dropdown
+--  aplica de imediato, 0053), `update_order_status` devolvia cedo por o
+--  estado ser igual ao actual — e a resposta era perdida em silêncio.
+--
+--  AGORA
+--  Chamar `update_order_status` com o MESMO estado e uma nota da gestão
+--  grava a nota no histórico (`detalhe.tipo = 'resposta'`), notifica o
+--  cliente («Resposta da gestão INUKA») e audita — sem alterar o estado.
+--  Devolve `changed: false, nota_guardada: true`.
+--  Cliente nunca escreve notas por esta via; o resto da máquina de estados
+--  é exactamente a da 0053.
+--
+--  REALTIME
+--  `revendedor_pedidos` passa a estar na publicação `supabase_realtime` para
+--  a Central de Pedidos se actualizar sozinha nos pedidos de grosso.
+--
+--  Idempotente: pode voltar a correr. Nada se apaga.
+-- =============================================================================
+
+DROP TRIGGER IF EXISTS trg_on_order_status_change ON public.orders;
+
+CREATE OR REPLACE FUNCTION public.update_order_status(
+  p_order_id          uuid,
+  p_status            public.order_status,
+  p_notes             text DEFAULT NULL,
+  p_carrier           text DEFAULT NULL,
+  p_shipping_reference text DEFAULT NULL,
+  p_internal_notes    text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_order            public.orders;
+  v_item             record;
+  v_alvo             record;
+  v_sou_cliente      boolean;
+  v_from             text;
+  v_to               text;
+  v_fluxo            text[];
+  v_rank_from        integer;
+  v_rank_to          integer;
+  v_rank_entrega     integer;
+  v_atravessa_entrega boolean;
+  v_salto            boolean;
+  v_nota             text;
+  v_detalhe          jsonb;
+  v_rotulo           text;
+  v_titulo           text;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'É necessário iniciar sessão' USING ERRCODE = '28000';
+  END IF;
+
+  SELECT * INTO v_order FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Encomenda inexistente' USING ERRCODE = '22023';
+  END IF;
+
+  v_from := v_order.status::text;
+  v_to   := p_status::text;
+
+  v_sou_cliente := COALESCE(v_order.customer_id = auth.uid(), false)
+                   AND NOT public.is_manager()
+                   AND NOT public.is_store_seller()
+                   AND NOT COALESCE(v_order.seller_id = auth.uid(), false);
+
+  -- ------------------------------------------------------- autorização
+  IF v_sou_cliente THEN
+    -- O cliente acompanha e pode cancelar cedo; não conduz a logística.
+    -- A confirmação de recebimento é à parte (`confirmar_recebimento_encomenda`).
+    IF v_to <> 'cancelled' THEN
+      RAISE EXCEPTION
+        'O estado da encomenda é controlado pela gestão INUKA. Use «Confirmo que recebi» quando a encomenda estiver entregue.'
+        USING ERRCODE = '42501';
+    END IF;
+    IF v_from NOT IN ('pending', 'confirmed', 'preparing', 'ready_pickup') THEN
+      RAISE EXCEPTION 'Esta encomenda já não pode ser cancelada pelo cliente'
+        USING ERRCODE = '42501';
+    END IF;
+    -- Campos internos nunca são escritos pelo cliente, mesmo que os envie.
+    p_carrier := NULL;
+    p_shipping_reference := NULL;
+    p_internal_notes := NULL;
+  ELSE
+    IF NOT (
+      public.is_manager()
+      OR (public.is_store_seller() AND v_order.loja_id = public.minha_loja())
+      OR v_order.seller_id = auth.uid()
+    ) THEN
+      RAISE EXCEPTION 'Sem permissão para alterar esta encomenda' USING ERRCODE = '42501';
+    END IF;
+    IF v_order.provincia_id IS NOT NULL AND NOT public.can_see_province(v_order.provincia_id) THEN
+      RAISE EXCEPTION 'Encomenda de outra província' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  -- Mesmo estado: não é transição. Serve para a gestão enviar uma resposta
+  -- ao solicitante (nota no histórico + notificação ao cliente) sem mexer no
+  -- estado logístico. O cliente nunca escreve notas por aqui.
+  IF v_from = v_to THEN
+    v_nota := NULLIF(btrim(p_notes), '');
+    IF NOT v_sou_cliente AND v_nota IS NOT NULL THEN
+      INSERT INTO public.order_status_history
+        (order_id, status, previous_status, changed_by, notes, detalhe, publico)
+      VALUES
+        (v_order.id, v_order.status, v_order.status, auth.uid(), v_nota,
+         jsonb_build_object('tipo', 'resposta', 'modalidade', v_order.delivery_method), true);
+
+      PERFORM public.auditar_encomenda(
+        v_order.id, 'encomenda.resposta',
+        jsonb_build_object('status', v_from),
+        jsonb_build_object('resposta', v_nota));
+
+      PERFORM public.notificar_encomenda(
+        v_order.id, 'Resposta da gestão INUKA', v_nota);
+
+      RETURN jsonb_build_object(
+        'order_id', v_order.id, 'status', v_order.status,
+        'changed', false, 'nota_guardada', true);
+    END IF;
+    RETURN jsonb_build_object('order_id', v_order.id, 'status', v_order.status, 'changed', false);
+  END IF;
+
+  IF v_from IN ('completed', 'cancelled') THEN
+    RAISE EXCEPTION 'Encomenda já fechada não pode ser alterada' USING ERRCODE = '22023';
+  END IF;
+
+  -- Estados que deixaram de existir no fluxo único.
+  IF v_to IN ('picked_up', 'shipped', 'in_transit', 'arrived') THEN
+    RAISE EXCEPTION 'O estado «%» foi descontinuado. Use «Em entrega» ou «Entregue».', v_to
+      USING ERRCODE = '22023';
+  END IF;
+
+  -- ------------------------------------------------------- dois fluxos
+  IF v_order.delivery_method = 'pickup' THEN
+    IF v_to = 'in_delivery' THEN
+      RAISE EXCEPTION 'A retirada na loja não usa o estado «Em entrega».' USING ERRCODE = '22023';
+    END IF;
+    v_fluxo := ARRAY[
+      'pending', 'confirmed', 'preparing', 'ready_pickup', 'delivered', 'completed'
+    ];
+  ELSE
+    IF v_to = 'ready_pickup' THEN
+      RAISE EXCEPTION 'A entrega ao cliente não usa o estado «Pronto para retirada».'
+        USING ERRCODE = '22023';
+    END IF;
+    v_fluxo := ARRAY[
+      'pending', 'confirmed', 'preparing', 'in_delivery', 'delivered', 'completed'
+    ];
+  END IF;
+
+  v_rank_entrega := array_position(v_fluxo, 'delivered');
+  v_atravessa_entrega := false;
+  v_salto := false;
+
+  IF v_to = 'cancelled' THEN
+    -- Cancelar só antes de sair para entrega/levantamento.
+    IF v_from NOT IN ('pending', 'confirmed', 'preparing', 'ready_pickup') THEN
+      RAISE EXCEPTION 'A encomenda já saiu e não pode ser cancelada' USING ERRCODE = '22023';
+    END IF;
+  ELSE
+    v_rank_from := array_position(v_fluxo, v_from);
+    v_rank_to   := array_position(v_fluxo, v_to);
+
+    IF v_rank_from IS NULL OR v_rank_to IS NULL OR v_rank_to <= v_rank_from THEN
+      RAISE EXCEPTION 'Transição de estado inválida: % → %', v_from, v_to
+        USING ERRCODE = '22023';
+    END IF;
+
+    -- Nunca se sai para entrega sem saber quanto custa o transporte.
+    IF v_order.delivery_method = 'delivery'
+       AND v_order.delivery_fee_pendente
+       AND v_to IN ('in_delivery', 'delivered', 'completed') THEN
+      RAISE EXCEPTION 'Defina e confirme a taxa de entrega antes de expedir a encomenda'
+        USING ERRCODE = '22023';
+    END IF;
+
+    v_atravessa_entrega := v_rank_to >= v_rank_entrega AND v_rank_from < v_rank_entrega;
+    v_salto := v_rank_to > v_rank_from + 1;
+  END IF;
+
+  -- ------------------------------------------------------- stock
+  -- A saída de stock acontece uma só vez: ao cruzar «Entregue» (quer o
+  -- destino seja Entregue, quer seja um salto directo a Concluído).
+  IF v_atravessa_entrega THEN
+    FOR v_item IN
+      SELECT oi.product_id, oi.quantity FROM public.order_items oi WHERE oi.order_id = v_order.id
+    LOOP
+      FOR v_alvo IN
+        SELECT DISTINCT prov FROM unnest(ARRAY[v_order.provincia_id, NULL::uuid]) AS prov
+      LOOP
+        UPDATE public.inventory i
+           SET quantity = GREATEST(i.quantity - v_item.quantity, 0),
+               reserved_quantity = GREATEST(i.reserved_quantity - v_item.quantity, 0),
+               updated_at = now()
+         WHERE i.product_id = v_item.product_id
+           AND i.provincia_id IS NOT DISTINCT FROM v_alvo.prov;
+        IF FOUND THEN
+          INSERT INTO public.inventory_movements (
+            product_id, provincia_id, type, quantity, previous_quantity,
+            new_quantity, reference, notes, created_by
+          )
+          SELECT v_item.product_id, i.provincia_id, 'out', v_item.quantity,
+                 i.quantity + v_item.quantity, i.quantity, v_order.reference,
+                 'Encomenda entregue', auth.uid()
+            FROM public.inventory i
+           WHERE i.product_id = v_item.product_id
+             AND i.provincia_id IS NOT DISTINCT FROM v_alvo.prov;
+          EXIT;
+        END IF;
+      END LOOP;
+    END LOOP;
+  ELSIF v_to = 'cancelled' THEN
+    FOR v_item IN
+      SELECT oi.product_id, oi.quantity FROM public.order_items oi WHERE oi.order_id = v_order.id
+    LOOP
+      FOR v_alvo IN
+        SELECT DISTINCT prov FROM unnest(ARRAY[v_order.provincia_id, NULL::uuid]) AS prov
+      LOOP
+        UPDATE public.inventory i
+           SET reserved_quantity = GREATEST(i.reserved_quantity - v_item.quantity, 0),
+               updated_at = now()
+         WHERE i.product_id = v_item.product_id
+           AND i.provincia_id IS NOT DISTINCT FROM v_alvo.prov;
+        IF FOUND THEN EXIT; END IF;
+      END LOOP;
+    END LOOP;
+  END IF;
+
+  -- ------------------------------------------------------- gravação
+  UPDATE public.orders o
+     SET status = p_status,
+         notes = COALESCE(p_notes, o.notes),
+         shipping_carrier = COALESCE(NULLIF(btrim(p_carrier), ''), o.shipping_carrier),
+         shipping_reference = COALESCE(NULLIF(btrim(p_shipping_reference), ''), o.shipping_reference),
+         internal_notes = CASE WHEN v_sou_cliente THEN o.internal_notes
+                               ELSE COALESCE(NULLIF(btrim(p_internal_notes), ''), o.internal_notes) END,
+         payment_status = CASE WHEN v_atravessa_entrega
+                               THEN 'paid'::public.payment_status ELSE o.payment_status END,
+         delivered_at = CASE WHEN v_atravessa_entrega
+                             THEN COALESCE(o.delivered_at, now()) ELSE o.delivered_at END,
+         delivered_by = CASE WHEN v_atravessa_entrega
+                             THEN COALESCE(o.delivered_by, auth.uid()) ELSE o.delivered_by END,
+         completed_at = CASE WHEN v_to = 'completed' THEN now() ELSE o.completed_at END,
+         updated_at = now()
+   WHERE o.id = v_order.id;
+
+  v_rotulo := CASE v_to
+    WHEN 'confirmed'    THEN 'Confirmado'
+    WHEN 'preparing'    THEN 'Em preparação'
+    WHEN 'ready_pickup' THEN 'Pronto para retirada'
+    WHEN 'in_delivery'  THEN 'Em entrega'
+    WHEN 'delivered'    THEN 'Entregue'
+    WHEN 'completed'    THEN 'Concluído'
+    WHEN 'cancelled'    THEN 'Cancelado'
+    ELSE initcap(replace(v_to, '_', ' '))
+  END;
+
+  v_nota := NULLIF(btrim(p_notes), '');
+  v_detalhe := jsonb_build_object(
+    'modalidade', v_order.delivery_method,
+    'tracking_code', v_order.tracking_code,
+    'pelo_cliente', v_sou_cliente,
+    'salto', v_salto
+  );
+  IF NOT v_sou_cliente AND COALESCE(btrim(p_carrier), '') <> '' THEN
+    v_detalhe := v_detalhe || jsonb_build_object('transportadora', btrim(p_carrier));
+  END IF;
+  IF NOT v_sou_cliente AND COALESCE(btrim(p_shipping_reference), '') <> '' THEN
+    v_detalhe := v_detalhe || jsonb_build_object('referencia_embarque', btrim(p_shipping_reference));
+  END IF;
+
+  INSERT INTO public.order_status_history
+    (order_id, status, previous_status, changed_by, notes, detalhe, publico)
+  VALUES
+    (v_order.id, p_status, v_order.status, auth.uid(), v_nota, v_detalhe, true);
+
+  IF NOT v_sou_cliente AND COALESCE(btrim(p_internal_notes), '') <> '' THEN
+    INSERT INTO public.order_status_history
+      (order_id, status, previous_status, changed_by, notes, detalhe, publico)
+    VALUES
+      (v_order.id, p_status, v_order.status, auth.uid(), btrim(p_internal_notes),
+       jsonb_build_object('interno', true), false);
+  END IF;
+
+  IF NOT v_sou_cliente THEN
+    PERFORM public.auditar_encomenda(
+      v_order.id, 'encomenda.estado',
+      jsonb_build_object('status', v_from, 'transportadora', v_order.shipping_carrier,
+                         'embarque', v_order.shipping_reference),
+      jsonb_build_object('status', v_to, 'transportadora', p_carrier,
+                         'embarque', p_shipping_reference, 'nota_interna', p_internal_notes,
+                         'salto', v_salto));
+  END IF;
+
+  v_titulo := CASE v_to
+    WHEN 'confirmed'    THEN 'Encomenda confirmada'
+    WHEN 'preparing'    THEN 'Encomenda em preparação'
+    WHEN 'ready_pickup' THEN 'Pronto para retirada'
+    WHEN 'in_delivery'  THEN 'Encomenda em entrega'
+    WHEN 'delivered'    THEN 'Encomenda entregue'
+    WHEN 'completed'    THEN 'Encomenda concluída'
+    WHEN 'cancelled'    THEN 'Encomenda cancelada'
+    ELSE 'Encomenda actualizada'
+  END;
+
+  PERFORM public.notificar_encomenda(
+    v_order.id,
+    v_titulo,
+    format('A encomenda %s está agora em «%s».',
+           COALESCE(v_order.tracking_code, v_order.reference), v_rotulo));
+
+  RETURN jsonb_build_object(
+    'order_id', v_order.id, 'reference', v_order.reference,
+    'tracking_code', v_order.tracking_code,
+    'status', p_status, 'rotulo', v_rotulo,
+    'changed', true, 'pelo_cliente', v_sou_cliente,
+    'salto', v_salto);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.update_order_status(
+  uuid, public.order_status, text, text, text, text) TO authenticated;
+
+-- ------------------------------------------- 2. TEMPO REAL DOS PEDIDOS DE GROSSO
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_publication_tables
+        WHERE pubname = 'supabase_realtime'
+          AND schemaname = 'public'
+          AND tablename = 'revendedor_pedidos'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.revendedor_pedidos;
+  END IF;
+EXCEPTION WHEN OTHERS THEN
+  -- Sem permissão ou sem publicação: o tempo real fica só nas encomendas.
+  NULL;
+END;
+$$;

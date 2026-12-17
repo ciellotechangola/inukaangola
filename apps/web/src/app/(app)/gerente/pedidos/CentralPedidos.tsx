@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -96,8 +96,38 @@ function telHref(telefone: string): string {
  * mensageiro para as conversas.
  */
 export default function CentralPedidos({ central }: { central: Central }) {
+  const router = useRouter();
   const [tipo, setTipo] = useState<TipoCentral>("produtos");
   const [aberto, setAberto] = useState<string | null>(null);
+
+  // Tempo real: quando o estado de uma encomenda ou de um pedido de grosso
+  // muda (aqui, noutro painel, pela loja ou pelo cliente) a Central recarrega
+  // os dados do servidor sem precisar de refrescar a página.
+  useEffect(() => {
+    const supabase = createClientBrowser();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const agendar = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => router.refresh(), 300);
+    };
+    const canal = supabase
+      .channel("central-pedidos-tempo-real")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        agendar
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "revendedor_pedidos" },
+        agendar
+      )
+      .subscribe();
+    return () => {
+      if (timer) clearTimeout(timer);
+      void supabase.removeChannel(canal);
+    };
+  }, [router]);
 
   // Os números vêm da base (0051), não do tamanho da lista. Uma lista tem
   // limite; a central não pode ter um total inventado pelo limite.
@@ -466,7 +496,12 @@ function ItemProduto({
 
 function DetalheProduto({ p }: { p: PedidoProduto }) {
   const router = useRouter();
-  const [estado, setEstado] = useState(p.estado);
+  // Escolha optimista: `selecao.base` é o estado do servidor no momento em
+  // que a mudança foi pedida. Quando o servidor confirma (p.estado passa a
+  // ser o novo) ou outra pessoa muda o estado, o valor do servidor ganha —
+  // não é preciso efeito nenhum a sincronizar.
+  const [selecao, setSelecao] = useState<{ base: string; valor: string } | null>(null);
+  const estado = selecao && selecao.base === p.estado ? selecao.valor : p.estado;
   const [resposta, setResposta] = useState(p.resposta ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
@@ -475,15 +510,46 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
   // Só se oferecem as transições que a base aceita a partir do estado actual
   // (e depois das travas de pagamento/taxa). O estado actual já está no selo.
   const { opcoes, bloqueio } = proximosEstados(p);
-  const escolhido = opcoes.some((o) => o.valor === estado)
-    ? estado
-    : (opcoes[0]?.valor ?? "");
 
+  /**
+   * Muda o estado JÁ, no momento em que é escolhido no dropdown — sem esperar
+   * por um botão. Optimista: o selo muda logo; se a base recusar, volta ao
+   * estado anterior e explica porquê.
+   */
+  async function aplicarEstado(novo: string) {
+    if (ocupado || !novo || novo === estado) return;
+    setErro("");
+    setFeito(false);
+    setSelecao({ base: p.estado, valor: novo });
+    setOcupado(true);
+    try {
+      if (p.origem === "grosso") {
+        const supabase = createClientBrowser();
+        const { error } = await supabase.rpc("responder_pedido_revendedor", {
+          p_pedido: p.id,
+          p_status: novo,
+          p_resposta: null,
+        });
+        if (error) throw new Error(error.message);
+      } else {
+        await updateOrderStatus(p.id, novo as OrderStatus);
+      }
+      setFeito(true);
+      router.refresh();
+    } catch (e) {
+      setSelecao(null);
+      setErro(e instanceof Error ? e.message : "Não foi possível mudar o estado.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  /** Envia a «Resposta ao solicitante» com o estado actual (0054). */
   async function guardar() {
     setErro("");
     setFeito(false);
-    if (!escolhido) {
-      setErro("Não há nenhum estado disponível para esta encomenda.");
+    if (!resposta.trim()) {
+      setErro("Escreva a resposta ao solicitante antes de enviar.");
       return;
     }
     setOcupado(true);
@@ -492,15 +558,14 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
         const supabase = createClientBrowser();
         const { error } = await supabase.rpc("responder_pedido_revendedor", {
           p_pedido: p.id,
-          p_status: escolhido,
-          p_resposta: resposta.trim() || null,
+          p_status: estado,
+          p_resposta: resposta.trim(),
         });
         if (error) throw new Error(error.message);
       } else {
-        // Na encomenda de loja a resposta fica na nota do histórico de estado:
-        // é o único sítio onde `update_order_status` a guarda, e é lá que a
-        // equipa a vai ler.
-        await updateOrderStatus(p.id, escolhido as OrderStatus, resposta.trim() || undefined);
+        // Mesmo estado + nota: a 0054 grava a nota no histórico, notifica o
+        // cliente e não mexe no estado logístico.
+        await updateOrderStatus(p.id, estado as OrderStatus, resposta.trim());
       }
       setFeito(true);
       router.refresh();
@@ -618,32 +683,32 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
 
       <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
         <p className="mb-2 text-[10px] uppercase tracking-wide text-[#6F6F6F]">
-          Estado actual: <span className="text-[#D4D4D4]">{rotuloEstado(p.estado)}</span>
+          Estado actual: <span className="text-[#D4D4D4]">{rotuloEstado(estado)}</span>
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
-              {p.origem === "grosso" ? "Estado" : "Novo estado"}
+              {p.origem === "grosso" ? "Mudar estado" : "Mudar estado (aplica de imediato)"}
             </span>
             <select
-              value={escolhido}
+              value={estado}
               onChange={(e) => {
-                setEstado(e.target.value);
-                setFeito(false);
-                setErro("");
+                const valor = e.target.value;
+                if (valor && valor !== estado) void aplicarEstado(valor);
               }}
-              disabled={opcoes.length === 0}
+              disabled={ocupado}
               className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {opcoes.length === 0 ? (
-                <option value="">Sem transição disponível</option>
-              ) : (
-                opcoes.map((o) => (
-                  <option key={o.valor} value={o.valor}>
-                    {o.rotulo}
-                  </option>
-                ))
+              {!opcoes.some((o) => o.valor === estado) && (
+                <option value={estado} disabled>
+                  {rotuloEstado(estado)} (actual)
+                </option>
               )}
+              {opcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.rotulo}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -666,7 +731,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
           <button
             type="button"
             onClick={guardar}
-            disabled={ocupado || !escolhido}
+            disabled={ocupado || !resposta.trim()}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}

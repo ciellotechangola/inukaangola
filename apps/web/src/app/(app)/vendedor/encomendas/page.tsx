@@ -4,6 +4,7 @@ import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
 import { COR_ESTADO, ROTULO_ESTADO, modalidadeDe, normalizarEstado } from "@/lib/estados-encomenda";
+import AtualizarEmTempoReal from "@/components/encomendas/AtualizarEmTempoReal";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,7 @@ export default async function EncomendasColaboradorPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
+      <AtualizarEmTempoReal canal="vendedor-encomendas" />
       <Link href="/vendedor" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Área de colaborador
       </Link>
