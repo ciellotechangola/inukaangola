@@ -190,7 +190,10 @@ export default function Header() {
       ? [
           { href: "/revenda/catalogo", label: "Catálogo de grosso" },
           { href: "/revenda", label: "Revenda" },
-          { href: "/revenda/pedidos", label: "Pedidos" },
+          // 0050: encomendas reais (checkout, pagamento e rastreio) usam o
+          // mesmo ecrã do cliente. As cotações antigas continuam em «Pedidos».
+          { href: "/revenda/encomendas", label: "Encomendas" },
+          { href: "/revenda/pedidos", label: "Cotações" },
           // O revendedor lê o mesmo Feed Inuka da equipa (0030). Publicar
           // continua a ser só da gestão.
           { href: "/revenda/comunicados", label: "Feed Inuka" },

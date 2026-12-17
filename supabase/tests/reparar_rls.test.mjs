@@ -130,6 +130,11 @@ await q(
    VALUES ($1, $2, $3, 10000, 8000)`,
   [REV_USER, GESTOR, PRODUTO]
 );
+// Sentinela explícita: não depender de auditorias incidentais de gatilhos.
+await q(
+  `INSERT INTO public.audit_logs (user_id, action, entity) VALUES ($1, 'teste', 'teste')`,
+  [GESTOR]
+);
 
 const contar = (tabela) =>
   comoUtilizador(GESTOR, async () =>
@@ -147,6 +152,7 @@ check("vê as notificações", (await contar("notifications")) === 1);
 // que este teste insere, por isso conta-se «vê alguma» e não um número exacto.
 check("vê as conversas", (await contar("conversations")) > 0);
 check("vê os pedidos de desconto", (await contar("discount_requests")) === 1);
+check("vê a auditoria", (await contar("audit_logs")) > 0);
 
 const reais = async () => ({
   pedidos: Number((await q("SELECT count(*)::int n FROM public.revendedor_pedidos"))[0].n),
@@ -157,8 +163,26 @@ const reais = async () => ({
 const antes = await reais();
 
 // ------------------------------------------------------------- 2. o estrago
-console.log("\n2. voltar a executar a 0002 (não pode voltar a esconder nada)");
+console.log("\n2. voltar a executar a 0002 (tem de ser travada)");
+
+// A 0051 pôs uma trava: numa base evoluída, a 0002 recusa-se a correr, porque
+// reporia políticas antigas por cima das actuais. É isso que se testa aqui.
+let travada = null;
+try {
+  await exec(limpar(fs.readFileSync(path.join(root, "migrations/0002_rls.sql"), "utf8")));
+} catch (e) {
+  travada = e.message;
+}
+check(
+  "a 0002 isolada é recusada com explicação",
+  typeof travada === "string" && /já foi evoluída/.test(travada),
+  travada ?? "correu sem travar"
+);
+
+// Com a excepção ligada, a 0002 corre e não pode esconder nada.
+await q("SELECT set_config('inuka.permitir_0002', 'on', false);");
 await exec(limpar(fs.readFileSync(path.join(root, "migrations/0002_rls.sql"), "utf8")));
+await q("SELECT set_config('inuka.permitir_0002', '', false);");
 
 check("o gestor continua a ver o pedido", (await contar("revendedor_pedidos")) === 1);
 check("continua a ver os itens", (await contar("revendedor_pedido_itens")) === 1);

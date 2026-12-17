@@ -152,6 +152,23 @@ export default function PainelRevenda({
         </Link>
 
         <Link
+          href="/revenda/encomendas"
+          className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#D4A017]/10 text-[#D4A017]">
+            <ShoppingCart className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-[#F5F5F5]">As minhas encomendas</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-[#8A8A8A]">
+              O mesmo checkout, pagamento e rastreio nacional do cliente final, com preços de
+              revenda.
+            </span>
+          </span>
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#4A4A4A] transition group-hover:translate-x-0.5 group-hover:text-[#D4A017]" />
+        </Link>
+
+        <Link
           href="/revenda/pedidos"
           className="group flex items-start gap-3 rounded-xl border border-[#262626] bg-[#141414] p-5 transition hover:border-[#D4A017]/50 hover:bg-[#181818]"
         >

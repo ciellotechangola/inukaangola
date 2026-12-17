@@ -2,6 +2,23 @@
 
 import { createClientBrowser } from "./supabase-browser";
 import { BUCKET_ANEXOS, LIMITE_ANEXO } from "./chat-shared";
+import type { FinancialStatus, PaymentPolicy } from "./api";
+
+/** Cartão de pagamento que acompanha a conversa da encomenda (0049). */
+export interface ConversaPagamento {
+  orderId: string;
+  reference: string;
+  trackingCode: string | null;
+  financialStatus: FinancialStatus;
+  paymentPolicy: PaymentPolicy;
+  totalAmount: number;
+  deliveryFee: number;
+  deliveryFeePendente: boolean;
+  clienteNome: string;
+  clienteTelefone: string | null;
+  /** Conta que fez a encomenda — decide para onde leva o cartão (0050). */
+  tipoConta: "cliente" | "revendedor";
+}
 
 export { BUCKET_ANEXOS, LIMITE_ANEXO };
 
@@ -31,6 +48,7 @@ export interface Membro {
   id: string;
   full_name: string;
   role: string;
+  phone?: string | null;
 }
 
 export interface Anexo {
@@ -75,6 +93,8 @@ export interface Conversa {
   pedidoId: string | null;
   pedidoNumero: string | null;
   pedidoTipo: "grosso" | "encomenda" | null;
+  /** Preenchido nas conversas de encomenda depois da migração 0049. */
+  pagamento: ConversaPagamento | null;
 }
 
 type Cliente = ReturnType<typeof createClientBrowser>;
@@ -156,7 +176,7 @@ export async function carregarInbox(
   const idsMembros = [...new Set(conversas.flatMap((c) => c.members.map((m) => m.user_id)))];
   const { data: perfis } = await supabase
     .from("profiles")
-    .select("id, full_name, role")
+    .select("id, full_name, role, phone")
     .in("id", idsMembros);
 
   const porId = new Map<string, Membro>();
@@ -166,6 +186,7 @@ export async function carregarInbox(
   //     «Pedido RV-2026-0001» só no título, que a gestão pode mudar; o número
   //     tem de vir do pedido, não do texto.
   const numeroPorPedido = new Map<string, string>();
+  const pagamentoPorPedido = new Map<string, ConversaPagamento>();
   const idsGrosso = [...new Set(conversas.map((c) => c.pedido_grosso_id).filter(Boolean))] as string[];
   const idsEncomenda = [...new Set(conversas.map((c) => c.order_id).filter(Boolean))] as string[];
 
@@ -181,10 +202,37 @@ export async function carregarInbox(
   if (idsEncomenda.length > 0) {
     const { data } = await supabase
       .from("orders")
-      .select("id, reference")
+      .select(
+        `id, reference, tracking_code, customer_id, financial_status, payment_policy,
+         total_amount, delivery_fee, delivery_fee_pendente`
+      )
       .in("id", idsEncomenda);
-    for (const o of (data ?? []) as { id: string; reference: string }[]) {
+    for (const o of (data ?? []) as {
+      id: string;
+      reference: string;
+      tracking_code: string | null;
+      customer_id: string;
+      financial_status: FinancialStatus;
+      payment_policy: PaymentPolicy;
+      total_amount: number;
+      delivery_fee: number;
+      delivery_fee_pendente: boolean;
+    }[]) {
       numeroPorPedido.set(o.id, o.reference);
+      const cliente = porId.get(o.customer_id);
+      pagamentoPorPedido.set(o.id, {
+        orderId: o.id,
+        reference: o.reference,
+        trackingCode: o.tracking_code,
+        financialStatus: o.financial_status ?? "AGUARDA_PAGAMENTO",
+        paymentPolicy: o.payment_policy ?? "pagamento_antecipado",
+        totalAmount: Number(o.total_amount ?? 0),
+        deliveryFee: Number(o.delivery_fee ?? 0),
+        deliveryFeePendente: o.delivery_fee_pendente === true,
+        clienteNome: cliente?.full_name ?? "Cliente INUKA",
+        clienteTelefone: cliente?.phone ?? null,
+        tipoConta: cliente?.role === "reseller" ? "revendedor" : "cliente",
+      });
     }
   }
 
@@ -242,6 +290,7 @@ export async function carregarInbox(
       pedidoId,
       pedidoNumero: pedidoId ? (numeroPorPedido.get(pedidoId) ?? null) : null,
       pedidoTipo: c.pedido_grosso_id ? "grosso" : c.order_id ? "encomenda" : null,
+      pagamento: c.order_id ? (pagamentoPorPedido.get(c.order_id) ?? null) : null,
     };
   });
 

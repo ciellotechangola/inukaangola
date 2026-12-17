@@ -94,9 +94,27 @@ async function provinciaDoCliente(): Promise<{ slug: string; nome: string } | nu
  * é chamada pelo carrinho a cada visita, e em série cada salto ao Supabase
  * somava meio segundo até o cliente ver a taxa.
  */
-export async function estadoEntrega(): Promise<EstadoEntrega> {
-  const [defs, provincia] = await Promise.all([lerEntrega(), provinciaDoCliente()]);
+export async function estadoEntrega(pProvinciaId?: string | null): Promise<EstadoEntrega> {
+  const [defs, perfil] = await Promise.all([lerEntrega(), provinciaDoCliente()]);
   const gratisNomes = await nomesProvinciasGratis(defs);
+
+  // No checkout o destino é escolhido pelo cliente (0048) e pode ser diferente
+  // da província do perfil. A província enviada pelo browser é só um ID: o slug
+  // e a regra de taxa vêm sempre da base.
+  let provincia = perfil;
+  if (pProvinciaId) {
+    try {
+      const { data } = await supabaseAdmin
+        .from("provincias")
+        .select("slug, nome")
+        .eq("id", pProvinciaId)
+        .eq("is_active", true)
+        .maybeSingle();
+      provincia = (data as { slug: string; nome: string } | null) ?? perfil;
+    } catch {
+      provincia = perfil;
+    }
+  }
 
   const taxa = taxaDeEntrega(provincia?.slug ?? null, defs);
 

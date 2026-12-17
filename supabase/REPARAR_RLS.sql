@@ -37,12 +37,6 @@
 -- 0002_rls.sql  (264 instruções de visibilidade)
 -- ===========================================================================
 
--- =============================================================================
--- INUKA ANGOLA — MIGRAÇÃO 2/3 : ROW LEVEL SECURITY
--- Ativa RLS em todas as tabelas e define as políticas de acesso.
--- Executar depois da migração 1.
--- =============================================================================
-
 ALTER TABLE public.profiles             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.seller_profiles      ENABLE ROW LEVEL SECURITY;
@@ -1946,6 +1940,718 @@ CREATE POLICY solicitacoes_leitura ON public.solicitacoes_empresariais
     seller_id = auth.uid()
     OR (public.is_manager() AND public.can_see_province(provincia_id))
   );
+
+-- ===========================================================================
+-- 0047_controlo_nacional_e_isolamento_provincial.sql  (145 instruções de visibilidade)
+-- ===========================================================================
+
+ALTER TABLE public.gestor_permissoes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gestor_permissoes_owner_read ON public.gestor_permissoes;
+DROP POLICY IF EXISTS gestor_permissoes_owner_read ON public.gestor_permissoes;
+CREATE POLICY gestor_permissoes_owner_read ON public.gestor_permissoes
+  FOR SELECT TO authenticated
+  USING (public.is_owner() OR gestor_permissoes.gestor_id = auth.uid());
+DROP POLICY IF EXISTS gestor_permissoes_owner_write ON public.gestor_permissoes;
+DROP POLICY IF EXISTS gestor_permissoes_owner_write ON public.gestor_permissoes;
+CREATE POLICY gestor_permissoes_owner_write ON public.gestor_permissoes
+  FOR ALL TO authenticated
+  USING (public.is_owner())
+  WITH CHECK (public.is_owner());
+-- -----------------------------------------------------------------------------
+-- 8. RLS — PERFIS, PAPEIS, CATÁLOGO
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
+DROP POLICY IF EXISTS profiles_select ON public.profiles;
+CREATE POLICY profiles_select ON public.profiles
+  FOR SELECT TO authenticated
+  USING (public.pode_ver_utilizador(profiles.id));
+DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
+CREATE POLICY profiles_update_self ON public.profiles
+  FOR UPDATE TO authenticated
+  USING (public.pode_gerir_utilizador(profiles.id))
+  WITH CHECK (public.pode_gerir_utilizador(profiles.id));
+DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
+DROP POLICY IF EXISTS profiles_delete_manager ON public.profiles;
+CREATE POLICY profiles_delete_manager ON public.profiles
+  FOR DELETE TO authenticated
+  USING (public.is_owner() AND NOT public.telefone_e_dono(profiles.phone));
+DROP POLICY IF EXISTS user_roles_select ON public.user_roles;
+DROP POLICY IF EXISTS user_roles_select ON public.user_roles;
+CREATE POLICY user_roles_select ON public.user_roles
+  FOR SELECT TO authenticated
+  USING (
+    user_roles.user_id = auth.uid()
+    OR public.pode_gerir_utilizador(user_roles.user_id)
+  );
+DROP POLICY IF EXISTS user_roles_manager_write ON public.user_roles;
+DROP POLICY IF EXISTS user_roles_manager_write ON public.user_roles;
+CREATE POLICY user_roles_manager_write ON public.user_roles
+  FOR ALL TO authenticated
+  USING (public.pode_gerir_utilizador(user_roles.user_id))
+  WITH CHECK (public.pode_gerir_utilizador(user_roles.user_id));
+-- Categorias e configurações são globais: só o proprietário as altera.
+DROP POLICY IF EXISTS categories_manager_write ON public.categories;
+DROP POLICY IF EXISTS categories_manager_write ON public.categories;
+CREATE POLICY categories_manager_write ON public.categories
+  FOR ALL TO authenticated
+  USING (public.is_owner())
+  WITH CHECK (public.is_owner());
+DROP POLICY IF EXISTS platform_settings_manager_write ON public.platform_settings;
+DROP POLICY IF EXISTS platform_settings_manager_write ON public.platform_settings;
+CREATE POLICY platform_settings_manager_write ON public.platform_settings
+  FOR ALL TO authenticated
+  USING (public.is_owner())
+  WITH CHECK (public.is_owner());
+DROP POLICY IF EXISTS products_public_read ON public.products;
+DROP POLICY IF EXISTS products_public_read ON public.products;
+CREATE POLICY products_public_read ON public.products
+  FOR SELECT TO anon, authenticated
+  USING (
+    public.is_owner()
+    OR (
+      (
+        products.is_active = true
+        OR public.is_manager()
+        OR public.is_seller()
+        OR public.is_store_seller()
+      )
+      AND (
+        auth.uid() IS NULL
+        OR products.provincia_id IS NULL
+        OR products.provincia_id = public.my_province()
+      )
+    )
+  );
+DROP POLICY IF EXISTS products_manager_write ON public.products;
+DROP POLICY IF EXISTS products_manager_write ON public.products;
+CREATE POLICY products_manager_write ON public.products
+  FOR ALL TO authenticated
+  USING (public.is_manager() AND public.can_manage_province(products.provincia_id))
+  WITH CHECK (public.is_manager() AND public.can_manage_province(products.provincia_id));
+DROP POLICY IF EXISTS product_images_public_read ON public.product_images;
+DROP POLICY IF EXISTS product_images_public_read ON public.product_images;
+CREATE POLICY product_images_public_read ON public.product_images
+  FOR SELECT TO anon, authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.products p
+      WHERE p.id = product_images.product_id
+        AND (
+          public.is_owner()
+          OR (
+            p.is_active = true
+            AND (auth.uid() IS NULL OR p.provincia_id IS NULL OR p.provincia_id = public.my_province())
+          )
+        )
+    )
+  );
+DROP POLICY IF EXISTS product_images_manager_write ON public.product_images;
+DROP POLICY IF EXISTS product_images_manager_write ON public.product_images;
+CREATE POLICY product_images_manager_write ON public.product_images
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.products p
+      WHERE p.id = product_images.product_id AND public.can_manage_province(p.provincia_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.products p
+      WHERE p.id = product_images.product_id AND public.can_manage_province(p.provincia_id)
+    )
+  );
+DROP POLICY IF EXISTS seller_products_select ON public.seller_products;
+DROP POLICY IF EXISTS seller_products_select ON public.seller_products;
+CREATE POLICY seller_products_select ON public.seller_products
+  FOR SELECT TO authenticated
+  USING (
+    seller_products.seller_id = auth.uid()
+    OR public.can_see_province((SELECT p.provincia_id FROM public.profiles p WHERE p.id = seller_products.seller_id))
+  );
+DROP POLICY IF EXISTS seller_products_manager_write ON public.seller_products;
+DROP POLICY IF EXISTS seller_products_manager_write ON public.seller_products;
+CREATE POLICY seller_products_manager_write ON public.seller_products
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = seller_products.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = seller_products.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  );
+-- -----------------------------------------------------------------------------
+-- 9. RLS — VENDAS, ENCOMENDAS, STOCK E RELAÇÕES
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS sales_insert_seller ON public.sales;
+DROP POLICY IF EXISTS sales_insert_seller ON public.sales;
+CREATE POLICY sales_insert_seller ON public.sales
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    sales.seller_id = auth.uid()
+    AND public.is_seller()
+    AND (sales.provincia_id IS NULL OR sales.provincia_id = public.my_province())
+  );
+DROP POLICY IF EXISTS sale_items_select ON public.sale_items;
+DROP POLICY IF EXISTS sale_items_select ON public.sale_items;
+CREATE POLICY sale_items_select ON public.sale_items
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.sales s
+      WHERE s.id = sale_items.sale_id
+        AND (s.seller_id = auth.uid() OR public.can_see_province(s.provincia_id))
+    )
+  );
+DROP POLICY IF EXISTS sale_events_read ON public.sale_events;
+DROP POLICY IF EXISTS sale_events_read ON public.sale_events;
+CREATE POLICY sale_events_read ON public.sale_events
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.sales s
+      WHERE s.id = sale_events.sale_id
+        AND (s.seller_id = auth.uid() OR public.can_see_province(s.provincia_id))
+    )
+  );
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+CREATE POLICY orders_update_manager_seller ON public.orders
+  FOR UPDATE TO authenticated
+  USING (
+    (
+      public.can_manage_province(orders.provincia_id)
+      OR (public.is_store_seller() AND orders.loja_id = public.minha_loja())
+      OR orders.seller_id = auth.uid()
+      OR (orders.customer_id = auth.uid() AND orders.status = 'pending')
+    )
+    AND public.can_see_province(orders.provincia_id)
+  )
+  WITH CHECK (
+    (
+      public.can_manage_province(orders.provincia_id)
+      OR (public.is_store_seller() AND orders.loja_id = public.minha_loja())
+      OR orders.seller_id = auth.uid()
+      OR orders.customer_id = auth.uid()
+    )
+    AND public.can_see_province(orders.provincia_id)
+  );
+DROP POLICY IF EXISTS order_items_select ON public.order_items;
+DROP POLICY IF EXISTS order_items_select ON public.order_items;
+CREATE POLICY order_items_select ON public.order_items
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_items.order_id
+        AND public.can_see_province(o.provincia_id)
+        AND (
+          o.customer_id = auth.uid()
+          OR o.seller_id = auth.uid()
+          OR public.is_manager()
+          OR (public.is_seller() AND public.is_my_customer(o.customer_id))
+        )
+    )
+  );
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+CREATE POLICY order_status_history_select ON public.order_status_history
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_status_history.order_id
+        AND public.can_see_province(o.provincia_id)
+        AND (
+          o.customer_id = auth.uid()
+          OR o.seller_id = auth.uid()
+          OR public.is_manager()
+        )
+    )
+  );
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+CREATE POLICY order_status_history_insert ON public.order_status_history
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_status_history.order_id
+        AND public.can_manage_province(o.provincia_id)
+    )
+    OR (
+      public.is_seller()
+      AND EXISTS (
+        SELECT 1 FROM public.orders o
+        WHERE o.id = order_status_history.order_id AND o.seller_id = auth.uid()
+      )
+    )
+  );
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
+DROP POLICY IF EXISTS reservations_select ON public.reservations;
+CREATE POLICY reservations_select ON public.reservations
+  FOR SELECT TO authenticated
+  USING (
+    public.can_see_province(reservations.provincia_id)
+    AND (
+      reservations.customer_id = auth.uid()
+      OR reservations.seller_id = auth.uid()
+      OR public.is_manager()
+      OR (public.is_store_seller() AND reservations.loja_id = public.minha_loja())
+      OR (public.is_seller() AND public.is_my_customer(reservations.customer_id))
+    )
+  );
+DROP POLICY IF EXISTS reservations_update ON public.reservations;
+DROP POLICY IF EXISTS reservations_update ON public.reservations;
+CREATE POLICY reservations_update ON public.reservations
+  FOR UPDATE TO authenticated
+  USING (
+    public.can_see_province(reservations.provincia_id)
+    AND (
+      public.can_manage_province(reservations.provincia_id)
+      OR (public.is_store_seller() AND reservations.loja_id = public.minha_loja())
+      OR reservations.seller_id = auth.uid()
+      OR (reservations.customer_id = auth.uid() AND reservations.status = 'active')
+    )
+  );
+DROP POLICY IF EXISTS reservation_items_select ON public.reservation_items;
+DROP POLICY IF EXISTS reservation_items_select ON public.reservation_items;
+CREATE POLICY reservation_items_select ON public.reservation_items
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.reservations r
+      WHERE r.id = reservation_items.reservation_id
+        AND public.can_see_province(r.provincia_id)
+        AND (
+          r.customer_id = auth.uid()
+          OR r.seller_id = auth.uid()
+          OR public.is_manager()
+          OR (public.is_store_seller() AND r.loja_id = public.minha_loja())
+        )
+    )
+  );
+DROP POLICY IF EXISTS seller_customers_select ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_select ON public.seller_customers;
+CREATE POLICY seller_customers_select ON public.seller_customers
+  FOR SELECT TO authenticated
+  USING (
+    seller_customers.seller_id = auth.uid()
+    OR seller_customers.customer_id = auth.uid()
+    OR public.can_see_province((SELECT p.provincia_id FROM public.profiles p WHERE p.id = seller_customers.seller_id))
+  );
+DROP POLICY IF EXISTS seller_customers_manager_write ON public.seller_customers;
+DROP POLICY IF EXISTS seller_customers_manager_write ON public.seller_customers;
+CREATE POLICY seller_customers_manager_write ON public.seller_customers
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = seller_customers.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = seller_customers.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  );
+DROP POLICY IF EXISTS discount_requests_select ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_select ON public.discount_requests;
+CREATE POLICY discount_requests_select ON public.discount_requests
+  FOR SELECT TO authenticated
+  USING (
+    discount_requests.customer_id = auth.uid()
+    OR discount_requests.seller_id = auth.uid()
+    OR public.can_see_province((SELECT p.provincia_id FROM public.profiles p WHERE p.id = discount_requests.seller_id))
+  );
+DROP POLICY IF EXISTS discount_requests_update_manager ON public.discount_requests;
+DROP POLICY IF EXISTS discount_requests_update_manager ON public.discount_requests;
+CREATE POLICY discount_requests_update_manager ON public.discount_requests
+  FOR UPDATE TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = discount_requests.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = discount_requests.seller_id AND public.can_manage_province(p.provincia_id)
+    )
+  );
+-- -----------------------------------------------------------------------------
+-- 10. RLS — COMUNICAÇÃO, FEED E AUDITORIA
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+CREATE POLICY conversations_select ON public.conversations
+  FOR SELECT TO authenticated
+  USING (public.pode_ver_conversa(conversations.id));
+DROP POLICY IF EXISTS conversations_insert ON public.conversations;
+DROP POLICY IF EXISTS conversations_insert ON public.conversations;
+CREATE POLICY conversations_insert ON public.conversations
+  FOR INSERT TO authenticated
+  WITH CHECK (public.is_manager() AND conversations.created_by = auth.uid());
+DROP POLICY IF EXISTS conversations_update ON public.conversations;
+DROP POLICY IF EXISTS conversations_update ON public.conversations;
+CREATE POLICY conversations_update ON public.conversations
+  FOR UPDATE TO authenticated
+  USING (public.pode_gerir_conversa(conversations.id));
+DROP POLICY IF EXISTS conversation_members_select ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_select ON public.conversation_members;
+CREATE POLICY conversation_members_select ON public.conversation_members
+  FOR SELECT TO authenticated
+  USING (
+    conversation_members.user_id = auth.uid()
+    OR public.pode_ver_conversa(conversation_members.conversation_id)
+  );
+DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_insert ON public.conversation_members;
+CREATE POLICY conversation_members_insert ON public.conversation_members
+  FOR INSERT TO authenticated
+  WITH CHECK (public.pode_gerir_conversa(conversation_members.conversation_id));
+DROP POLICY IF EXISTS conversation_members_manager_write ON public.conversation_members;
+DROP POLICY IF EXISTS conversation_members_manager_write ON public.conversation_members;
+CREATE POLICY conversation_members_manager_write ON public.conversation_members
+  FOR ALL TO authenticated
+  USING (public.pode_gerir_conversa(conversation_members.conversation_id))
+  WITH CHECK (public.pode_gerir_conversa(conversation_members.conversation_id));
+DROP POLICY IF EXISTS messages_select ON public.messages;
+DROP POLICY IF EXISTS messages_select ON public.messages;
+CREATE POLICY messages_select ON public.messages
+  FOR SELECT TO authenticated
+  USING (public.pode_ver_conversa(messages.conversation_id));
+DROP POLICY IF EXISTS messages_delete_sender ON public.messages;
+DROP POLICY IF EXISTS messages_delete_sender ON public.messages;
+CREATE POLICY messages_delete_sender ON public.messages
+  FOR DELETE TO authenticated
+  USING (
+    messages.sender_id = auth.uid()
+    OR public.pode_gerir_conversa(messages.conversation_id)
+  );
+DROP POLICY IF EXISTS message_attachments_select ON public.message_attachments;
+DROP POLICY IF EXISTS message_attachments_select ON public.message_attachments;
+CREATE POLICY message_attachments_select ON public.message_attachments
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.messages m
+      WHERE m.id = message_attachments.message_id
+        AND public.pode_ver_conversa(m.conversation_id)
+    )
+  );
+DROP POLICY IF EXISTS groups_select ON public.groups;
+DROP POLICY IF EXISTS groups_select ON public.groups;
+CREATE POLICY groups_select ON public.groups
+  FOR SELECT TO authenticated
+  USING (public.pode_ver_conversa(groups.conversation_id));
+DROP POLICY IF EXISTS groups_manager_write ON public.groups;
+DROP POLICY IF EXISTS groups_manager_write ON public.groups;
+CREATE POLICY groups_manager_write ON public.groups
+  FOR ALL TO authenticated
+  USING (public.pode_gerir_conversa(groups.conversation_id))
+  WITH CHECK (public.pode_gerir_conversa(groups.conversation_id));
+DROP POLICY IF EXISTS posts_select ON public.posts;
+DROP POLICY IF EXISTS posts_select ON public.posts;
+CREATE POLICY posts_select ON public.posts
+  FOR SELECT TO anon, authenticated
+  USING (
+    public.is_owner()
+    OR posts.audience = 'all'
+    OR (posts.audience = 'sellers' AND public.is_seller())
+    OR (posts.audience = 'customers' AND public.is_customer())
+    OR (posts.audience = 'managers' AND public.is_manager())
+    OR (
+      posts.audience = 'group'
+      AND posts.group_id IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.groups g
+        WHERE g.id = posts.group_id AND public.pode_ver_conversa(g.conversation_id)
+      )
+    )
+    OR (
+      auth.uid() IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.profiles p
+        WHERE p.id = posts.author_id AND p.provincia_id = public.my_province()
+      )
+    )
+  );
+DROP POLICY IF EXISTS posts_manager_write ON public.posts;
+DROP POLICY IF EXISTS posts_manager_write ON public.posts;
+CREATE POLICY posts_manager_write ON public.posts
+  FOR ALL TO authenticated
+  USING (
+    public.is_owner()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = posts.author_id AND p.provincia_id = public.my_province()
+    )
+  )
+  WITH CHECK (
+    public.is_owner()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = posts.author_id AND p.provincia_id = public.my_province()
+    )
+  );
+DROP POLICY IF EXISTS post_attachments_manager_write ON public.post_attachments;
+DROP POLICY IF EXISTS post_attachments_manager_write ON public.post_attachments;
+CREATE POLICY post_attachments_manager_write ON public.post_attachments
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_attachments.post_id
+        AND (
+          public.is_owner()
+          OR EXISTS (
+            SELECT 1 FROM public.profiles pr
+            WHERE pr.id = p.author_id AND pr.provincia_id = public.my_province()
+          )
+        )
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_attachments.post_id
+        AND (
+          public.is_owner()
+          OR EXISTS (
+            SELECT 1 FROM public.profiles pr
+            WHERE pr.id = p.author_id AND pr.provincia_id = public.my_province()
+          )
+        )
+    )
+  );
+DROP POLICY IF EXISTS post_comments_select ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_select ON public.post_comments;
+CREATE POLICY post_comments_select ON public.post_comments
+  FOR SELECT TO anon, authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_comments.post_id AND p.allow_comments = true
+    )
+    OR public.is_owner()
+    OR (
+      auth.uid() IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.posts p
+        JOIN public.profiles pr ON pr.id = p.author_id
+        WHERE p.id = post_comments.post_id AND pr.provincia_id = public.my_province()
+      )
+    )
+  );
+DROP POLICY IF EXISTS post_comments_delete ON public.post_comments;
+DROP POLICY IF EXISTS post_comments_delete ON public.post_comments;
+CREATE POLICY post_comments_delete ON public.post_comments
+  FOR DELETE TO authenticated
+  USING (
+    post_comments.author_id = auth.uid()
+    OR public.is_owner()
+    OR (
+      public.is_manager()
+      AND EXISTS (
+        SELECT 1 FROM public.posts p
+        JOIN public.profiles pr ON pr.id = p.author_id
+        WHERE p.id = post_comments.post_id AND pr.provincia_id = public.my_province()
+      )
+    )
+  );
+DROP POLICY IF EXISTS audit_logs_manager_read ON public.audit_logs;
+DROP POLICY IF EXISTS audit_logs_manager_read ON public.audit_logs;
+CREATE POLICY audit_logs_manager_read ON public.audit_logs
+  FOR SELECT TO authenticated
+  USING (
+    public.is_owner()
+    OR (
+      public.is_manager()
+      AND EXISTS (
+        SELECT 1 FROM public.profiles p
+        WHERE p.id = audit_logs.user_id AND p.provincia_id = public.my_province()
+      )
+    )
+  );
+-- -----------------------------------------------------------------------------
+-- 11. RLS — COMISSÕES E CONFIGURAÇÃO DE ESCALÕES
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS comissao_ciclos_leitura ON public.comissao_ciclos;
+DROP POLICY IF EXISTS comissao_ciclos_leitura ON public.comissao_ciclos;
+CREATE POLICY comissao_ciclos_leitura ON public.comissao_ciclos
+  FOR SELECT TO authenticated
+  USING (
+    comissao_ciclos.seller_id = auth.uid()
+    OR public.is_owner()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = comissao_ciclos.seller_id AND p.provincia_id = public.my_province()
+    )
+  );
+DROP POLICY IF EXISTS escaloes_leitura ON public.comissao_escaloes;
+DROP POLICY IF EXISTS escaloes_leitura ON public.comissao_escaloes;
+CREATE POLICY escaloes_leitura ON public.comissao_escaloes
+  FOR SELECT TO authenticated
+  USING (
+    public.is_owner()
+    OR comissao_escaloes.provincia_id IS NULL
+    OR (public.is_manager() AND comissao_escaloes.provincia_id = public.my_province())
+  );
+
+-- ===========================================================================
+-- 0048_logistica_nacional_de_encomendas.sql  (10 instruções de visibilidade)
+-- ===========================================================================
+
+ALTER TABLE public.sequencias_rastreio ENABLE ROW LEVEL SECURITY;
+-- ------------------------------------------------------------- 8. RLS
+-- O cliente não actualiza a tabela directamente: todas as mudanças passam
+-- pela RPC, que valida transição, taxa e autor. Assim não há UPDATE à mão
+-- que mude estado, total ou transportadora.
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+DROP POLICY IF EXISTS orders_update_manager_seller ON public.orders;
+CREATE POLICY orders_update_manager_seller ON public.orders
+  FOR UPDATE TO authenticated
+  USING (
+    (
+      public.can_manage_province(orders.provincia_id)
+      OR (public.is_store_seller() AND orders.loja_id = public.minha_loja())
+      OR orders.seller_id = auth.uid()
+    )
+    AND public.can_see_province(orders.provincia_id)
+  )
+  WITH CHECK (
+    (
+      public.can_manage_province(orders.provincia_id)
+      OR (public.is_store_seller() AND orders.loja_id = public.minha_loja())
+      OR orders.seller_id = auth.uid()
+    )
+    AND public.can_see_province(orders.provincia_id)
+  );
+-- O histórico público mostra o estado e a hora; notas internas da equipa
+-- (publico = false) ficam só para a equipa da província.
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_select ON public.order_status_history;
+CREATE POLICY order_status_history_select ON public.order_status_history
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_status_history.order_id
+        AND public.can_see_province(o.provincia_id)
+        AND (
+          (
+            o.customer_id = auth.uid()
+            AND order_status_history.publico
+          )
+          OR o.seller_id = auth.uid()
+          OR public.is_manager()
+          OR public.is_store_seller()
+        )
+    )
+  );
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+DROP POLICY IF EXISTS order_status_history_insert ON public.order_status_history;
+CREATE POLICY order_status_history_insert ON public.order_status_history
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.orders o
+      WHERE o.id = order_status_history.order_id
+        AND (
+          public.can_manage_province(o.provincia_id)
+          OR (public.is_store_seller() AND o.loja_id = public.minha_loja())
+        )
+    )
+  );
+
+-- ===========================================================================
+-- 0049_pagamentos_e_excecoes_provinciais.sql  (12 instruções de visibilidade)
+-- ===========================================================================
+
+-- ------------------------------------------------- 14. RLS
+ALTER TABLE public.politicas_pagamento_provincia ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cliente_pagamento_autorizacoes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_payment_proofs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pagamento_provincia_select ON public.politicas_pagamento_provincia;
+DROP POLICY IF EXISTS pagamento_provincia_select ON public.politicas_pagamento_provincia;
+CREATE POLICY pagamento_provincia_select ON public.politicas_pagamento_provincia
+  FOR SELECT TO authenticated USING (public.can_see_province(provincia_id));
+DROP POLICY IF EXISTS pagamento_autorizacao_select ON public.cliente_pagamento_autorizacoes;
+DROP POLICY IF EXISTS pagamento_autorizacao_select ON public.cliente_pagamento_autorizacoes;
+CREATE POLICY pagamento_autorizacao_select ON public.cliente_pagamento_autorizacoes
+  FOR SELECT TO authenticated
+  USING (
+    customer_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+       WHERE p.id = cliente_pagamento_autorizacoes.customer_id
+         AND public.can_manage_province(p.provincia_id)
+    )
+  );
+DROP POLICY IF EXISTS pagamento_comprovativo_select ON public.order_payment_proofs;
+DROP POLICY IF EXISTS pagamento_comprovativo_select ON public.order_payment_proofs;
+CREATE POLICY pagamento_comprovativo_select ON public.order_payment_proofs
+  FOR SELECT TO authenticated
+  USING (
+    customer_id = auth.uid()
+    OR EXISTS (
+      SELECT 1 FROM public.orders o
+       WHERE o.id = order_payment_proofs.order_id
+         AND public.can_manage_province(o.provincia_id)
+    )
+  );
+
+-- ===========================================================================
+-- 0051_central_de_pedidos_rls_e_contagens.sql  (4 instruções de visibilidade)
+-- ===========================================================================
+
+-- =============================================================================
+--  0051 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
+-- =============================================================================
+--  PORQUÊ
+--  A Central de Pedidos mostrava zero em sítios onde havia registos. Duas
+--  causas distintas, ambas reais:
+--
+--   1. `sequencias_rastreio` (0048) ficou com RLS ligado e **nenhuma**
+--      política. Uma tabela nessa situação devolve zero linhas a toda a gente
+--      — incluindo à gestão — e o diagnóstico da 0045 assinala-a, com razão.
+--      O contador é interno: quem escreve é `gerar_codigo_rastreio()`, que é
+--      SECURITY DEFINER. A política que faltava é de leitura, só para o
+--      proprietário; escrita directa não existe para ninguém.
+--
+--   2. Os contadores da Central eram o `length` das listas que o browser
+--      recebia, e essas listas têm um limite (60). A partir da 61.ª encomenda
+--      o número deixava de ser o da base. Um contador que não vem da base não
+--      é um contador: é uma estimativa. `central_resumo()` conta na base, com
+--      o RLS do utilizador, e é isso que a página passa a mostrar.
+--
+--  O QUE NÃO FAZ
+--  Não apaga, não move e não reescreve um único registo. Não cria tabelas.
+--  Não altera o desenho nem as regras de negócio. Só acrescenta políticas em
+--  falta e uma função de leitura.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. `sequencias_rastreio` — a política que faltava
+-- -----------------------------------------------------------------------------
+-- A tabela guarda `ano → último número` para os códigos INK-ANO-NNNNNN.
+-- Ninguém precisa de a ler para trabalhar; o dono precisa de a poder conferir
+-- quando um código sai errado. Escrita: só a função SECURITY DEFINER.
+ALTER TABLE public.sequencias_rastreio ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS sequencias_rastreio_select_dono ON public.sequencias_rastreio;
+DROP POLICY IF EXISTS sequencias_rastreio_select_dono ON public.sequencias_rastreio;
+CREATE POLICY sequencias_rastreio_select_dono ON public.sequencias_rastreio
+  FOR SELECT TO authenticated
+  USING (public.is_owner());
 
 -- ===========================================================================
 -- 0045 — DIAGNÓSTICO DE VISIBILIDADE (função de leitura, para a gestão)

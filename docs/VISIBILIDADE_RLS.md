@@ -6,7 +6,7 @@ A lista de pedidos de revendedor apareceu a **zero**. Parecia que os pedidos
 tinham desaparecido. Não tinham: o pedido `RV-2026-0001` (5 unidades,
 75.000 Kz, estado «aprovado») continuou sempre na base.
 
-O que disappeared foram as **políticas de acesso** (RLS). Uma tabela com RLS
+O que desapareceu foram as **políticas de acesso** (RLS). Uma tabela com RLS
 ligado e sem políticas devolve zero linhas a toda a gente — só a
 `service_role` lá chega. Na interface, isso é indistinguível de «não há
 dados».
@@ -97,7 +97,79 @@ O ficheiro é idempotente: pode voltar a executar.
 
 ## Testes
 
-`supabase/tests/reparar_rls.test.mjs` (37 asserções) faz o ciclo completo numa
-base real: constrói, confirma que está tudo visível, reaplica a 0002 (não pode
-esconder nada), simula o comportamento antigo (esconde), aplica
-`REPARAR_RLS.sql` (volta a ver tudo) e confirma que **nenhuma linha mudou**.
+`supabase/tests/reparar_rls.test.mjs` (39 asserções) faz o ciclo completo numa
+base real: constrói, confirma que está tudo visível, tenta reaplicar a 0002
+(tem de ser recusada), reaplica-a com a excepção ligada (não pode esconder
+nada), simula o comportamento antigo (esconde), aplica `REPARAR_RLS.sql`
+(volta a ver tudo) e confirma que **nenhuma linha mudou**.
+
+---
+
+# Segunda ocorrência — a Central de Pedidos (0051)
+
+## Três defeitos, um sintoma
+
+A Central de Pedidos (`/gerente/pedidos`) mostrava zero encomendas com
+registos na base. A auditoria à base real (3 encomendas, 1 pedido de grosso,
+6 candidaturas a revendedor, 7 a colaborador) encontrou três causas
+independentes:
+
+1. **`sequencias_rastreio` sem política.** A 0048 ligou o RLS à tabela do
+   contador de códigos e não criou política nenhuma. Ficou invisível para
+   todos e o `diagnostico_rls()` passou a assinalá-la — o aviso que a gestão
+   via. A escrita é feita por `gerar_codigo_rastreio()` (SECURITY DEFINER);
+   faltava só a leitura. A 0051 acrescenta `sequencias_rastreio_select_dono`
+   (só o proprietário lê) e retira os privilégios de escrita a `authenticated`.
+
+2. **Contadores que não vinham da base.** As categorias mostravam o
+   `length` das listas, e as listas têm um limite de 60. A partir da 61.ª
+   encomenda o número deixava de ser o da base. A 0051 acrescenta
+   `central_resumo()`, que conta na base **com o RLS de quem pergunta** —
+   `SECURITY INVOKER`, de propósito: o número é o dos registos que aquela
+   pessoa pode abrir, nem mais nem menos.
+
+3. **Uma consulta ambígua parecia uma lista vazia.** `orders` tem duas
+   chaves para `provincias` (`provincia_id` e `delivery_provincia_id`); um
+   `select` com `provincia:provincias(nome)` responde 300 e devolve zero
+   linhas. Passou a usar-se a chave explícita
+   `provincias!orders_provincia_id_fkey`. E, mais importante, uma leitura que
+   falha deixou de ser apresentada como «não há»: a categoria vai em `falhas`
+   e o ecrã diz «não foi possível ler estes pedidos».
+
+## O zero deixa de ser ambíguo
+
+A página passou a mostrar o âmbito por extenso — «A ver: Luanda (a sua
+província)» ou «A ver: Todo o país» — e quantas encomendas existem nesse
+âmbito. Um gestor provincial com zero encomendas vê agora a explicação de que
+as encomendas de outras províncias só são visíveis ao gestor nacional. Não é
+um filtro novo: é o mesmo RLS, dito por palavras.
+
+## A 0002 deixou de poder correr sozinha
+
+A 0002 é de base. Numa base evoluída, repõe políticas antigas por cima das
+actuais. Passou a recusar-se a correr quando `can_manage_province()` já existe
+(0047+), com a indicação do caminho certo (`REPARAR_RLS.sql` ou o PATCH). Para
+ferramentas e testes existe uma excepção explícita:
+
+```sql
+SELECT set_config('inuka.permitir_0002', 'on', false);
+```
+
+## Como aplicar
+
+1. Supabase → SQL Editor → `supabase/PATCH_CENTRAL_PEDIDOS.sql` → RUN.
+2. Confirmar com a sessão de um gestor:
+   ```sql
+   SELECT public.central_resumo();
+   SELECT public.diagnostico_rls() -> 'sem_politica';   -- tem de ser []
+   ```
+3. A página `/gerente/pedidos` passa a mostrar os totais da base e o âmbito.
+
+## Testes
+
+`supabase/tests/central_pedidos.test.mjs` (41 asserções): contagens reais com
+61 encomendas (acima do limite da lista), isolamento Luanda/Uíge/dono,
+mensagens por responder, política do contador, ciclo completo
+(criar → listar → abrir → mudar estado → histórico), resposta a um pedido de
+grosso, decisão de uma candidatura e recusa do resumo a clientes e
+revendedores.

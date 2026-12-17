@@ -4,27 +4,46 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import FotoProduto from "@/components/produto/FotoProduto";
 import Link from "next/link";
-import { Trash2, ArrowRight, Truck, Store, Info } from "lucide-react";
+import { Trash2, ArrowRight, Truck, Store, Info, MapPin } from "lucide-react";
 import { useCart } from "@/components/cart-context";
 import { createClientBrowser } from "@/lib/supabase-browser";
-import { placeOrder } from "@/lib/api";
+import {
+  estadoFinanceiroEncomenda,
+  placeOrder,
+  type DadosEntrega,
+  type EstadoFinanceiro,
+} from "@/lib/api";
+import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
 import { formatCurrency } from "@/lib/utils";
 import { etiquetaTaxa, type EstadoEntrega } from "@/lib/entrega";
+import type { Provincia } from "@/lib/provincias";
 
 export default function CartPage() {
   const router = useRouter();
   const { items, total, setQuantity, remove, clear, ready } = useCart();
 
   const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
-  const [address, setAddress] = useState("");
+  const [provincias, setProvincias] = useState<Provincia[]>([]);
+  const [destino, setDestino] = useState<DadosEntrega>({
+    provinciaId: "",
+    municipio: "",
+    bairro: "",
+    rua: "",
+    pontoReferencia: "",
+  });
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<{
+    orderId: string;
     reference: string;
+    tracking: string;
     total: number;
     taxa: number;
+    pendente: boolean;
+    estado: EstadoFinanceiro | null;
+    clienteNome: string;
   } | null>(null);
 
   // ---------------------------------------------------------------- entrega
@@ -35,7 +54,59 @@ export default function CartPage() {
 
   useEffect(() => {
     let vivo = true;
-    fetch("/api/entrega")
+    const supabase = createClientBrowser();
+    // As 21 províncias são públicas; a lista vem da base, não de código.
+    void supabase
+      .from("provincias")
+      .select("id, nome, codigo, slug, delegacao_nome, is_default, is_active")
+      .eq("is_active", true)
+      .order("nome", { ascending: true })
+      .then(({ data }) => {
+        if (vivo) setProvincias((data ?? []) as Provincia[]);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  // A província do perfil é a sugestão natural do destino: quem se registou no
+  // Uíge não devia ter de a escolher outra vez — e, se não a escolhesse, o
+  // formulário dizia «Indique uma província de entrega válida» mesmo com
+  // «Província: Uíge» escrito por baixo. Só preenche se o cliente ainda não
+  // tiver escolhido outra, e o telefone do perfil evita escrevê-lo à mão.
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const supabase = createClientBrowser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: perfil } = await supabase
+        .from("profiles")
+        .select("provincia_id, phone")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!vivo || !perfil) return;
+      const p = perfil as { provincia_id?: string | null; phone?: string | null };
+      if (p.provincia_id) {
+        setDestino((d) => (d.provinciaId ? d : { ...d, provinciaId: p.provincia_id as string }));
+      }
+      if (p.phone) setPhone((actual) => (actual ? actual : (p.phone as string)));
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  // A taxa depende do destino escolhido (pode ser diferente da província do
+  // perfil). Cada mudança de província pede a regra ao servidor.
+  useEffect(() => {
+    let vivo = true;
+    const url = destino.provinciaId
+      ? `/api/entrega?provincia=${encodeURIComponent(destino.provinciaId)}`
+      : "/api/entrega";
+    fetch(url)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (vivo && d) setEntrega(d as EstadoEntrega);
@@ -46,14 +117,19 @@ export default function CartPage() {
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [destino.provinciaId]);
 
-  // Enquanto a taxa não chega não se escreve «Grátis»: um cliente do Huambo
-  // veria entrega gratuita durante um segundo e depois o preço mudava.
-  // `null` = taxa por definir: não se soma nada e o total diz que falta a taxa.
-  const taxaPorDefinir = deliveryMethod === "delivery" && entrega?.taxa === null;
-  const taxa = deliveryMethod === "delivery" && entrega && entrega.taxa !== null ? entrega.taxa : 0;
+  // Enquanto a taxa não chega não se escreve «Grátis». `porDefinir` é sagrado:
+  // um valor não confirmado NUNCA entra no total da encomenda.
+  const taxaPorDefinir = deliveryMethod === "delivery" && (entrega?.porDefinir ?? true);
+  const taxa = taxaPorDefinir ? 0 : (entrega?.taxa ?? 0);
   const totalComEntrega = total + taxa;
+
+  // A política real é decidida pela base no momento da encomenda. Aqui só
+  // antecipamos a regra territorial para avisar o cliente antes de confirmar.
+  const codigoDestino = provincias.find((p) => p.id === destino.provinciaId)?.codigo ?? "";
+  const pagamentoCombinado =
+    deliveryMethod === "pickup" || codigoDestino === "LDA" || codigoDestino === "UIG";
 
   async function handleCheckout() {
     setError("");
@@ -65,9 +141,19 @@ export default function CartPage() {
       return;
     }
 
-    if (deliveryMethod === "delivery" && !address.trim()) {
-      setError("Indique o endereço de entrega.");
-      return;
+    if (deliveryMethod === "delivery") {
+      const campos: [keyof DadosEntrega, string][] = [
+        ["provinciaId", "a província de entrega"],
+        ["municipio", "o município de entrega"],
+        ["bairro", "o bairro de entrega"],
+        ["rua", "a rua de entrega"],
+        ["pontoReferencia", "o ponto de referência de entrega"],
+      ];
+      const falta = campos.find(([campo]) => !String(destino[campo] ?? "").trim());
+      if (falta) {
+        setError(`Indique ${falta[1]}.`);
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -76,15 +162,25 @@ export default function CartPage() {
         items.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
         {
           deliveryMethod,
-          deliveryAddress: deliveryMethod === "delivery" ? address : undefined,
           contactPhone: phone || undefined,
           notes: notes || undefined,
+          entrega: deliveryMethod === "delivery" ? destino : undefined,
         }
       );
+      const [estado, perfil] = await Promise.all([
+        estadoFinanceiroEncomenda(result.order_id).catch(() => null),
+        supabase.from("profiles").select("full_name").eq("id", data.user.id).maybeSingle(),
+      ]);
       setSuccess({
+        orderId: result.order_id,
         reference: result.reference,
+        tracking: result.tracking_code ?? result.reference,
         total: Number(result.total),
-        taxa: Number(result.delivery_fee ?? taxa ?? 0),
+        taxa: Number(result.delivery_fee ?? 0),
+        pendente: result.delivery_fee_pendente === true,
+        estado,
+        clienteNome:
+          (perfil.data as { full_name?: string } | null)?.full_name ?? "Cliente INUKA",
       });
       clear();
     } catch (e) {
@@ -94,21 +190,53 @@ export default function CartPage() {
     }
   }
 
+  async function actualizarEstadoFinanceiro() {
+    if (!success) return;
+    const estado = await estadoFinanceiroEncomenda(success.orderId).catch(() => null);
+    if (estado) setSuccess((anterior) => (anterior ? { ...anterior, estado } : anterior));
+  }
+
   if (success) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-10">
           <h1 className="mb-3 text-2xl font-light text-[#D4A017]">Encomenda registada</h1>
-          <p className="mb-2 text-[#A3A3A3]">A sua referência é</p>
-          <p className="mb-4 text-2xl font-medium tracking-wider text-[#F5F5F5]">{success.reference}</p>
-          <p className={success.taxa > 0 ? "text-[#A3A3A3]" : "mb-8 text-[#A3A3A3]"}>
+          <p className="mb-2 text-[#A3A3A3]">Código de rastreio</p>
+          <p className="mb-1 text-3xl font-medium tracking-wider text-[#F5F5F5]">
+            {success.tracking}
+          </p>
+          <p className="mb-5 text-[11px] text-[#6F6F6F]">Referência interna: {success.reference}</p>
+          <p className={success.pendente ? "mb-2 text-[#A3A3A3]" : "mb-2 text-[#A3A3A3]"}>
             Total: {formatCurrency(success.total)}
           </p>
-          {success.taxa > 0 && (
+          {success.pendente ? (
+            <p className="mb-8 rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/5 px-4 py-3 text-xs leading-relaxed text-[#D4A017]">
+              A taxa de entrega está <strong>por definir</strong> e ainda não está incluída neste
+              total. A equipa informa-o do valor antes de expedir a encomenda.
+            </p>
+          ) : success.taxa > 0 ? (
             <p className="mb-8 text-xs text-[#6F6F6F]">
               Inclui {formatCurrency(success.taxa)} de entrega ao domicílio.
             </p>
+          ) : (
+            <p className="mb-8 text-xs text-[#6F6F6F]">Sem taxa de transporte.</p>
           )}
+
+          {success.estado ? (
+            <div className="mb-6 text-left">
+              <CartaoPagamentoEncomenda
+                estado={success.estado}
+                clienteNome={success.clienteNome}
+                aoActualizar={actualizarEstadoFinanceiro}
+              />
+            </div>
+          ) : (
+            <p className="mb-6 rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/5 px-4 py-3 text-xs leading-relaxed text-[#D4A017]">
+              A política de pagamento desta encomenda será confirmada na área «As minhas
+              encomendas». Um representante INUKA entrará em contacto consigo.
+            </p>
+          )}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/cliente/encomendas"
@@ -279,8 +407,8 @@ export default function CartPage() {
                 className="accent-[#D4A017]"
               />
               <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Levantamento na delegação</span>
-              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">sem taxa</span>
+              <span className="flex-1">Levantamento na delegação de Luanda</span>
+              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">gratuito</span>
             </label>
 
             <label
@@ -309,34 +437,58 @@ export default function CartPage() {
               <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#2A2A2A] bg-[#0F0F0F] p-2.5 text-[11px] leading-relaxed text-[#8A8A8A]">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                 <span>
-                  {entrega?.provincia ? (
+                  Entrega disponível nas 21 províncias. Província, município, bairro, rua e
+                  ponto de referência são obrigatórios.
+                  {destino.provinciaId && entrega ? (
                     <>
-                      Província: <strong className="text-[#E5E5E5]">{entrega.provincia.nome}</strong>{" "}
-                      — {entrega.gratis ? "entrega gratuita." : etiquetaTaxa(entrega.taxa) + "."}
-                    </>
-                  ) : entrega ? (
-                    <>
-                      A sua conta ainda não tem província definida. A entrega fica com a taxa{" "}
-                      <strong className="text-[#E5E5E5]">por definir</strong> até indicar a província em{" "}
-                      <Link href="/cliente/perfil" className="text-[#D4A017] underline-offset-2 hover:underline">
-                        Perfil
-                      </Link>
-                      .
+                      {" "}
+                      Taxa para <strong className="text-[#E5E5E5]">{entrega.provincia?.nome}</strong>:{" "}
+                      <strong className="text-[#E5E5E5]">{etiquetaTaxa(entrega.taxa)}</strong>.
                     </>
                   ) : (
-                    <>A calcular a taxa da sua província…</>
+                    <> A taxa é definida pela equipa antes do envio.</>
                   )}
-                  {entrega?.gratis && entrega.nota ? ` ${entrega.nota}` : ""}
+                  {entrega?.nota ? ` ${entrega.nota}` : ""}
                 </span>
               </div>
 
-              <textarea
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Endereço de entrega (bairro, rua, ponto de referência)"
-                rows={2}
-                className="mb-3 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
-              />
+              <div className="mb-3 space-y-2">
+                <label className="block text-[11px] uppercase tracking-wider text-[#8A8A8A]">
+                  Província de entrega
+                  <div className="relative mt-1">
+                    <MapPin className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#D4A017]" />
+                    <select
+                      value={destino.provinciaId}
+                      onChange={(e) => setDestino({ ...destino, provinciaId: e.target.value })}
+                      className="w-full appearance-none rounded-lg border border-[#404040] bg-[#111111] py-2 pl-8 pr-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                    >
+                      <option value="">Seleccione a província</option>
+                      {provincias.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </label>
+                {(
+                  [
+                    ["municipio", "Município"],
+                    ["bairro", "Bairro"],
+                    ["rua", "Rua"],
+                    ["pontoReferencia", "Ponto de referência"],
+                  ] as const
+                ).map(([campo, rotulo]) => (
+                  <label key={campo} className="block text-[11px] uppercase tracking-wider text-[#8A8A8A]">
+                    {rotulo}
+                    <input
+                      value={destino[campo]}
+                      onChange={(e) => setDestino({ ...destino, [campo]: e.target.value })}
+                      className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm normal-case tracking-normal text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
+                    />
+                  </label>
+                ))}
+              </div>
             </>
           )}
 
@@ -383,11 +535,16 @@ export default function CartPage() {
               )}
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#262626] pt-2.5">
-              <span className="text-[#F5F5F5]">Total</span>
+              <span className="text-[#F5F5F5]">Total {taxaPorDefinir ? "dos produtos" : ""}</span>
               <span className="text-lg font-medium text-[#D4A017]">
                 {formatCurrency(totalComEntrega)}
               </span>
             </div>
+            {taxaPorDefinir && (
+              <p className="pt-1 text-[11px] leading-relaxed text-[#D4A017]">
+                A taxa de entrega ainda não foi confirmada — nunca a incluímos neste total.
+              </p>
+            )}
           </div>
 
           {deliveryMethod === "delivery" && taxa > 0 && (
@@ -407,8 +564,10 @@ export default function CartPage() {
             {!submitting && <ArrowRight className="h-4 w-4" />}
           </button>
 
-          <p className="mt-3 text-xs text-[#525252]">
-            O pagamento é combinado com o colaborador. Nenhuma cobrança é feita nesta etapa.
+          <p className="mt-3 text-xs leading-relaxed text-[#8A8A8A]">
+            {pagamentoCombinado
+              ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
+              : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida pela gestão INUKA."}
           </p>
         </div>
       </div>

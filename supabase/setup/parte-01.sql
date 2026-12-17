@@ -1,5 +1,5 @@
 -- =============================================================================
---  INUKA ANGOLA — BASE DE DADOS · PARTE 01 DE 04
+--  INUKA ANGOLA — BASE DE DADOS · PARTE 01 DE 05
 -- =============================================================================
 --  COMO USAR
 --  1. Supabase -> SQL Editor -> New query
@@ -848,6 +848,46 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 -- Ativa RLS em todas as tabelas e define as políticas de acesso.
 -- Executar depois da migração 1.
 -- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- TRAVA DE SEGURANÇA (0051) — esta migração é de BASE, não é de reparação
+-- -----------------------------------------------------------------------------
+-- A 0002 define as políticas do início do projecto. Várias migrações
+-- posteriores (0025, 0026, 0047, 0048, 0049) voltaram a definir as mesmas
+-- políticas, com regras novas — província, loja, revendedor, rastreio.
+--
+-- Se a 0002 for executada sozinha numa base já evoluída, os `DROP`/`CREATE`
+-- abaixo repõem as versões antigas por cima das actuais. As tabelas não ficam
+-- vazias, mas ficam **mal protegidas** (ou escondidas), e o sintoma é sempre o
+-- mesmo: listas a zero com os dados lá dentro.
+--
+-- Numa base evoluída, o caminho correcto é `supabase/REPARAR_RLS.sql` (repõe
+-- as políticas actuais, sem tocar em linhas) ou o PATCH da versão. Esta trava
+-- impede o acidente; não impede a instalação limpa, porque numa base nova
+-- `can_manage_province()` ainda não existe.
+--
+-- Ferramentas e testes que precisem mesmo de correr a 0002 sobre uma base
+-- completa ligam a excepção de propósito:
+--     SELECT set_config('inuka.permitir_0002', 'on', false);
+DO $$
+BEGIN
+  IF current_setting('inuka.permitir_0002', true) = 'on' THEN
+    RETURN;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public'
+       AND p.proname = 'can_manage_province'
+  ) THEN
+    RAISE EXCEPTION
+      'Esta base já foi evoluída (0047 ou posterior). A migração 0002 não pode ser executada isolada: reporia políticas antigas por cima das actuais. Use supabase/REPARAR_RLS.sql para repor políticas, ou o SETUP/PATCH da versão actual.'
+      USING ERRCODE = '55000',
+            HINT = 'Para correr a 0002 de propósito: SELECT set_config(''inuka.permitir_0002'', ''on'', false);';
+  END IF;
+END $$;
 
 ALTER TABLE public.profiles             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles           ENABLE ROW LEVEL SECURITY;

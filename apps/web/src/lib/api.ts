@@ -4,12 +4,117 @@ export type OrderStatus =
   | "pending"
   | "confirmed"
   | "preparing"
+  | "picked_up"
+  | "shipped"
+  | "in_transit"
+  | "arrived"
   | "ready_pickup"
   | "in_delivery"
+  | "delivered"
   | "completed"
   | "cancelled";
 
+/** Um passo do percurso, com a hora em que aconteceu. */
+export interface HistoricoEncomenda {
+  id: string;
+  status: OrderStatus;
+  previous_status: OrderStatus | null;
+  notes: string | null;
+  detalhe?: Record<string, unknown> | null;
+  publico?: boolean;
+  /** Responsável pela mudança (preenchido pelo histórico da base). */
+  changed_by?: string | null;
+  created_at: string;
+}
+
+/** Endereço estruturado — tudo obrigatório na entrega ao domicílio. */
+export interface DadosEntrega {
+  provinciaId: string;
+  municipio: string;
+  bairro: string;
+  rua: string;
+  pontoReferencia: string;
+}
+
 export type PaymentStatus = "pending" | "partial" | "paid" | "refunded";
+
+/** 0049: o dinheiro e a logística são duas linhas de estado independentes. */
+export type FinancialStatus =
+  | "AGUARDA_PAGAMENTO"
+  | "COMPROVATIVO_ENVIADO"
+  | "EM_VALIDACAO"
+  | "PAGO_CONFIRMADO"
+  | "PAGAMENTO_REJEITADO"
+  | "PAGAMENTO_DISPENSADO"
+  | "PAGAMENTO_COMBINADO";
+
+export type PaymentPolicy = "pagamento_antecipado" | "pagamento_combinado";
+
+export const ROTULO_FINANCEIRO: Record<FinancialStatus, string> = {
+  AGUARDA_PAGAMENTO: "Aguarda pagamento",
+  COMPROVATIVO_ENVIADO: "Comprovativo enviado",
+  EM_VALIDACAO: "Em validação",
+  PAGO_CONFIRMADO: "Pago confirmado",
+  PAGAMENTO_REJEITADO: "Pagamento rejeitado",
+  PAGAMENTO_DISPENSADO: "Pagamento combinado autorizado",
+  PAGAMENTO_COMBINADO: "Pagamento combinado",
+};
+
+export const CLASSE_FINANCEIRO: Record<FinancialStatus, string> = {
+  AGUARDA_PAGAMENTO: "bg-yellow-950/60 text-yellow-200",
+  COMPROVATIVO_ENVIADO: "bg-blue-950/60 text-blue-200",
+  EM_VALIDACAO: "bg-indigo-950/60 text-indigo-200",
+  PAGO_CONFIRMADO: "bg-green-950/60 text-green-200",
+  PAGAMENTO_REJEITADO: "bg-red-950/60 text-red-200",
+  PAGAMENTO_DISPENSADO: "bg-cyan-950/60 text-cyan-200",
+  PAGAMENTO_COMBINADO: "bg-cyan-950/60 text-cyan-200",
+};
+
+export interface DadosPagamento {
+  express: string;
+  iban: string;
+  titular: string;
+  instrucoes: string;
+}
+
+export interface Comprovativo {
+  id: string;
+  order_id: string;
+  file_name: string;
+  file_type: string;
+  file_size: number;
+  status: "enviado" | "em_validacao" | "aprovado" | "rejeitado" | "substituido";
+  rejection_reason: string | null;
+  submitted_at: string;
+  reviewed_at: string | null;
+  validated_amount: number | null;
+  url?: string;
+}
+
+export interface EstadoFinanceiro {
+  id: string;
+  financial_status: FinancialStatus;
+  payment_policy: PaymentPolicy;
+  payment_mode: "TRANSFERENCIA_BANCARIA_EXPRESS" | "PAGAMENTO_COM_REPRESENTANTE";
+  payment_exception_source: "territorio" | "autorizacao_individual" | "historico" | null;
+  payment_authorization_id: string | null;
+  payment_authorized_by: string | null;
+  payment_authorized_at: string | null;
+  assigned_representative_id: string | null;
+  payment_validated_amount: number | null;
+  payment_validated_by: string | null;
+  payment_validated_at: string | null;
+  payment_rejection_reason: string | null;
+  total_confirmacao_pendente: boolean;
+  total_confirmado_em: string | null;
+  total_amount: number;
+  delivery_fee: number;
+  delivery_fee_pendente: boolean;
+  tracking_code: string | null;
+  reference: string;
+  /** Estado logístico, quando a consulta o traz junto. */
+  status?: OrderStatus;
+}
 
 /**
  * Estado que a gestão pode dar a uma venda no momento em que a regista.
@@ -31,9 +136,19 @@ export interface CartLine {
 export interface PlaceOrderResult {
   order_id: string;
   reference: string;
+  /** Código público INK-ANO-NNNNNN (0048). Ausente em bases por migrar. */
+  tracking_code?: string;
   total: number;
-  /** Taxa de entrega já incluída em `total`. Ausente antes da migração 0010. */
+  /** Taxa já incluída em `total`. Zero quando ainda está pendente. */
   delivery_fee?: number;
+  /** `true` = taxa não confirmada; nesse caso NÃO entra no total. */
+  delivery_fee_pendente?: boolean;
+  modalidade?: "pickup" | "delivery";
+  /** Cliente final ou revendedor (0050). Ausente em bases por migrar. */
+  tipo_conta?: "cliente" | "revendedor";
+  /** Preenchido pela migração 0049. Ausente em bases por migrar. */
+  financial_status?: FinancialStatus;
+  payment_policy?: PaymentPolicy;
   duplicated: boolean;
 }
 
@@ -98,9 +213,18 @@ export async function placeOrder(
     contactPhone?: string;
     notes?: string;
     clientRef?: string;
+    /** Obrigatório quando `deliveryMethod === "delivery"` (0048). */
+    entrega?: DadosEntrega;
+    /** `revendedor` usa preços de revenda e mínimo de unidades (0050). */
+    tipoConta?: "cliente" | "revendedor";
   } = {}
 ): Promise<PlaceOrderResult> {
   const supabase = createClientBrowser();
+  // `p_tipo_conta` só viaja no checkout de revenda. O PostgREST **não ignora**
+  // argumentos desconhecidos: numa base que ainda não tenha a 0050 responde
+  // PGRST202 (função não encontrada) e o checkout de cliente parava. Sem este
+  // campo, o cliente usa a assinatura de 11 argumentos da 0048 e funciona nas
+  // duas situações.
   const { data, error } = await supabase.rpc("place_order", {
     p_items: items,
     p_delivery_method: options.deliveryMethod ?? "pickup",
@@ -108,6 +232,12 @@ export async function placeOrder(
     p_contact_phone: options.contactPhone ?? null,
     p_notes: options.notes ?? null,
     p_client_ref: options.clientRef ?? crypto.randomUUID(),
+    p_delivery_provincia_id: options.entrega?.provinciaId ?? null,
+    p_delivery_municipio: options.entrega?.municipio ?? null,
+    p_delivery_bairro: options.entrega?.bairro ?? null,
+    p_delivery_rua: options.entrega?.rua ?? null,
+    p_delivery_ponto_referencia: options.entrega?.pontoReferencia ?? null,
+    ...(options.tipoConta ? { p_tipo_conta: options.tipoConta } : {}),
   });
   rpcError(error);
   return data as PlaceOrderResult;
@@ -116,15 +246,42 @@ export async function placeOrder(
 export async function updateOrderStatus(
   orderId: string,
   status: OrderStatus,
-  notes?: string
+  notes?: string,
+  transporte: {
+    carrier?: string | null;
+    shippingReference?: string | null;
+    internalNotes?: string | null;
+  } = {}
 ): Promise<void> {
   const supabase = createClientBrowser();
   const { error } = await supabase.rpc("update_order_status", {
     p_order_id: orderId,
     p_status: status,
     p_notes: notes ?? null,
+    p_carrier: transporte.carrier ?? null,
+    p_shipping_reference: transporte.shippingReference ?? null,
+    p_internal_notes: transporte.internalNotes ?? null,
   });
   rpcError(error);
+}
+
+/**
+ * Confirmar a taxa de transporte. O total da encomenda só passa a incluir a
+ * taxa depois deste passo — e a base recusa expedir sem ele.
+ */
+export async function definirTaxaEncomenda(
+  orderId: string,
+  taxa: number,
+  observacao?: string
+): Promise<{ delivery_fee: number; total: number }> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("definir_taxa_encomenda", {
+    p_order_id: orderId,
+    p_taxa: taxa,
+    p_observacao: observacao ?? null,
+  });
+  rpcError(error);
+  return data as { delivery_fee: number; total: number };
 }
 
 export async function createReservation(
@@ -459,4 +616,195 @@ export async function listFavorites(userId: string) {
     .order("created_at", { ascending: false });
   rpcError(error);
   return data ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// Pagamentos de encomendas (0049)
+// ---------------------------------------------------------------------------
+
+/** Dados bancários: vêm de `platform_settings`, nunca do código. */
+export async function dadosPagamento(): Promise<DadosPagamento> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("dados_pagamento_inuka");
+  rpcError(error);
+  return data as DadosPagamento;
+}
+
+export async function estadoFinanceiroEncomenda(orderId: string): Promise<EstadoFinanceiro | null> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      `id, financial_status, payment_policy, payment_mode, payment_exception_source,
+       payment_authorization_id, payment_authorized_by, payment_authorized_at,
+       assigned_representative_id, payment_validated_amount, payment_validated_by,
+       payment_validated_at, payment_rejection_reason, total_confirmacao_pendente,
+       total_confirmado_em, total_amount, delivery_fee, delivery_fee_pendente,
+       tracking_code, reference`
+    )
+    .eq("id", orderId)
+    .maybeSingle();
+  rpcError(error);
+  return (data as EstadoFinanceiro | null) ?? null;
+}
+
+export async function listarComprovativos(orderId: string): Promise<Comprovativo[]> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase
+    .from("order_payment_proofs")
+    .select(
+      "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount"
+    )
+    .eq("order_id", orderId)
+    .order("submitted_at", { ascending: false });
+  rpcError(error);
+  return (data ?? []) as Comprovativo[];
+}
+
+export async function urlComprovativo(proofId: string): Promise<string> {
+  const r = await fetch(`/api/comprovativos/${proofId}`, { cache: "no-store" });
+  if (!r.ok) {
+    const corpo = (await r.json().catch(() => ({}))) as { error?: string };
+    throw new Error(corpo.error ?? "Não foi possível abrir o comprovativo.");
+  }
+  const corpo = (await r.json()) as { url?: string };
+  if (!corpo.url) throw new Error("O comprovativo já não está disponível.");
+  return corpo.url;
+}
+
+async function sha256(ficheiro: File): Promise<string> {
+  if (!globalThis.crypto?.subtle) return "";
+  const bytes = await ficheiro.arrayBuffer();
+  const resumo = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(resumo))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/**
+ * Envia o comprovativo para a rota, que valida assinatura/MIME/tamanho no
+ * servidor antes de o guardar no bucket privado. A base regista a submissão.
+ */
+export async function submeterComprovativo(
+  orderId: string,
+  ficheiro: File
+): Promise<Comprovativo> {
+  const corpo = new FormData();
+  corpo.append("order_id", orderId);
+  corpo.append("ficheiro", ficheiro);
+  corpo.append("sha256", await sha256(ficheiro));
+
+  const r = await fetch("/api/comprovativos", { method: "POST", body: corpo });
+  if (!r.ok) {
+    const dados = (await r.json().catch(() => ({}))) as { error?: string };
+    throw new Error(dados.error ?? "Não foi possível enviar o comprovativo.");
+  }
+  const dados = (await r.json()) as { comprovativo?: Comprovativo };
+  if (!dados.comprovativo) throw new Error("O comprovativo não foi registado.");
+  return dados.comprovativo;
+}
+
+export async function iniciarValidacaoPagamento(orderId: string): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("iniciar_validacao_pagamento", { p_order_id: orderId });
+  rpcError(error);
+}
+
+export async function confirmarPagamentoEncomenda(
+  orderId: string,
+  valor: number,
+  nota?: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("confirmar_pagamento_encomenda", {
+    p_order_id: orderId,
+    p_valor: valor,
+    p_nota: nota ?? null,
+  });
+  rpcError(error);
+}
+
+export async function rejeitarPagamentoEncomenda(
+  orderId: string,
+  motivo: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("rejeitar_pagamento_encomenda", {
+    p_order_id: orderId,
+    p_motivo: motivo,
+  });
+  rpcError(error);
+}
+
+export async function solicitarNovoComprovativo(
+  orderId: string,
+  motivo: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("solicitar_novo_comprovativo", {
+    p_order_id: orderId,
+    p_motivo: motivo,
+  });
+  rpcError(error);
+}
+
+export async function associarRepresentanteEncomenda(
+  orderId: string,
+  representanteId: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("associar_representante_encomenda", {
+    p_order_id: orderId,
+    p_representante_id: representanteId,
+  });
+  rpcError(error);
+}
+
+export async function confirmarTotalEncomenda(orderId: string): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("confirmar_total_encomenda", { p_order_id: orderId });
+  rpcError(error);
+}
+
+export interface AutorizacaoPagamento {
+  id: string;
+  customer_id: string;
+  is_active: boolean;
+  modalidade_permitida: string;
+  provincia_id: string | null;
+  valida_ate: string | null;
+  observacao: string | null;
+  concedida_por: string | null;
+  concedida_em: string;
+  revogada_por: string | null;
+  revogada_em: string | null;
+  motivo_revogacao: string | null;
+}
+
+export async function autorizarPagamentoCliente(
+  clienteId: string,
+  validaAte: string | null,
+  provinciaId: string | null,
+  observacao: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("autorizar_pagamento_combinado", {
+    p_customer_id: clienteId,
+    p_valida_ate: validaAte,
+    p_provincia_id: provinciaId,
+    p_observacao: observacao,
+  });
+  rpcError(error);
+}
+
+export async function revogarAutorizacaoPagamento(
+  clienteId: string,
+  motivo: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("revogar_autorizacao_pagamento", {
+    p_customer_id: clienteId,
+    p_motivo: motivo,
+  });
+  rpcError(error);
 }

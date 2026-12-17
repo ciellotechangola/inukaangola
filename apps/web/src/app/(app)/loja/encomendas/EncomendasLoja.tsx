@@ -19,12 +19,17 @@ interface OrderRow {
 }
 
 const STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: "pending", label: "Pendente" },
-  { value: "confirmed", label: "Confirmada" },
+  { value: "pending", label: "Registada" },
+  { value: "confirmed", label: "Encomenda confirmada" },
   { value: "preparing", label: "Em preparação" },
-  { value: "ready_pickup", label: "Pronta para levantamento" },
-  { value: "in_delivery", label: "Em entrega" },
-  { value: "completed", label: "Concluída" },
+  { value: "picked_up", label: "Retirado da loja" },
+  { value: "shipped", label: "Embarcado" },
+  { value: "in_transit", label: "A caminho" },
+  { value: "arrived", label: "Chegada ao destino" },
+  { value: "ready_pickup", label: "Disponível para levantamento" },
+  { value: "in_delivery", label: "A caminho (antigo)" },
+  { value: "delivered", label: "Entregue ao cliente" },
+  { value: "completed", label: "Concluída (antigo)" },
   { value: "cancelled", label: "Cancelada" },
 ];
 
@@ -85,7 +90,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
   }, [provinciaId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   async function mudar(id: string, status: OrderStatus) {
@@ -102,7 +107,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
 
   const visiveis = orders.filter((o) => {
     if (filtro === "all") return true;
-    if (filtro === "ativas") return ["pending", "confirmed", "preparing", "in_delivery"].includes(o.status);
+    if (filtro === "ativas") return ["pending", "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "in_delivery"].includes(o.status);
     return o.status === filtro;
   });
 
@@ -125,7 +130,7 @@ export default function EncomendasLoja({ provinciaId }: { provinciaId: string | 
                 ? orders.length
                 : orders.filter((o) =>
                     f.valor === "ativas"
-                      ? ["pending", "confirmed", "preparing", "in_delivery"].includes(o.status)
+                      ? ["pending", "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "in_delivery"].includes(o.status)
                       : o.status === f.valor
                   ).length}
             </span>

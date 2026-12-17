@@ -41,12 +41,17 @@ export default function AvisoVisibilidade({ diag }: { diag: DiagnosticoRls }) {
         <code className="rounded bg-[#111] px-1.5 py-0.5 text-[#FFD76A]">
           supabase/REPARAR_RLS.sql
         </code>{" "}
-        no SQL Editor do Supabase. O ficheiro só repõe políticas — não apaga nem altera
-        nenhuma linha ({total} {total === 1 ? "linha afetada" : "linhas afetadas"}).
+        no SQL Editor do Supabase — ou aplicando{" "}
+        <code className="rounded bg-[#111] px-1.5 py-0.5 text-[#FFD76A]">
+          supabase/PATCH_CENTRAL_PEDIDOS.sql
+        </code>{" "}
+        quando a tabela em falta é um contador interno. Nenhum dos ficheiros apaga ou altera
+        linhas ({total} {total === 1 ? "linha afetada" : "linhas afetadas"}).
       </p>
 
       <p className="mt-3 text-xs text-[#8A8A8A]">
-        Se isto voltar a aparecer, alguém voltou a executar a migração 0002 sozinha.{" "}
+        A migração 0002 já não pode ser executada sozinha numa base evoluída — recusa-se, para não
+        repor políticas antigas por cima das actuais.{" "}
         <Link href="/gerente" className="text-[#D4A017] hover:underline">
           Voltar ao painel
         </Link>

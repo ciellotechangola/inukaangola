@@ -18,6 +18,7 @@ import {
 import { createClientBrowser } from "@/lib/supabase-browser";
 import FotoProduto from "@/components/produto/FotoProduto";
 import { formatCurrency } from "@/lib/utils";
+import { gravarCarrinhoRevenda, lerCarrinhoRevenda } from "@/lib/revenda-carrinho";
 import type { ProdutoGrosso } from "@/lib/revenda";
 
 interface LinhaCarrinho {
@@ -45,9 +46,14 @@ const CHAVE_PRECOS = "inuka:revenda:precos-venda";
  * aquisição — a margem é o negócio dele, não uma condição da INUKA.
  *
  * A regra do pedido é uma só, vinda da base (`minha_revenda().regras`): **N
- * unidades no total** (4, por regra da casa). Cada linha começa em 1 unidade e
- * o revendedor sobe como quiser; 4 do mesmo produto valem tanto como 1+1+1+1
- * de quatro produtos. Quem soma é o carrinho, não a lista de produtos.
+ * unidades no total**. Cada linha começa em 1 unidade e o revendedor sobe como
+ * quiser; N do mesmo produto valem tanto como várias linhas que somem N.
+ * Quem soma é o carrinho, não a lista de produtos.
+ *
+ * Desde a 0050 o carrinho fica guardado por conta e alimenta dois destinos:
+ * «Finalizar encomenda» abre o checkout partilhado com o cliente (pagamento e
+ * rastreio em `orders`), enquanto «Pedir cotação» continua a usar a cotação
+ * antiga em `revendedor_pedidos`. Nenhum dos dois usa preço de cliente final.
  */
 export default function CatalogoGrosso({
   produtos,
@@ -64,6 +70,7 @@ export default function CatalogoGrosso({
   const [procura, setProcura] = useState("");
   const [categoria, setCategoria] = useState("");
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
+  const [carrinhoLido, setCarrinhoLido] = useState(false);
   /** Preço de venda escolhido pelo revendedor, por produto. */
   const [precos, setPrecos] = useState<Record<string, number>>({});
   const [precosLidos, setPrecosLidos] = useState(false);
@@ -115,6 +122,18 @@ export default function CatalogoGrosso({
       // Guardar é uma comodidade; falhar não pode partir o catálogo.
     }
   }, [precos, precosLidos, chavePrecos]);
+
+  // As quantidades escolhidas aqui têm de chegar ao checkout do mesmo
+  // revendedor. Só as lemos depois da montagem, pelo mesmo motivo dos preços.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ler localStorage na montagem
+    setCarrinho(lerCarrinhoRevenda(revendedor.id));
+    setCarrinhoLido(true);
+  }, [revendedor.id]);
+
+  useEffect(() => {
+    if (carrinhoLido) gravarCarrinhoRevenda(revendedor.id, carrinho);
+  }, [carrinho, carrinhoLido, revendedor.id]);
 
   const categorias = useMemo(
     () => [...new Set(produtos.map((p) => p.categoria).filter(Boolean) as string[])].sort(),
@@ -799,20 +818,31 @@ export default function CatalogoGrosso({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={enviarPedido}
-                disabled={aEnviar || !podeEnviar}
-                title={
-                  podeEnviar
-                    ? undefined
-                    : `Selecione pelo menos ${minimo} unidades para poder finalizar a compra.`
-                }
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#D4A017]"
-              >
-                {aEnviar ? "A enviar…" : "Enviar pedido"}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {podeEnviar && (
+                  <Link
+                    href="/revenda/checkout"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
+                  >
+                    Finalizar encomenda
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={enviarPedido}
+                  disabled={aEnviar || !podeEnviar}
+                  title={
+                    podeEnviar
+                      ? "Enviar pedido para cotação da gestão"
+                      : `Selecione pelo menos ${minimo} unidades para poder finalizar a compra.`
+                  }
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#3A3A3A] px-4 py-2.5 text-sm font-medium text-[#C9C9C9] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#3A3A3A] disabled:hover:text-[#C9C9C9]"
+                >
+                  {aEnviar ? "A enviar…" : "Pedir cotação"}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

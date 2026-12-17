@@ -7,12 +7,17 @@ import { formatCurrency } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 const ESTADO: Record<string, { rotulo: string; cor: string }> = {
-  pending: { rotulo: "Pendente", cor: "bg-yellow-950/60 text-yellow-200" },
-  confirmed: { rotulo: "Confirmada", cor: "bg-blue-950/60 text-blue-200" },
+  pending: { rotulo: "Registada", cor: "bg-yellow-950/60 text-yellow-200" },
+  confirmed: { rotulo: "Encomenda confirmada", cor: "bg-blue-950/60 text-blue-200" },
   preparing: { rotulo: "Em preparação", cor: "bg-indigo-950/60 text-indigo-200" },
-  ready_pickup: { rotulo: "Pronta para levantamento", cor: "bg-cyan-950/60 text-cyan-200" },
-  in_delivery: { rotulo: "Em entrega", cor: "bg-purple-950/60 text-purple-200" },
-  completed: { rotulo: "Concluída", cor: "bg-green-950/60 text-green-200" },
+  picked_up: { rotulo: "Retirado da loja", cor: "bg-cyan-950/60 text-cyan-200" },
+  shipped: { rotulo: "Embarcado", cor: "bg-sky-950/60 text-sky-200" },
+  in_transit: { rotulo: "A caminho", cor: "bg-purple-950/60 text-purple-200" },
+  arrived: { rotulo: "Chegada ao destino", cor: "bg-emerald-950/60 text-emerald-200" },
+  ready_pickup: { rotulo: "Disponível para levantamento", cor: "bg-cyan-950/60 text-cyan-200" },
+  in_delivery: { rotulo: "A caminho", cor: "bg-purple-950/60 text-purple-200" },
+  delivered: { rotulo: "Entregue ao cliente", cor: "bg-green-950/60 text-green-200" },
+  completed: { rotulo: "Entregue ao cliente", cor: "bg-green-950/60 text-green-200" },
   cancelled: { rotulo: "Cancelada", cor: "bg-red-950/60 text-red-200" },
 };
 

@@ -12,21 +12,29 @@ import { updateOrderStatus } from "@/lib/api";
  * Só aparece quando a encomenda está em entrega ou pronta para levantamento —
  * antes disso não haveria nada para confirmar, e a base recusa a transição.
  */
-export default function ConfirmarEntrega({ orderId }: { orderId: string }) {
+export default function ConfirmarEntrega({
+  orderId,
+  modalidade = "delivery",
+}: {
+  orderId: string;
+  modalidade?: string;
+}) {
   const router = useRouter();
   const [aConfirmar, setAConfirmar] = useState(false);
   const [erro, setErro] = useState("");
 
   async function confirmar() {
     const certo = window.confirm(
-      "Confirma que recebeu esta encomenda? A encomenda fica concluída e não pode ser alterada depois."
+      modalidade === "pickup"
+        ? "Confirma que levantou a encomenda na delegação? Não pode ser alterada depois."
+        : "Confirma que recebeu esta encomenda? A encomenda fica concluída e não pode ser alterada depois."
     );
     if (!certo) return;
 
     setErro("");
     setAConfirmar(true);
     try {
-      await updateOrderStatus(orderId, "completed", "Recebida pelo cliente");
+      await updateOrderStatus(orderId, "delivered", "Recebida pelo cliente");
       router.refresh();
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível confirmar.");
@@ -43,7 +51,7 @@ export default function ConfirmarEntrega({ orderId }: { orderId: string }) {
         className="inline-flex items-center gap-2 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
       >
         <PackageCheck className="h-3.5 w-3.5" />
-        {aConfirmar ? "A confirmar…" : "Já recebi a encomenda"}
+        {aConfirmar ? "A confirmar…" : modalidade === "pickup" ? "Já levantei" : "Já recebi a encomenda"}
       </button>
       <span className="text-[11px] text-[#6F6F6F]">
         Confirme só depois de ter o produto em mãos.

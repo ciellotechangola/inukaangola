@@ -62,6 +62,10 @@ const PARTES = [
   { ficheiro: "migrations/0045_diagnostico_de_visibilidade.sql", titulo: "DIAGNÓSTICO DE VISIBILIDADE (RLS)" },
   { ficheiro: "migrations/0046_estado_da_venda_por_perfil.sql", titulo: "ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE" },
   { ficheiro: "migrations/0047_controlo_nacional_e_isolamento_provincial.sql", titulo: "CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL" },
+  { ficheiro: "migrations/0048_logistica_nacional_de_encomendas.sql", titulo: "LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA" },
+  { ficheiro: "migrations/0049_pagamentos_e_excecoes_provinciais.sql", titulo: "PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL" },
+  { ficheiro: "migrations/0050_checkout_revendedor.sql", titulo: "CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES" },
+  { ficheiro: "migrations/0051_central_de_pedidos_rls_e_contagens.sql", titulo: "CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS" },
 ];
 
 const cabecalho = `-- =============================================================================

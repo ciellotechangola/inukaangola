@@ -3,31 +3,69 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClientBrowser } from "@/lib/supabase-browser";
-import { updateOrderStatus, type OrderStatus } from "@/lib/api";
+import {
+  definirTaxaEncomenda,
+  updateOrderStatus,
+  type HistoricoEncomenda,
+  type OrderStatus,
+} from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
+import ValidacaoPagamentos from "@/components/pagamentos/ValidacaoPagamentos";
+import AutorizacaoPagamento from "@/components/pagamentos/AutorizacaoPagamento";
 
 interface OrderRow {
   id: string;
   reference: string;
+  tracking_code: string | null;
   status: OrderStatus;
   total_amount: number;
   delivery_method: string;
+  delivery_provincia_id: string | null;
+  delivery_municipio: string | null;
+  delivery_bairro: string | null;
+  delivery_rua: string | null;
+  delivery_ponto_referencia: string | null;
+  delivery_fee: number;
+  delivery_fee_pendente: boolean;
+  taxa_observacao: string | null;
+  taxa_confirmada_por: string | null;
+  shipping_carrier: string | null;
+  shipping_reference: string | null;
+  internal_notes: string | null;
   created_at: string;
   customer_id: string;
+  /** 0050: cliente final ou revendedor. Linhas antigas são sempre cliente. */
+  tipo_conta?: "cliente" | "revendedor";
   contact_phone: string | null;
   seller: { full_name: string } | null;
   customer: { full_name: string; phone: string | null } | null;
 }
 
 const STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: "pending", label: "Pendente" },
-  { value: "confirmed", label: "Confirmada" },
+  { value: "pending", label: "Registada" },
+  { value: "confirmed", label: "Encomenda confirmada" },
   { value: "preparing", label: "Em preparação" },
-  { value: "ready_pickup", label: "Pronta para levantamento" },
-  { value: "in_delivery", label: "Em entrega" },
-  { value: "completed", label: "Concluída" },
+  { value: "picked_up", label: "Retirado da loja" },
+  { value: "shipped", label: "Embarcado" },
+  { value: "in_transit", label: "A caminho" },
+  { value: "arrived", label: "Chegada ao destino" },
+  { value: "ready_pickup", label: "Disponível para levantamento" },
+  { value: "delivered", label: "Entregue ao cliente" },
   { value: "cancelled", label: "Cancelada" },
 ];
+
+const ROTULO: Record<string, string> = Object.fromEntries(
+  STATUSES.map((s) => [s.value, s.label])
+);
+
+const PASSOS_ENTREGA: OrderStatus[] = [
+  "confirmed", "preparing", "picked_up", "shipped", "in_transit", "arrived", "delivered",
+];
+const PASSOS_LEVANTAMENTO: OrderStatus[] = ["confirmed", "preparing", "ready_pickup", "delivered"];
+
+function nomeDe(perfis: Map<string, string>, id: string | null | undefined): string {
+  return id ? perfis.get(id) ?? id.slice(0, 8) : "Sistema";
+}
 
 export default function ManagerOrdersPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -35,101 +73,203 @@ export default function ManagerOrdersPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState<string>("all");
+  const [tipoFiltro, setTipoFiltro] = useState<"all" | "cliente" | "revendedor">("all");
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [perfis, setPerfis] = useState<Map<string, string>>(new Map());
+  const [provincias, setProvincias] = useState<Map<string, string>>(new Map());
+  const [historico, setHistorico] = useState<HistoricoEncomenda[]>([]);
+  const [taxa, setTaxa] = useState("");
+  const [obsTaxa, setObsTaxa] = useState("");
+  const [transportadora, setTransportadora] = useState("");
+  const [embarque, setEmbarque] = useState("");
+  const [notaInterna, setNotaInterna] = useState("");
+  const [aTrabalhar, setATrabalhar] = useState(false);
 
   const load = useCallback(async () => {
     const supabase = createClientBrowser();
-
-    // `orders.customer_id` aponta para `auth.users`, não para `public.profiles`.
-    // Por isso `profiles!orders_customer_id_fkey` não existe e o PostgREST
-    // respondia "Could not find a relationship between 'orders' and 'profiles'".
-    // O vendedor tem FK real para profiles, esse embed é válido.
     const { data, error: err } = await supabase
       .from("orders")
       .select(
-        "id, reference, status, total_amount, delivery_method, created_at, customer_id, contact_phone, seller:profiles!orders_seller_id_fkey(full_name)"
+        `id, reference, tracking_code, status, total_amount, delivery_method,
+         delivery_provincia_id, delivery_municipio, delivery_bairro, delivery_rua,
+         delivery_ponto_referencia, delivery_fee, delivery_fee_pendente,
+         taxa_observacao, taxa_confirmada_por, shipping_carrier, shipping_reference,
+         internal_notes, created_at, customer_id, tipo_conta, contact_phone,
+         seller:profiles!orders_seller_id_fkey(full_name)`
       )
       .order("created_at", { ascending: false })
       .limit(100);
 
     if (err) {
-      setError(err.message);
+      setError(
+        /tipo_conta|tracking_code/i.test(err.message)
+          ? "Aplique as migrações 0048–0050 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
+          : err.message
+      );
       setLoading(false);
       return;
     }
 
     const linhas = (data ?? []) as unknown as Omit<OrderRow, "customer">[];
     const ids = [...new Set(linhas.map((o) => o.customer_id).filter(Boolean))];
+    const [clientesRes, perfisRes, provRes] = await Promise.all([
+      ids.length
+        ? supabase.from("profiles").select("id, full_name, phone").in("id", ids)
+        : Promise.resolve({ data: [] }),
+      supabase.from("profiles").select("id, full_name").limit(500),
+      supabase.from("provincias").select("id, nome").order("nome", { ascending: true }),
+    ]);
 
-    // Segunda consulta para os nomes dos clientes, juntos pelo id.
     const clientes = new Map<string, { full_name: string; phone: string | null }>();
-    if (ids.length > 0) {
-      const { data: perfis } = await supabase
-        .from("profiles")
-        .select("id, full_name, phone")
-        .in("id", ids);
-      for (const p of perfis ?? []) {
-        clientes.set(p.id as string, {
-          full_name: p.full_name as string,
-          phone: (p.phone as string | null) ?? null,
-        });
-      }
+    for (const p of (clientesRes.data ?? []) as { id: string; full_name: string; phone: string | null }[]) {
+      clientes.set(p.id, { full_name: p.full_name, phone: p.phone });
     }
+    const nomes = new Map<string, string>();
+    for (const p of (perfisRes.data ?? []) as { id: string; full_name: string }[]) nomes.set(p.id, p.full_name);
+    const provs = new Map<string, string>();
+    for (const p of (provRes.data ?? []) as { id: string; nome: string }[]) provs.set(p.id, p.nome);
 
+    setPerfis(nomes);
+    setProvincias(provs);
     setError("");
-    setOrders(
-      linhas.map((o) => ({ ...o, customer: clientes.get(o.customer_id) ?? null })) as OrderRow[]
-    );
+    setOrders(linhas.map((o) => ({ ...o, customer: clientes.get(o.customer_id) ?? null })) as OrderRow[]);
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    load();
+    // Microtask: carregar altera estado e o React não aceita setState
+    // síncrono no corpo do efeito.
+    void Promise.resolve().then(load);
   }, [load]);
 
-  async function changeStatus(orderId: string, status: OrderStatus) {
+  useEffect(() => {
+    // O cartão de pagamento dentro da conversa leva o tipo da conta aqui
+    // (`?tipo=revendedor`), para a gestão abrir a lista já filtrada.
+    void Promise.resolve().then(() => {
+      const tipo = new URLSearchParams(window.location.search).get("tipo");
+      if (tipo === "cliente" || tipo === "revendedor") setTipoFiltro(tipo);
+    });
+  }, []);
+
+  const abrirEncomenda = useCallback(async (order: OrderRow) => {
+    setAberto(order.id);
+    setTaxa(order.delivery_fee > 0 ? String(Number(order.delivery_fee)) : "");
+    setObsTaxa(order.taxa_observacao ?? "");
+    setTransportadora(order.shipping_carrier ?? "");
+    setEmbarque(order.shipping_reference ?? "");
+    setNotaInterna(order.internal_notes ?? "");
+    const supabase = createClientBrowser();
+    const { data } = await supabase
+      .from("order_status_history")
+      .select("id, status, previous_status, notes, detalhe, publico, created_at, changed_by")
+      .eq("order_id", order.id)
+      .order("created_at", { ascending: true });
+    setHistorico((data ?? []) as HistoricoEncomenda[]);
+  }, []);
+
+  async function changeStatus(order: OrderRow, status: OrderStatus) {
     setError("");
     setNotice("");
+    setATrabalhar(true);
     try {
-      await updateOrderStatus(orderId, status);
-      setNotice("Estado atualizado.");
+      await updateOrderStatus(order.id, status, undefined, {
+        carrier: transportadora || null,
+        shippingReference: embarque || null,
+        internalNotes: notaInterna || null,
+      });
+      setNotice(`Estado de ${order.tracking_code ?? order.reference} atualizado.`);
       await load();
+      await abrirEncomenda(order);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível atualizar.");
+    } finally {
+      setATrabalhar(false);
     }
   }
 
-  const visible = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  async function confirmarTaxa(order: OrderRow) {
+    const valor = Number(taxa.replace(",", "."));
+    if (!Number.isFinite(valor) || valor < 0) {
+      setError("Indique uma taxa válida (zero ou superior).");
+      return;
+    }
+    setError("");
+    setNotice("");
+    setATrabalhar(true);
+    try {
+      const r = await definirTaxaEncomenda(order.id, valor, obsTaxa || undefined);
+      setNotice(
+        `Taxa de ${formatCurrency(Number(r.delivery_fee))} confirmada. Total: ${formatCurrency(Number(r.total))}. O cliente foi notificado.`
+      );
+      await load();
+      await abrirEncomenda(order);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível confirmar a taxa.");
+    } finally {
+      setATrabalhar(false);
+    }
+  }
+
+  const doTipo =
+    tipoFiltro === "all" ? orders : orders.filter((o) => (o.tipo_conta ?? "cliente") === tipoFiltro);
+  const visible = filter === "all" ? doTipo : doTipo.filter((o) => o.status === filter);
+  const pendentes = doTipo.filter((o) => o.delivery_fee_pendente).length;
+  const clientes = orders.filter((o) => (o.tipo_conta ?? "cliente") === "cliente").length;
+  const revendedores = orders.filter((o) => o.tipo_conta === "revendedor").length;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-6xl px-4 py-10">
       <Link href="/gerente" className="mb-6 inline-block text-sm text-[#A3A3A3] hover:text-[#D4A017]">
         ← Painel de gestão
       </Link>
-      <h1 className="mb-6 text-3xl font-light text-[#F5F5F5]">Encomendas</h1>
+      <div className="mb-6">
+        <h1 className="text-3xl font-light text-[#F5F5F5]">Encomendas</h1>
+        <p className="mt-2 text-sm text-[#8A8A8A]">
+          {doTipo.length} encomenda{doTipo.length === 1 ? "" : "s"} · {pendentes} com taxa por confirmar
+          {" · "}
+          {revendedores} de revendedores
+        </p>
+      </div>
+
+      <ValidacaoPagamentos />
 
       {error && <div className="mb-4 rounded-lg bg-red-950/50 p-3 text-sm text-red-200">{error}</div>}
       {notice && <div className="mb-4 rounded-lg bg-green-950/50 p-3 text-sm text-green-200">{notice}</div>}
 
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(
+          [
+            ["all", `Todas (${orders.length})`],
+            ["cliente", `Clientes (${clientes})`],
+            ["revendedor", `Revendedores (${revendedores})`],
+          ] as const
+        ).map(([valor, rotulo]) => (
+          <button
+            key={valor}
+            onClick={() => setTipoFiltro(valor)}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium ${
+              tipoFiltro === valor
+                ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
+                : "border border-[#404040] text-[#A3A3A3]"
+            }`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-6 flex flex-wrap gap-2">
         <button
           onClick={() => setFilter("all")}
-          className={`rounded-full px-4 py-1.5 text-sm ${
-            filter === "all"
-              ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
-              : "border border-[#404040] text-[#A3A3A3]"
-          }`}
+          className={`rounded-full px-4 py-1.5 text-sm ${filter === "all" ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]" : "border border-[#404040] text-[#A3A3A3]"}`}
         >
-          Todas
+          Todos os estados ({doTipo.length})
         </button>
         {STATUSES.map((s) => (
           <button
             key={s.value}
             onClick={() => setFilter(s.value)}
-            className={`rounded-full px-4 py-1.5 text-sm ${
-              filter === s.value
-                ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
-                : "border border-[#404040] text-[#A3A3A3]"
-            }`}
+            className={`rounded-full px-4 py-1.5 text-sm ${filter === s.value ? "border border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]" : "border border-[#404040] text-[#A3A3A3]"}`}
           >
             {s.label}
           </button>
@@ -144,41 +284,243 @@ export default function ManagerOrdersPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {visible.map((order) => (
-            <div
-              key={order.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#1A1A1A] p-5"
-            >
-              <div>
-                <p className="font-medium text-[#F5F5F5]">{order.reference}</p>
-                <p className="text-xs text-[#525252]">
-                  {order.customer?.full_name ?? "Cliente"}
-                  {order.customer?.phone ? ` · ${order.customer.phone}` : ""} ·{" "}
-                  {new Date(order.created_at).toLocaleString("pt-PT")}
-                </p>
-                <p className="mt-0.5 text-xs text-[#6F6F6F]">
-                  {order.delivery_method === "delivery" ? "Entrega" : "Levantamento"}
-                  {order.seller?.full_name ? ` · colaborador: ${order.seller.full_name}` : " · sem colaborador"}
-                </p>
+          {visible.map((order) => {
+            const passos = order.delivery_method === "delivery" ? PASSOS_ENTREGA : PASSOS_LEVANTAMENTO;
+            const actual = passos.indexOf(order.status);
+            return (
+              <div key={order.id} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <button
+                    onClick={() => (aberto === order.id ? setAberto(null) : void abrirEncomenda(order))}
+                    className="min-w-0 text-left"
+                  >
+                    <p className="font-medium tracking-wider text-[#D4A017]">
+                      {order.tracking_code ?? order.reference}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#8A8A8A]">
+                      <span>
+                        {order.customer?.full_name ??
+                          (order.tipo_conta === "revendedor" ? "Revendedor" : "Cliente")}
+                        {order.customer?.phone ? ` · ${order.customer.phone}` : ""} ·{" "}
+                        {new Date(order.created_at).toLocaleString("pt-PT")}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${
+                          order.tipo_conta === "revendedor"
+                            ? "border border-[#D4A017]/40 bg-[#D4A017]/10 text-[#D4A017]"
+                            : "bg-[#262626] text-[#A3A3A3]"
+                        }`}
+                      >
+                        {order.tipo_conta === "revendedor" ? "Revendedor" : "Cliente"}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6F6F6F]">
+                      {order.delivery_method === "delivery"
+                        ? `Entrega · ${provincias.get(order.delivery_provincia_id ?? "") ?? "—"}`
+                        : "Levantamento · Luanda"}
+                      {order.seller?.full_name ? ` · ${order.seller.full_name}` : " · sem colaborador"}
+                    </p>
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-sm text-[#F5F5F5]">{formatCurrency(Number(order.total_amount))}</p>
+                      <p className={`text-[11px] ${order.delivery_fee_pendente ? "text-[#D4A017]" : "text-[#6F6F6F]"}`}>
+                        {order.delivery_method === "pickup"
+                          ? "sem taxa"
+                          : order.delivery_fee_pendente
+                            ? "taxa por definir"
+                            : `entrega ${formatCurrency(Number(order.delivery_fee))}`}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#262626] px-3 py-1 text-xs text-[#C9C9C9]">
+                      {ROTULO[order.status] ?? order.status}
+                    </span>
+                  </div>
+                </div>
+
+                {order.status !== "cancelled" && actual >= 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {passos.map((s, i) => (
+                      <span
+                        key={s}
+                        className={`rounded-full px-2.5 py-1 text-[10px] ${
+                          i <= actual ? "bg-[#D4A017]/15 text-[#D4A017]" : "bg-[#202020] text-[#575757]"
+                        }`}
+                      >
+                        {ROTULO[s]}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {aberto === order.id && (
+                  <div className="mt-5 space-y-5 border-t border-[#262626] pt-5">
+                    {order.delivery_method === "delivery" && (
+                      <section className="rounded-lg border border-[#3A3118] bg-[#201A0C]/50 p-4">
+                        <h3 className="mb-3 text-xs uppercase tracking-wider text-[#B9A15A]">
+                          Taxa de transporte
+                        </h3>
+                        <p className="mb-3 text-[11px] leading-relaxed text-[#8A8A8A]">
+                          {order.delivery_fee_pendente
+                            ? "Por definir — não entra no total da encomenda. Confirme o valor e informe o cliente antes de expedir."
+                            : `Confirmada por ${nomeDe(perfis, order.taxa_confirmada_por)}. ${order.taxa_observacao ?? ""}`}
+                        </p>
+                        <div className="flex flex-wrap items-end gap-3">
+                          <label className="text-[11px] text-[#8A8A8A]">
+                            Taxa (Kz)
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={taxa}
+                              onChange={(e) => setTaxa(e.target.value)}
+                              className="ml-2 w-28 rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                            />
+                          </label>
+                          <label className="min-w-48 flex-1 text-[11px] text-[#8A8A8A]">
+                            Observação para o cliente
+                            <input
+                              value={obsTaxa}
+                              onChange={(e) => setObsTaxa(e.target.value)}
+                              placeholder="Ex.: portes confirmados com a transportadora"
+                              className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                            />
+                          </label>
+                          <button
+                            onClick={() => void confirmarTaxa(order)}
+                            disabled={aTrabalhar}
+                            className="rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+                          >
+                            Confirmar taxa
+                          </button>
+                        </div>
+                      </section>
+                    )}
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <label className="text-[11px] text-[#8A8A8A]">
+                        Transportadora / responsável
+                        <input
+                          value={transportadora}
+                          onChange={(e) => setTransportadora(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                        />
+                      </label>
+                      <label className="text-[11px] text-[#8A8A8A]">
+                        Referência de embarque
+                        <input
+                          value={embarque}
+                          onChange={(e) => setEmbarque(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                        />
+                      </label>
+                      <label className="text-[11px] text-[#8A8A8A]">
+                        Observação interna (só equipa)
+                        <input
+                          value={notaInterna}
+                          onChange={(e) => setNotaInterna(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <p className="mb-2 text-[11px] uppercase tracking-wider text-[#6F6F6F]">
+                        Actualizar estado
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {passos.map((s) => (
+                          <button
+                            key={s}
+                            onClick={() => void changeStatus(order, s)}
+                            disabled={aTrabalhar || s === order.status}
+                            className={`rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-40 ${
+                              s === order.status
+                                ? "border-[#D4A017] bg-[#D4A017]/10 text-[#D4A017]"
+                                : "border-[#404040] text-[#A3A3A3] hover:border-[#D4A017] hover:text-[#D4A017]"
+                            }`}
+                          >
+                            {ROTULO[s]}
+                          </button>
+                        ))}
+                        {!["delivered", "cancelled"].includes(order.status) && (
+                          <button
+                            onClick={() => void changeStatus(order, "cancelled")}
+                            disabled={aTrabalhar}
+                            className="rounded-lg border border-[#5A2626] px-3 py-1.5 text-xs text-[#F87171] hover:bg-red-950/30 disabled:opacity-40"
+                          >
+                            Cancelar
+                          </button>
+                        )}
+                      </div>
+                      <p className="mt-2 text-[11px] text-[#525252]">
+                        A base recusa estados de transporte em levantamentos, avanços inválidos e
+                        envio sem taxa confirmada.
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="mb-2 text-[11px] uppercase tracking-wider text-[#6F6F6F]">
+                        Histórico ({historico.length})
+                      </p>
+                      <ol className="space-y-2 border-l border-[#262626] pl-4">
+                        {historico.map((h) => {
+                          const detalhe = (h.detalhe ?? {}) as Record<string, string>;
+                          const autor = h.changed_by ? nomeDe(perfis, String(h.changed_by)) : "Sistema";
+                          return (
+                            <li key={h.id} className="text-xs text-[#A3A3A3]">
+                              <span className="text-[#F5F5F5]">{ROTULO[h.status] ?? h.status}</span>
+                              {" · "}
+                              {new Date(h.created_at).toLocaleString("pt-PT")}
+                              {" · "}
+                              <span className="text-[#6F6F6F]">{autor}</span>
+                              {h.notes && <p className="text-[#6F6F6F]">{h.notes}</p>}
+                              {Boolean(detalhe.transportadora || detalhe.referencia_embarque) && (
+                                <p className="text-[#6F6F6F]">
+                                  {[detalhe.transportadora, detalhe.referencia_embarque]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+
+                    {order.delivery_method === "delivery" && (
+                      <p className="text-[11px] text-[#6F6F6F]">
+                        Destino: {provincias.get(order.delivery_provincia_id ?? "") ?? "—"} ·{" "}
+                        {[
+                          order.delivery_municipio,
+                          order.delivery_bairro,
+                          order.delivery_rua,
+                          order.delivery_ponto_referencia,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+
+                    {order.tipo_conta === "revendedor" && order.customer && (
+                      <div className="rounded-lg border border-[#3A3118] bg-[#201A0C]/40 p-4">
+                        <p className="mb-2 text-[11px] uppercase tracking-wider text-[#B9A15A]">
+                          Autorização comercial da conta de revendedor
+                        </p>
+                        <AutorizacaoPagamento
+                          clienteId={order.customer_id}
+                          clienteNome={order.customer.full_name}
+                          provincias={Array.from(provincias, ([id, nome]) => ({ id, nome }))}
+                          rotulo="revendedor"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-
-              <span className="text-sm text-[#D4A017]">
-                {formatCurrency(Number(order.total_amount))}
-              </span>
-
-              <select
-                value={order.status}
-                onChange={(e) => changeStatus(order.id, e.target.value as OrderStatus)}
-                className="rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </main>

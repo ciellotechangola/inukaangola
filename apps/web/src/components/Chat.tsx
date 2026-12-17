@@ -36,6 +36,7 @@ import {
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { descarregar } from "@/lib/descarregar";
 import VisualizadorAnexo from "@/components/chat/VisualizadorAnexo";
+import PagamentoNaConversa from "@/components/chat/PagamentoNaConversa";
 import {
   abrirConversaDirecta,
   abrirConversaEncomenda,
@@ -1326,7 +1327,9 @@ function ChatInner({
                             pedidoHref ??
                             (activa.pedidoTipo === "grosso"
                               ? "/revenda/pedidos"
-                              : "/cliente/encomendas")
+                              : eu?.papel === "reseller"
+                                ? "/revenda/encomendas"
+                                : "/cliente/encomendas")
                           }
                           className="inline-flex items-center gap-1 align-middle text-[#D4A017] hover:underline"
                         >
@@ -1360,6 +1363,12 @@ function ChatInner({
                   </>
                 )}
               </header>
+
+              {activa.pagamento && (
+                <div className="shrink-0 border-b border-[#1F1F1F] bg-[#101010] px-3 py-3 sm:px-6">
+                  <PagamentoNaConversa pagamento={activa.pagamento} papel={eu?.papel ?? null} />
+                </div>
+              )}
 
               <div
                 ref={caixaRef}

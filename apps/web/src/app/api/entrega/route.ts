@@ -16,9 +16,10 @@ export const dynamic = "force-dynamic";
  * calcula outra vez, em SQL. Esta resposta serve para o cliente ver o total
  * antes de confirmar, não para o convencer.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const provincia = new URL(request.url).searchParams.get("provincia");
   try {
-    return NextResponse.json(await estadoEntrega());
+    return NextResponse.json(await estadoEntrega(provincia));
   } catch {
     // Nunca rebentar o carrinho por causa de uma etiqueta de preço.
     return NextResponse.json(

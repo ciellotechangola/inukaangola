@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   ChevronDown,
   Inbox,
+  MapPin,
   MessageSquare,
   Package,
   Phone,
@@ -22,11 +24,10 @@ import { enviarMensagem } from "@/lib/chat";
 import { formatCurrency } from "@/lib/utils";
 import {
   ESTADOS_CANDIDATURA,
-  ESTADOS_ENCOMENDA,
-  ESTADOS_GROSSO,
   corEstado,
-  estaPendente,
+  proximosEstados,
   rotuloEstado,
+  rotuloFinanceiro,
   type Central,
   type PedidoMensagem,
   type PedidoProduto,
@@ -98,25 +99,20 @@ export default function CentralPedidos({ central }: { central: Central }) {
   const [tipo, setTipo] = useState<TipoCentral>("produtos");
   const [aberto, setAberto] = useState<string | null>(null);
 
-  const contagem = (chave: TipoCentral) => {
-    const lista =
-      chave === "produtos"
-        ? central.produtos
-        : chave === "mensagens"
-          ? central.mensagens
-          : chave === "revendedores"
-            ? central.revendedores
-            : central.colaboradores;
-
-    const pendentes = lista.filter((item) =>
-      estaPendente(chave, (item as { estado?: string }).estado ?? "novo")
-    ).length;
-
-    return { total: lista.length, pendentes };
-  };
+  // Os números vêm da base (0051), não do tamanho da lista. Uma lista tem
+  // limite; a central não pode ter um total inventado pelo limite.
+  const contagem = (chave: TipoCentral) => central.totais[chave];
 
   const totalPendentes = CATEGORIAS.reduce((soma, c) => soma + contagem(c.chave).pendentes, 0);
   const ativa = CATEGORIAS.find((c) => c.chave === tipo)!;
+  const totalAtiva = contagem(tipo).total;
+  const mostrados = {
+    produtos: central.produtos.length,
+    mensagens: central.mensagens.length,
+    revendedores: central.revendedores.length,
+    colaboradores: central.colaboradores.length,
+  }[tipo];
+  const falhou = central.falhas.includes(tipo);
 
   function alternar(id: string) {
     setAberto((atual) => (atual === id ? null : id));
@@ -142,6 +138,35 @@ export default function CentralPedidos({ central }: { central: Central }) {
             <span className="text-[#4ADE80]"> Nada pendente.</span>
           )}
         </p>
+
+        {/* O âmbito por extenso. Sem isto, um zero tanto podia ser «não há
+            pedidos» como «não há pedidos nesta província» — e a diferença é
+            tudo para quem atende. */}
+        {central.ambito && (
+          <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#2A2A2A] bg-[#141414] px-3 py-1 text-[11px] text-[#A3A3A3]">
+            <MapPin className="h-3 w-3 text-[#D4A017]" />
+            A ver: <span className="text-[#F5F5F5]">{central.ambito.rotulo}</span>
+            <span className="text-[#525252]">·</span>
+            {central.totais.produtos.total} encomenda
+            {central.totais.produtos.total === 1 ? "" : "s"}
+            {central.ambito.nacional ? " em todo o país" : " na sua província"}
+          </p>
+        )}
+
+        {/* O caso que parece perda de dados e não é: um gestor sem província
+            atribuída não tem âmbito nenhum, por isso não vê nada. Dizer isto
+            evita horas a procurar encomendas que estão na base. */}
+        {central.ambito &&
+          central.ambito.gestor &&
+          !central.ambito.nacional &&
+          !central.ambito.provincia_id && (
+            <div className="mt-3 rounded-xl border border-[#7A5A1E] bg-[#2A2410] p-4 text-xs leading-relaxed text-[#FFD76A]">
+              <strong className="font-semibold">Esta conta não tem província atribuída.</strong>{" "}
+              Sem província, o sistema não tem nada para lhe mostrar: as encomendas
+              existem, mas ficam fora do seu âmbito. Peça ao gestor nacional para
+              associar a conta a uma província em <em>Gestão de Gestores</em>.
+            </div>
+          )}
       </header>
 
       {central.avisos.length > 0 && (
@@ -204,8 +229,8 @@ export default function CentralPedidos({ central }: { central: Central }) {
           <h2 className="text-sm font-medium text-[#F5F5F5]">
             {ativa.nome}
             <span className="ml-2 text-[11px] font-normal text-[#6F6F6F]">
-              {contagem(ativa.chave).total} registo
-              {contagem(ativa.chave).total === 1 ? "" : "s"}
+              {totalAtiva} registo{totalAtiva === 1 ? "" : "s"}
+              {mostrados < totalAtiva ? ` · a mostrar os ${mostrados} mais recentes` : ""}
             </span>
           </h2>
           <p className="text-[11px] text-[#525252]">{ativa.descricao}</p>
@@ -214,7 +239,12 @@ export default function CentralPedidos({ central }: { central: Central }) {
         {tipo === "produtos" && (
           <Lista
             vazia={central.produtos.length === 0}
-            textoVazio="Ainda não há encomendas nem pedidos de grosso."
+            falhou={falhou}
+            textoVazio={
+              central.ambito && !central.ambito.nacional
+                ? `Não há encomendas nem pedidos de grosso em ${central.ambito.provincia ?? "nesta província"}. Encomendas de outras províncias só são visíveis ao gestor nacional.`
+                : "Ainda não há encomendas nem pedidos de grosso."
+            }
           >
             {central.produtos.map((p) => (
               <ItemProduto
@@ -230,6 +260,7 @@ export default function CentralPedidos({ central }: { central: Central }) {
         {tipo === "mensagens" && (
           <Lista
             vazia={central.mensagens.length === 0}
+            falhou={falhou}
             textoVazio="Não há conversas à espera de resposta."
           >
             {central.mensagens.map((m) => (
@@ -246,6 +277,7 @@ export default function CentralPedidos({ central }: { central: Central }) {
         {tipo === "revendedores" && (
           <Lista
             vazia={central.revendedores.length === 0}
+            falhou={falhou}
             textoVazio="Ainda não há candidaturas a revendedor."
           >
             {central.revendedores.map((c) => (
@@ -262,6 +294,7 @@ export default function CentralPedidos({ central }: { central: Central }) {
         {tipo === "colaboradores" && (
           <Lista
             vazia={central.colaboradores.length === 0}
+            falhou={falhou}
             textoVazio="Ainda não há candidaturas a colaborador."
           >
             {central.colaboradores.map((c) => (
@@ -279,6 +312,13 @@ export default function CentralPedidos({ central }: { central: Central }) {
       <p className="mt-8 text-[11px] leading-relaxed text-[#525252]">
         Cada gerente vê o que a sua província lhe permite ver; a administração nacional vê todas
         as províncias. As acções ficam registadas com data, hora e o nome de quem as fez.
+        {!central.totais.exatos && (
+          <>
+            {" "}
+            Os totais desta página foram contados a partir das listas visíveis — a migração 0051
+            ainda não está aplicada nesta base.
+          </>
+        )}
       </p>
     </div>
   );
@@ -288,14 +328,32 @@ export default function CentralPedidos({ central }: { central: Central }) {
 
 function Lista({
   vazia,
+  falhou = false,
   textoVazio,
   children,
 }: {
   vazia: boolean;
+  /** `true` quando a leitura rebentou — é diferente de não haver registos. */
+  falhou?: boolean;
   textoVazio: string;
   children: React.ReactNode;
 }) {
   if (vazia) {
+    if (falhou) {
+      return (
+        <div className="rounded-xl border border-[#4A2020] bg-[#2A1010] px-6 py-12 text-center">
+          <AlertTriangle className="mx-auto mb-3 h-6 w-6 text-[#F87171]" />
+          <p className="text-sm font-medium text-[#F87171]">
+            Não foi possível ler estes pedidos
+          </p>
+          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#A3A3A3]">
+            Isto <strong className="text-[#E5E5E5]">não</strong> quer dizer que não há registos:
+            a consulta falhou. Os dados continuam na base. Recarregue a página; se o aviso
+            persistir, é uma migração em falta — não é perda de dados.
+          </p>
+        </div>
+      );
+    }
     return (
       <div className="rounded-xl border border-dashed border-[#2A2A2A] bg-[#111] px-6 py-14 text-center">
         <Inbox className="mx-auto mb-3 h-6 w-6 text-[#3A3A3A]" />
@@ -314,6 +372,7 @@ function Cartao({
   sub,
   estado,
   etiqueta,
+  extra,
   direita,
   children,
 }: {
@@ -323,6 +382,8 @@ function Cartao({
   sub: string;
   estado: string;
   etiqueta?: string;
+  /** Etiquetas adicionais (tipo de conta, rastreio, financeiro). */
+  extra?: React.ReactNode;
   direita?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -352,6 +413,7 @@ function Cartao({
                 {etiqueta}
               </span>
             )}
+            {extra}
           </span>
           <span className="mt-0.5 block truncate text-[11px] text-[#6F6F6F]">{sub}</span>
         </span>
@@ -379,9 +441,20 @@ function ItemProduto({
       aberto={aberto}
       onToggle={onToggle}
       titulo={p.referencia || "Pedido"}
-      sub={`${p.cliente}${p.provincia ? ` · ${p.provincia}` : ""} · ${quando(p.criadoEm)}`}
+      sub={`${p.cliente}${p.provincia ? ` · ${p.provincia}` : ""} · ${quando(p.criadoEm)}${
+        p.rastreio ? ` · ${p.rastreio}` : ""
+      }`}
       estado={p.estado}
-      etiqueta={p.origem === "grosso" ? "grosso" : "loja"}
+      etiqueta={
+        p.origem === "grosso" ? "grosso" : p.tipoConta === "revendedor" ? "revendedor" : "cliente"
+      }
+      extra={
+        p.financeiro ? (
+          <span className="rounded-full border border-[#333] px-2 py-0.5 text-[10px] text-[#A3A3A3]">
+            {rotuloFinanceiro(p.financeiro)}
+          </span>
+        ) : null
+      }
       direita={
         <span className="text-sm text-[#D4A017]">{formatCurrency(p.valor)}</span>
       }
@@ -399,18 +472,27 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
   const [erro, setErro] = useState("");
   const [feito, setFeito] = useState(false);
 
-  const opcoes = p.origem === "grosso" ? ESTADOS_GROSSO : ESTADOS_ENCOMENDA;
+  // Só se oferecem as transições que a base aceita a partir do estado actual
+  // (e depois das travas de pagamento/taxa). O estado actual já está no selo.
+  const { opcoes, bloqueio } = proximosEstados(p);
+  const escolhido = opcoes.some((o) => o.valor === estado)
+    ? estado
+    : (opcoes[0]?.valor ?? "");
 
   async function guardar() {
     setErro("");
     setFeito(false);
+    if (!escolhido) {
+      setErro("Não há nenhum estado disponível para esta encomenda.");
+      return;
+    }
     setOcupado(true);
     try {
       if (p.origem === "grosso") {
         const supabase = createClientBrowser();
         const { error } = await supabase.rpc("responder_pedido_revendedor", {
           p_pedido: p.id,
-          p_status: estado,
+          p_status: escolhido,
           p_resposta: resposta.trim() || null,
         });
         if (error) throw new Error(error.message);
@@ -418,7 +500,7 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
         // Na encomenda de loja a resposta fica na nota do histórico de estado:
         // é o único sítio onde `update_order_status` a guarda, e é lá que a
         // equipa a vai ler.
-        await updateOrderStatus(p.id, estado as OrderStatus, resposta.trim() || undefined);
+        await updateOrderStatus(p.id, escolhido as OrderStatus, resposta.trim() || undefined);
       }
       setFeito(true);
       router.refresh();
@@ -451,6 +533,30 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
           valor={p.unidades ? String(p.unidades) : "—"}
         />
       </div>
+
+      {/* Rastreio e dinheiro: desde a 0048/0049/0050 uma encomenda tem três
+          estados que não se confundem — logístico, financeiro e o tipo de
+          conta que a fez. Quem atende precisa dos três à frente. */}
+      {p.origem === "site" && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Dado rotulo="Rastreio" valor={p.rastreio ?? "—"} />
+          <Dado rotulo="Pagamento" valor={rotuloFinanceiro(p.financeiro) ?? "—"} />
+          <Dado
+            rotulo="Condição"
+            valor={
+              p.politicaPagamento === "pagamento_combinado"
+                ? "Pagamento na entrega"
+                : p.politicaPagamento
+                  ? "Pagamento antecipado"
+                  : "—"
+            }
+          />
+          <Dado
+            rotulo="Conta"
+            valor={p.tipoConta === "revendedor" ? "Revendedor" : "Cliente"}
+          />
+        </div>
+      )}
 
       {p.mensagem && (
         <div>
@@ -511,24 +617,33 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
       <Historico eventos={p.historico} />
 
       <div className="rounded-lg border border-[#262626] bg-[#111111] p-3">
+        <p className="mb-2 text-[10px] uppercase tracking-wide text-[#6F6F6F]">
+          Estado actual: <span className="text-[#D4D4D4]">{rotuloEstado(p.estado)}</span>
+        </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wide text-[#6F6F6F]">
-              Estado
+              {p.origem === "grosso" ? "Estado" : "Próximo estado"}
             </span>
             <select
-              value={estado}
+              value={escolhido}
               onChange={(e) => {
                 setEstado(e.target.value);
                 setFeito(false);
+                setErro("");
               }}
-              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+              disabled={opcoes.length === 0}
+              className="rounded-lg border border-[#404040] bg-[#141414] px-3 py-1.5 text-xs text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {opcoes.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  {o.rotulo}
-                </option>
-              ))}
+              {opcoes.length === 0 ? (
+                <option value="">Sem transição disponível</option>
+              ) : (
+                opcoes.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.rotulo}
+                  </option>
+                ))
+              )}
             </select>
           </label>
 
@@ -551,13 +666,14 @@ function DetalheProduto({ p }: { p: PedidoProduto }) {
           <button
             type="button"
             onClick={guardar}
-            disabled={ocupado}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-50"
+            disabled={ocupado || !escolhido}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4A017] px-4 py-2 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {feito ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
             {feito ? "Guardado" : ocupado ? "A guardar…" : "Responder"}
           </button>
         </div>
+        {bloqueio && <p className="mt-2 text-[11px] leading-relaxed text-[#FFD76A]">{bloqueio}</p>}
         {erro && <p className="mt-2 text-[11px] text-[#F87171]">{erro}</p>}
       </div>
     </div>

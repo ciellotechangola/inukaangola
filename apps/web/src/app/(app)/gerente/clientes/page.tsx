@@ -10,6 +10,7 @@ import EditarCliente from "./EditarCliente";
 import NovoCliente from "./NovoCliente";
 import ReservasPorActivar from "./ReservasPorActivar";
 import ProvinciaSelect from "../colaboradores/ProvinciaSelect";
+import AutorizacaoPagamento from "@/components/pagamentos/AutorizacaoPagamento";
 
 export const dynamic = "force-dynamic";
 
@@ -234,6 +235,18 @@ export default async function ClientesPage({
                   />
                 );
               },
+            },
+            {
+              chave: "pagamento",
+              rotulo: "Pagamento",
+              alinhar: "direita",
+              celula: (c) => (
+                <AutorizacaoPagamento
+                  clienteId={c.id}
+                  clienteNome={c.full_name}
+                  provincias={provincias.map((p) => ({ id: p.id, nome: p.nome }))}
+                />
+              ),
             },
           ]}
         />
