@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, X, ShoppingBag, User, LogOut, MessageSquare, ClipboardList } from "lucide-react";
+import { Menu, X, ShoppingBag, User, LogOut, MessageSquare, ClipboardList, ChevronDown } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import { useCart } from "@/components/cart-context";
@@ -38,6 +38,7 @@ export default function Header() {
   const [provincia, setProvincia] = useState<Provincia | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false);
   const { count, ready } = useCart();
   // Contadores vivos (0036). Só depois de haver sessão: sem perfil a RPC
   // devolveria zeros e o cabeçalho ficava a bater na base sem motivo.
@@ -95,9 +96,14 @@ export default function Header() {
           ? "/cliente/encomendas"
           : null;
 
-  // `desde` adia a ligação para ecrãs largos: com as áreas novas (conteúdos e
-  // formação) o menu passava a não caber a partir de 768 px.
-  const navLinks: { href: string; label: string; desde?: "md" | "lg" }[] = [
+  // `desde` adia a ligação para ecrãs largos: com a logo larga («INUKA ANGOLA
+  // — SEMPRE COM VOCÊ») e as áreas novas (conteúdos e formação) o menu não
+  // cabe numa linha em ecrãs pequenos. A barra nunca parte um link em duas
+  // linhas: os menos usados só aparecem a partir do tamanho onde cabem.
+  type Desde = "md" | "lg" | "xl";
+  // `secundario` não vai para a barra: vive no menu «Mais», ao lado. Assim a
+  // barra fica sempre numa linha só, sem partir links nem esconder páginas.
+  const navLinks: { href: string; label: string; desde?: Desde; secundario?: boolean }[] = [
     // O catálogo público é a montra a preço de cliente final. O revendedor não
     // o vê no menu: o catálogo dele é o de grosso, com os preços de aquisição,
     // e dois catálogos lado a lado só deixavam a dúvida de qual é o dele.
@@ -115,7 +121,7 @@ export default function Header() {
       : [{ href: "/feed", label: "Feed Clientes" }]),
     // Descarregar fica junto ao catálogo: é a segunda coisa que um visitante
     // procura depois de ver os produtos — ter a app no telemóvel.
-    { href: "/download", label: "Descarregar", desde: "md" },
+    { href: "/download", label: "Descarregar", secundario: true },
     // Pedidos fica logo a seguir ao catálogo: é a página que o cliente e a
     // gestão abrem todos os dias. Cada perfil vê a que lhe compete — o cliente
     // os seus, o gestor os de toda a operação.
@@ -138,22 +144,22 @@ export default function Header() {
           // candidaturas num sítio só. As páginas antigas continuam a existir
           // para quem vai directo a elas.
           { href: "/gerente/pedidos", label: "Pedidos" },
-          { href: "/designer", label: "Designer" },
-          { href: "/gerente/conteudos", label: "Conteúdos" },
+          { href: "/designer", label: "Designer", desde: "lg" as const },
+          { href: "/gerente/conteudos", label: "Conteúdos", desde: "lg" as const },
           // O mesmo feed que a equipa lê, com a lista de quem reagiu em cada
           // publicação. Fica depois de «Conteúdos» (que é o estúdio) e só em
           // ecrãs largos: o menu da gestão já vai longo.
-          { href: "/vendedor/comunicados", label: "Feed Inuka", desde: "lg" as const },
-          { href: "/gerente/formacao", label: "Formação" },
+          { href: "/vendedor/comunicados", label: "Feed Inuka", secundario: true },
+          { href: "/gerente/formacao", label: "Formação", desde: "xl" as const },
           // Prémios da equipa: atribuir e acompanhar. Fica junto da formação
           // (é o outro lado do mesmo assunto: desenvolver pessoas) e só em
           // ecrãs largos, porque o menu da gestão já vai longo.
-          { href: "/gerente/premios", label: "Prémios", desde: "lg" as const },
-          { href: "/gerente/perfis", label: "Perfis" },
+          { href: "/gerente/premios", label: "Prémios", secundario: true },
+          { href: "/gerente/perfis", label: "Perfis", desde: "xl" as const },
           // A aba exclusive do proprietário. Um gestor provincial não a vê
           // nem sabe que existe; escrever o URL não lhe dá dados (0047).
           ...(ehGestorMaximo(profile)
-            ? [{ href: "/gerente/gestores", label: "Gestão de Gestores" }]
+            ? [{ href: "/gerente/gestores", label: "Gestores", secundario: true }]
             : []),
         ]
       : []),
@@ -203,9 +209,9 @@ export default function Header() {
     // O colaborador vê a referência no cartão de identidade da Área de
     // Colaborador — uma vez, e com o botão de copiar. A aba «Referência» fica
     // para clientes e gestão, que não têm esse cartão.
-    ...(profile && profile.role !== "seller" ? [{ href: "/referencia", label: "Referência" }] : []),
+    ...(profile && profile.role !== "seller" ? [{ href: "/referencia", label: "Referência", secundario: true }] : []),
     ...(profile ? [{ href: conversasHref, label: "Mensagens" }] : []),
-    { href: "/sobre", label: "Sobre", desde: "lg" },
+    { href: "/sobre", label: "Sobre", secundario: true },
     // «Ser colaborador» e «Ser revendedor» são as portas de quem ainda não
     // trabalha com a INUKA: uma por comissão, outra por margem. Quem já é da
     // casa não precisa delas — e não as vê.
@@ -218,8 +224,19 @@ export default function Header() {
           { href: "/colaborador", label: "Ser colaborador", desde: "md" as const },
           { href: "/revendedor", label: "Ser revendedor", desde: "lg" as const },
         ]),
-    { href: "/contactos", label: "Contactos", desde: "lg" },
+    { href: "/contactos", label: "Contactos", secundario: true },
   ];
+
+  // Classes de visibilidade por tamanho de ecrã. Sem `desde`, o link aparece
+  // sempre que a barra aparece (md+).
+  const desdeClasse: Record<Desde, string> = {
+    md: "inline-flex",
+    lg: "hidden lg:inline-flex",
+    xl: "hidden xl:inline-flex",
+  };
+
+  const linksBarra = navLinks.filter((l) => !l.secundario);
+  const linksMais = navLinks.filter((l) => l.secundario);
 
   const dashboardLink = profile
     ? profile.role === "manager"
@@ -255,27 +272,29 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#111111]/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+        <Link href="/" className="flex shrink-0 items-center">
           <Image
             src="/brand/inuka-angola-logo.png"
             alt="INUKA Angola — Sempre com você"
             width={1200}
             height={223}
-            className="h-7 w-auto object-contain sm:h-9"
+            className="h-7 w-auto object-contain xl:h-9"
             priority
           />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {navLinks.map((link) => {
+        {/* min-w-0 + overflow-x-auto: em ecrãs onde a barra não cabe, o menu
+            desliza na horizontal em vez de partir os links em duas linhas. */}
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-2.5 overflow-x-auto md:flex lg:gap-3 xl:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {linksBarra.map((link) => {
             const n = contadorDe(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] transition hover:text-[#D4A017] ${
-                  link.desde === "lg" ? "hidden lg:inline-flex" : link.desde === "md" ? "hidden md:inline-flex" : ""
+                className={`shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#A3A3A3] transition hover:text-[#D4A017] ${
+                  link.desde ? desdeClasse[link.desde] : "inline-flex"
                 }`}
               >
                 {link.label}
@@ -289,7 +308,63 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        {/* «Mais»: os links secundários (Sobre, Contactos, Descarregar, etc.)
+            vivem aqui para a barra ficar sempre numa linha só. Fica fora do
+            <nav> de propósito — o overflow-x-auto do nav cortaria o menu. */}
+        {linksMais.length > 0 && (
+          <div className="relative hidden shrink-0 items-center self-stretch md:flex">
+            <button
+              type="button"
+              onClick={() => setMaisAberto((v) => !v)}
+              aria-expanded={maisAberto}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium text-[#A3A3A3] transition hover:text-[#D4A017]"
+            >
+              Mais
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${maisAberto ? "rotate-180" : ""}`}
+              />
+            </button>
+            {maisAberto && (
+              <>
+                {/* Camada invisível: um clique fora fecha o menu. */}
+                <button
+                  type="button"
+                  aria-hidden
+                  tabIndex={-1}
+                  onClick={() => setMaisAberto(false)}
+                  className="fixed inset-0 z-40 cursor-default"
+                />
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-[#262626] bg-[#151515] p-1.5 shadow-2xl"
+                >
+                  {linksMais.map((link) => {
+                    const n = contadorDe(link.href);
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        role="menuitem"
+                        onClick={() => setMaisAberto(false)}
+                        className="flex items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm text-[#D4D4D4] transition hover:bg-[#1F1F1F] hover:text-[#D4A017]"
+                      >
+                        {link.label}
+                        {n > 0 && (
+                          <span className="rounded-full bg-[#D4A017] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#111111]">
+                            {n > 99 ? "99+" : n}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="hidden shrink-0 items-center gap-4 md:flex">
           {/* Mensagens e pedidos com contador, ao lado do carrinho: são os dois
               números que mudam sozinhos enquanto a pessoa navega. */}
           {profile && (
@@ -339,10 +414,10 @@ export default function Header() {
             <div className="flex items-center gap-3">
               <Link
                 href={dashboardLink}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#404040] px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
+                className="inline-flex max-w-[150px] items-center gap-2 whitespace-nowrap rounded-lg border border-[#404040] px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#D4A017] hover:text-[#D4A017]"
               >
-                <User className="h-4 w-4" />
-                {profile.full_name.split(" ")[0]}
+                <User className="h-4 w-4 shrink-0" />
+                <span className="truncate">{profile.full_name.split(" ")[0]}</span>
               </Link>
               <button
                 onClick={handleSignOut}
