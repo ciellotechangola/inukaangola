@@ -273,7 +273,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#111111]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link href="/" className="flex shrink-0 items-center">
+        <Link href="/catalogo" className="flex shrink-0 items-center" aria-label="INUKA Angola — Catálogo">
           <Image
             src="/brand/inuka-angola-logo.png"
             alt="INUKA Angola — Sempre com você"

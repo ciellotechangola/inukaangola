@@ -76,7 +76,8 @@ function LoginForm() {
               ? "/loja"
               : papel === "reseller"
                 ? "/revenda/catalogo"
-                : "/catalogo";
+                : // Cliente (e qualquer perfil sem área própria) entra no catálogo.
+                  "/catalogo";
     }
 
     router.push(destino);

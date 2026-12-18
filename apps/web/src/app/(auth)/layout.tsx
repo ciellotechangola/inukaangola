@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="flex min-h-screen flex-col">
       <div className="flex items-center justify-center border-b border-[#262626] bg-[#111111] py-4">
-        <Link href="/" className="flex items-center">
+        <Link href="/catalogo" className="flex items-center" aria-label="INUKA Angola — Catálogo">
           <Image
             src="/brand/inuka-angola-logo.png"
             alt="INUKA Angola — Sempre com você"

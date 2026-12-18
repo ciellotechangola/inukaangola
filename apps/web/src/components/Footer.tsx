@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="border-t border-[#262626] bg-[#111111] px-4 py-10">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col items-center gap-6 border-b border-[#262626] pb-8 sm:flex-row sm:justify-between">
-          <div className="flex items-center">
+          <Link href="/catalogo" className="flex items-center" aria-label="INUKA Angola — Catálogo">
             {/* A logo já traz o nome e o lema («Sempre com você»). */}
             <Image
               src="/brand/inuka-angola-logo.png"
@@ -17,7 +17,7 @@ export default function Footer() {
               height={223}
               className="h-10 w-auto object-contain sm:h-12"
             />
-          </div>
+          </Link>
 
           <div className="flex flex-wrap justify-center gap-6 text-sm text-[#A3A3A3]">
             <Link href="/feed" className="hover:text-[#D4A017]">Feed Clientes</Link>

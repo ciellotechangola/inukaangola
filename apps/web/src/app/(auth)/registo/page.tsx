@@ -81,7 +81,9 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/cliente");
+    // Conta de cliente criada e sessão aberta: aterra no catálogo, que é
+    // onde vai comprar (o mesmo destino do login de cliente).
+    router.push("/catalogo");
     router.refresh();
   };
 
