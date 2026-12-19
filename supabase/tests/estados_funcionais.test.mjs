@@ -90,7 +90,7 @@ const stockLda = async () =>
   Number((await um(`SELECT quantity FROM public.inventory WHERE product_id='${PROD}' AND provincia_id='${LDA}'`)).quantity);
 const movimentos = async (id) => {
   const o = await um(`SELECT tracking_code, reference FROM public.orders WHERE id='${id}'`);
-  return Number((await um(`SELECT count(*)::int n FROM public.inventory_movements WHERE reference IN ('${o.tracking_code}', '${o.reference}')`)).n);
+  return Number((await um(`SELECT count(*)::int n FROM public.inventory_movements WHERE type = 'out' AND reference IN ('${o.tracking_code}', '${o.reference}')`)).n);
 };
 
 /* ============================================ A. RETIRADA NA LOJA (SEQUENCIAL) */

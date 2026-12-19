@@ -78,6 +78,13 @@ export default async function EncomendasDoPerfil({
   const { data: orders, error } = await query;
 
   const ids = (orders ?? []).map((o: { id: string }) => o.id);
+  const pickupIds = [
+    ...new Set(
+      (orders ?? [])
+        .map((o: { pickup_store_id?: string | null }) => o.pickup_store_id)
+        .filter((id): id is string => !!id)
+    ),
+  ];
 
   const [historico, provincias, notificacoes] = await Promise.all([
     ids.length
@@ -98,6 +105,19 @@ export default async function EncomendasDoPerfil({
       .limit(10),
   ]);
 
+  const lojasPickupRes: (readonly [string, unknown])[] = pickupIds.length
+    ? await Promise.all(
+        pickupIds.map(async (id) => {
+          try {
+            const r = await supabase.rpc("loja_publica", { p_loja_id: id });
+            return [id, r.data] as const;
+          } catch {
+            return [id, null] as const;
+          }
+        })
+      )
+    : [];
+
   const porEncomenda = new Map<string, Passo[]>();
   for (const linha of (historico.data ?? []) as (Passo & { order_id: string })[]) {
     const lista = porEncomenda.get(linha.order_id) ?? [];
@@ -107,6 +127,26 @@ export default async function EncomendasDoPerfil({
   const nomeProvincia = new Map<string, string>(
     ((provincias.data ?? []) as { id: string; nome: string }[]).map((p) => [p.id, p.nome])
   );
+  const lojasPickup = new Map<
+    string,
+    { nome: string; codigo: string; provincia: string | null; municipio: string | null }
+  >();
+  for (const [id, bruto] of lojasPickupRes as (readonly [string, unknown])[]) {
+    const l = bruto as {
+      nome?: string;
+      codigo?: string;
+      provincia?: string | null;
+      municipio?: string | null;
+    } | null;
+    if (l?.nome) {
+      lojasPickup.set(id, {
+        nome: l.nome,
+        codigo: l.codigo ?? "",
+        provincia: l.provincia ?? null,
+        municipio: l.municipio ?? null,
+      });
+    }
+  }
 
   const conversas: Map<string, ConversaDePedido> = await conversasDosPedidos(
     supabase,
@@ -193,6 +233,8 @@ export default async function EncomendasDoPerfil({
                 total_amount: Number(order.total_amount ?? 0),
                 delivery_fee: Number(order.delivery_fee ?? 0),
                 delivery_fee_pendente: pendente,
+                taxa_descricao: order.taxa_descricao ?? null,
+                payment_method_id: order.payment_method_id ?? null,
                 tracking_code: order.tracking_code ?? null,
                 reference: order.reference,
                 status: order.status,
@@ -205,6 +247,9 @@ export default async function EncomendasDoPerfil({
               ]
                 .filter(Boolean)
                 .join(" · ");
+              const lojaPickup = order.pickup_store_id
+                ? lojasPickup.get(order.pickup_store_id)
+                : undefined;
               const taxaTexto = pendente
                 ? "Por definir (não incluída no total)"
                 : order.delivery_method === "pickup"
@@ -278,7 +323,9 @@ export default async function EncomendasDoPerfil({
                       <span>
                         {order.delivery_method === "delivery"
                           ? "Entrega ao cliente"
-                          : "Retirada na loja · Luanda"}
+                          : lojaPickup
+                            ? `Retirada na loja · ${lojaPickup.nome}`
+                            : "Retirada na loja"}
                         <br />
                         {order.delivery_method === "delivery" ? (
                           <span className="text-[#6F6F6F]">
@@ -287,7 +334,18 @@ export default async function EncomendasDoPerfil({
                             {destino ? ` · ${destino}` : ""}
                           </span>
                         ) : (
-                          <span className="text-[#6F6F6F]">Sem taxa de transporte</span>
+                          <span className="text-[#6F6F6F]">
+                            {[
+                              lojaPickup?.codigo,
+                              lojaPickup?.municipio,
+                              lojaPickup?.provincia ??
+                                (order.provincia_id
+                                  ? nomeProvincia.get(order.provincia_id)
+                                  : null),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "Sem taxa de transporte"}
+                          </span>
                         )}
                       </span>
                     </p>
@@ -299,6 +357,9 @@ export default async function EncomendasDoPerfil({
                         <span className={pendente ? "text-[#D4A017]" : "text-[#6F6F6F]"}>
                           {taxaTexto}
                         </span>
+                        {!pendente && order.taxa_descricao && (
+                          <span className="block text-[#6F6F6F]">{order.taxa_descricao}</span>
+                        )}
                         {!pendente && order.shipping_carrier && (
                           <span className="block text-[#6F6F6F]">{order.shipping_carrier}</span>
                         )}

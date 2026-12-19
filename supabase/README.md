@@ -27,13 +27,15 @@ npm run setup:sql     # concatena migrations/ em SETUP_COMPLETO.sql e gera setup
 
 O SQL Editor recusa o ficheiro único por ser demasiado grande. Use
 `supabase/setup/parte-01.sql` … `parte-05.sql`, **por ordem**, sem cortar a
-meio. A última parte cobre as migrações 0048 a 0054: logística
+meio. A última parte cobre as migrações 0048 a 0056: logística
 nacional, pagamentos/excepções provinciais, o checkout partilhado com os
 revendedores, a Central de Pedidos (contagens reais + RLS de
 `sequencias_rastreio`), o fluxo único de estados da encomenda, o avanço
-para qualquer estado funcional do fluxo e a resposta ao solicitante sem mudar de estado. Sem ela, `/revenda/checkout`, `/revenda/encomendas` e
-os filtros CLIENTE/REVENDEDOR do painel de gestão não encontram as colunas
-novas.
+para qualquer estado funcional do fluxo, a resposta ao solicitante sem mudar
+de estado, os métodos de pagamento dinâmicos com taxa descritiva e as lojas
+validadas com stock, caixa e levantamento nacional. Sem ela, `/revenda/checkout`,
+`/revenda/encomendas` e os filtros CLIENTE/REVENDEDOR do painel de gestão não
+encontram as colunas novas.
 
 Se só faltar uma destas migrações numa base já actualizada, há patches
 individuais idênticos às migrações:
@@ -45,6 +47,8 @@ individuais idênticos às migrações:
 | `PATCH_FLUXO_UNICO_PEDIDOS.sql` | 0052 | Fluxo único `pending → confirmed → preparing → (ready_pickup \| in_delivery) → delivered → completed`, normalização dos estados antigos com histórico, `update_order_status` reescrito e `confirmar_recebimento_encomenda()` |
 | `PATCH_ESTADOS_FUNCIONAIS.sql` | 0053 | `update_order_status` aceita qualquer estado à frente no fluxo da modalidade (com salto de passos), mantendo proibidas regressões, estados da outra modalidade, estados antigos e cancelamento depois de expedido; `confirmar_recebimento_encomenda()` passa a valer a partir de «Entregue» |
 | `PATCH_RESPOSTA_SOLICITANTE.sql` | 0054 | `update_order_status` com o mesmo estado + nota grava a resposta da gestão no histórico, notifica o cliente e audita; `revendedor_pedidos` na publicação `supabase_realtime` |
+| `PATCH_METODOS_PAGAMENTO.sql` | 0055 | Tabela `metodos_pagamento` (BAI, ATLÂNTICO, STANDER BANK, BCI EMBAIXADOR, BCI EMPRESA, EXPRESS) com CRUD do Gestor Máximo; `dados_pagamento_inuka()` com `metodos` + mensagem institucional; `orders.taxa_descricao`; `definir_taxa_encomenda` com descrição; `submeter_comprovativo` com método e bloqueio enquanto a taxa/total não estiverem fechados |
+| `PATCH_LOJAS_VALIDACAO.sql` | 0056 | Validação de lojas (`pendente/em_analise/validada/rejeitada/suspensa`), `lojas_para_levantamento()` por província com stock real, `place_order` com `p_pickup_store_id` validado no servidor e taxa de entrega sempre pendente, stock movimentado na loja certa, caixa/fecho por loja e `loja_detalhe()`/`lojas_gestao()` |
 
 ## Depois de executar
 

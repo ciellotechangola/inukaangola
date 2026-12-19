@@ -28,6 +28,7 @@ interface OrderRow {
   status: OrderStatus;
   total_amount: number;
   delivery_method: string;
+  provincia_id: string | null;
   delivery_provincia_id: string | null;
   delivery_municipio: string | null;
   delivery_bairro: string | null;
@@ -41,7 +42,9 @@ interface OrderRow {
   receipt_confirmed_at: string | null;
   completed_at: string | null;
   taxa_observacao: string | null;
+  taxa_descricao: string | null;
   taxa_confirmada_por: string | null;
+  pickup_store_id: string | null;
   shipping_carrier: string | null;
   shipping_reference: string | null;
   internal_notes: string | null;
@@ -86,6 +89,8 @@ export default function ManagerOrdersPage() {
   const [historico, setHistorico] = useState<HistoricoEncomenda[]>([]);
   const [taxa, setTaxa] = useState("");
   const [obsTaxa, setObsTaxa] = useState("");
+  const [descTaxa, setDescTaxa] = useState("");
+  const [lojas, setLojas] = useState<Map<string, { nome: string; codigo: string; provincia_id: string | null }>>(new Map());
   const [transportadora, setTransportadora] = useState("");
   const [embarque, setEmbarque] = useState("");
   const [notaInterna, setNotaInterna] = useState("");
@@ -103,7 +108,8 @@ export default function ManagerOrdersPage() {
          delivery_ponto_referencia, delivery_fee, delivery_fee_pendente,
          financial_status, payment_policy, total_confirmacao_pendente,
          receipt_confirmed_at, completed_at,
-         taxa_observacao, taxa_confirmada_por, shipping_carrier, shipping_reference,
+         taxa_observacao, taxa_descricao, taxa_confirmada_por, pickup_store_id,
+         shipping_carrier, shipping_reference,
          internal_notes, created_at, customer_id, tipo_conta, contact_phone,
          seller:profiles!orders_seller_id_fkey(full_name)`
       )
@@ -113,7 +119,7 @@ export default function ManagerOrdersPage() {
     if (err) {
       setError(
         /tipo_conta|tracking_code|receipt_confirmed|completed_at|financial_status|payment_policy/i.test(err.message)
-          ? "Aplique as migrações 0048–0052 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
+          ? "Aplique as migrações 0048–0056 (`supabase/setup/parte-05.sql`) no SQL Editor do Supabase."
           : err.message
       );
       setLoading(false);
@@ -122,12 +128,13 @@ export default function ManagerOrdersPage() {
 
     const linhas = (data ?? []) as unknown as Omit<OrderRow, "customer">[];
     const ids = [...new Set(linhas.map((o) => o.customer_id).filter(Boolean))];
-    const [clientesRes, perfisRes, provRes] = await Promise.all([
+    const [clientesRes, perfisRes, provRes, lojasRes] = await Promise.all([
       ids.length
         ? supabase.from("profiles").select("id, full_name, phone").in("id", ids)
         : Promise.resolve({ data: [] }),
       supabase.from("profiles").select("id, full_name").limit(500),
       supabase.from("provincias").select("id, nome").order("nome", { ascending: true }),
+      supabase.from("lojas").select("id, nome, codigo, provincia_id").order("nome"),
     ]);
 
     const clientes = new Map<string, { full_name: string; phone: string | null }>();
@@ -139,8 +146,18 @@ export default function ManagerOrdersPage() {
     const provs = new Map<string, string>();
     for (const p of (provRes.data ?? []) as { id: string; nome: string }[]) provs.set(p.id, p.nome);
 
+    const mapaLojas = new Map<string, { nome: string; codigo: string; provincia_id: string | null }>();
+    for (const l of (lojasRes.data ?? []) as {
+      id: string;
+      nome: string;
+      codigo: string;
+      provincia_id: string | null;
+    }[]) {
+      mapaLojas.set(l.id, { nome: l.nome, codigo: l.codigo, provincia_id: l.provincia_id });
+    }
     setPerfis(nomes);
     setProvincias(provs);
+    setLojas(mapaLojas);
     setError("");
     setOrders(linhas.map((o) => ({ ...o, customer: clientes.get(o.customer_id) ?? null })) as OrderRow[]);
     setLoading(false);
@@ -212,6 +229,7 @@ export default function ManagerOrdersPage() {
     setAberto(order.id);
     setTaxa(order.delivery_fee > 0 ? String(Number(order.delivery_fee)) : "");
     setObsTaxa(order.taxa_observacao ?? "");
+    setDescTaxa(order.taxa_descricao ?? "");
     setTransportadora(order.shipping_carrier ?? "");
     setEmbarque(order.shipping_reference ?? "");
     setNotaInterna(order.internal_notes ?? "");
@@ -257,9 +275,16 @@ export default function ManagerOrdersPage() {
     setNotice("");
     setATrabalhar(true);
     try {
-      const r = await definirTaxaEncomenda(order.id, valor, obsTaxa || undefined);
+      const r = await definirTaxaEncomenda(
+        order.id,
+        valor,
+        obsTaxa || undefined,
+        descTaxa || undefined
+      );
       setNotice(
-        `Taxa de ${formatCurrency(Number(r.delivery_fee))} confirmada. Total: ${formatCurrency(Number(r.total))}. O cliente foi notificado.`
+        `Taxa de ${formatCurrency(Number(r.delivery_fee))}${
+          r.descricao ? ` (${r.descricao})` : ""
+        } confirmada. Total: ${formatCurrency(Number(r.total))}. O cliente foi notificado.`
       );
       await load();
       await carregarHistorico(order.id);
@@ -393,7 +418,17 @@ export default function ManagerOrdersPage() {
                     <p className="mt-0.5 text-xs text-[#6F6F6F]">
                       {modalidade === "delivery"
                         ? `Entrega ao cliente · ${provincias.get(order.delivery_provincia_id ?? "") ?? "—"}`
-                        : "Retirada na loja · Luanda"}
+                        : order.pickup_store_id
+                          ? `Retirada na loja · ${
+                              lojas.get(order.pickup_store_id)?.nome ?? "loja validada"
+                            } (${
+                              provincias.get(
+                                lojas.get(order.pickup_store_id)?.provincia_id ??
+                                  order.provincia_id ??
+                                  ""
+                              ) ?? "—"
+                            })`
+                          : "Retirada na loja"}
                       {order.seller?.full_name ? ` · ${order.seller.full_name}` : " · sem colaborador"}
                     </p>
                   </button>
@@ -439,8 +474,10 @@ export default function ManagerOrdersPage() {
                         </h3>
                         <p className="mb-3 text-[11px] leading-relaxed text-[#8A8A8A]">
                           {order.delivery_fee_pendente
-                            ? "Por definir — não entra no total da encomenda. Confirme o valor e informe o cliente antes de expedir."
-                            : `Confirmada por ${nomeDe(perfis, order.taxa_confirmada_por)}. ${order.taxa_observacao ?? ""}`}
+                            ? "Por definir — não entra no total da encomenda. Indique o valor e a descrição do que é cobrado; o cliente é informado e confirma o novo total antes de pagar."
+                            : `Confirmada por ${nomeDe(perfis, order.taxa_confirmada_por)}. ${
+                                order.taxa_descricao ? `Cobrança: ${order.taxa_descricao}. ` : ""
+                              }${order.taxa_observacao ?? ""}`}
                         </p>
                         <div className="flex flex-wrap items-end gap-3">
                           <label className="text-[11px] text-[#8A8A8A]">
@@ -453,6 +490,23 @@ export default function ManagerOrdersPage() {
                               onChange={(e) => setTaxa(e.target.value)}
                               className="ml-2 w-28 rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
                             />
+                          </label>
+                          <label className="min-w-56 flex-1 text-[11px] text-[#8A8A8A]">
+                            Descrição do que é cobrado
+                            <input
+                              list="descricoes-taxa"
+                              value={descTaxa}
+                              onChange={(e) => setDescTaxa(e.target.value)}
+                              placeholder="Ex.: Entrega ao domicílio"
+                              className="mt-1 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-1.5 text-sm text-[#F5F5F5] focus:border-[#D4A017] focus:outline-none"
+                            />
+                            <datalist id="descricoes-taxa">
+                              <option value="Entrega ao domicílio" />
+                              <option value="Transporte interprovincial" />
+                              <option value="Serviço de transportadora" />
+                              <option value="Taxa de deslocação" />
+                              <option value="Outros encargos autorizados" />
+                            </datalist>
                           </label>
                           <label className="min-w-48 flex-1 text-[11px] text-[#8A8A8A]">
                             Observação para o cliente

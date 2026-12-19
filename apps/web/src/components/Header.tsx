@@ -159,7 +159,10 @@ export default function Header() {
           // A aba exclusive do proprietário. Um gestor provincial não a vê
           // nem sabe que existe; escrever o URL não lhe dá dados (0047).
           ...(ehGestorMaximo(profile)
-            ? [{ href: "/gerente/gestores", label: "Gestores", secundario: true }]
+            ? [
+                { href: "/gerente/gestores", label: "Gestores", secundario: true },
+                { href: "/gerente/pagamentos", label: "Pagamentos", secundario: true },
+              ]
             : []),
         ]
       : []),

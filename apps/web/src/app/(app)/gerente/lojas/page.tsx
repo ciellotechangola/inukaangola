@@ -3,7 +3,12 @@ import Link from "next/link";
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { formatCurrency } from "@/lib/utils";
-import { normalizarVisaoLojas, type GerenteOpcao, type ProvinciaOpcao } from "@/lib/lojas";
+import {
+  normalizarEstadoValidacao,
+  normalizarVisaoLojas,
+  type GerenteOpcao,
+  type ProvinciaOpcao,
+} from "@/lib/lojas";
 import GestaoLojas from "./GestaoLojas";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +29,7 @@ export default async function LojasPage() {
   const supabase = await createClientServer();
   const nacional = profile.is_national_admin || profile.provincia_id === null;
 
-  const [visaoRes, provinciasRes, gerentesRes] = await Promise.all([
+  const [visaoRes, provinciasRes, gerentesRes, gestaoRes] = await Promise.all([
     supabase.rpc("lojas_overview"),
     supabase.from("provincias").select("id, nome, codigo, is_default").order("nome"),
     supabase
@@ -33,9 +38,38 @@ export default async function LojasPage() {
       .eq("role", "manager")
       .eq("is_active", true)
       .order("full_name"),
+    supabase.rpc("lojas_gestao"),
   ]);
 
   const visao = normalizarVisaoLojas(visaoRes.data);
+  // 0056: a validação institucional vive em `lojas_gestao()`; junta-se à linha
+  // de cada loja sem mexer no resto do cálculo (que continua em `lojas_overview`).
+  const validacao = new Map<
+    string,
+    {
+      municipio: string | null;
+      responsavel_nome: string | null;
+      responsavel_contacto: string | null;
+      estado_validacao: ReturnType<typeof normalizarEstadoValidacao>;
+      motivo_rejeicao: string | null;
+      validada_em: string | null;
+    }
+  >();
+  for (const l of (Array.isArray(gestaoRes.data) ? gestaoRes.data : []) as Record<string, unknown>[]) {
+    if (!l?.id) continue;
+    validacao.set(String(l.id), {
+      municipio: (l.municipio as string | null) ?? null,
+      responsavel_nome: (l.responsavel_nome as string | null) ?? null,
+      responsavel_contacto: (l.responsavel_contacto as string | null) ?? null,
+      estado_validacao: normalizarEstadoValidacao(l.estado_validacao),
+      motivo_rejeicao: (l.motivo_rejeicao as string | null) ?? null,
+      validada_em: (l.validada_em as string | null) ?? null,
+    });
+  }
+  for (const l of visao.lojas) {
+    const v = validacao.get(l.id);
+    if (v) Object.assign(l, v);
+  }
   const provincias = (provinciasRes.data ?? []) as ProvinciaOpcao[];
   const gerentes = (gerentesRes.data ?? []) as GerenteOpcao[];
 

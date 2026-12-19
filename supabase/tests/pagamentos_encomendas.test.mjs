@@ -107,6 +107,13 @@ const criar = (user, provincia, modo = "delivery") =>
     '${j([{ product_id: PROD, quantity: 2 }])}'::jsonb, '${modo}', NULL, NULL, NULL,
     '${crypto.randomUUID()}', '${provincia}', 'Lobito', 'Central', 'Rua 1', 'Farol') AS r`);
 
+// 0055/0056: a taxa é sempre definida manualmente e o cliente confirma o total
+// antes de poder submeter comprovativo.
+const validarTaxa = async (user, orderId, taxa = 0, desc = 'Entrega a combinar') => {
+  await rpc(DONO, `SELECT public.definir_taxa_encomenda('${orderId}', ${taxa}, NULL, '${desc}') AS r`);
+  return rpc(user, `SELECT public.confirmar_total_encomenda('${orderId}') AS r`);
+};
+
 /* ============================================ 1. LUANDA SEM ANTECIPAÇÃO */
 console.log("\n--- 1. Luanda: pagamento combinado automático ---");
 const ordL = await criar(CLI_L, LDA);
@@ -162,6 +169,8 @@ check("4. não inventa pagamento", (await financeiro(ordAut.ok.order_id)).paymen
 
 /* ================================= 5. COMPROVATIVO SUBMETIDO E VALIDADO */
 console.log("\n--- 5. validação manual com valor recebido ---");
+const taxaB = await validarTaxa(CLI_B, ordB.ok.order_id);
+check("5. taxa definida e total confirmado", taxaB.ok?.alterado === true, taxaB.erro);
 const prova1 = await rpc(CLI_B, `SELECT public.submeter_comprovativo(
   '${ordB.ok.order_id}', '${ordB.ok.order_id}/p1.png', 'comprovativo.png', 'image/png', 4096,
   'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb') AS r`);
@@ -190,6 +199,8 @@ check("6. autorização revogada", revogacao.ok?.alterado === true, revogacao.er
 check("6. histórico inclui a revogação", Number((await um(`SELECT count(*)::int n FROM public.cliente_pagamento_autorizacoes WHERE customer_id='${CLI_B}' AND is_active=false`)).n) >= 1);
 const ordR = await criar(CLI_B, BGL);
 check("6. volta a pagamento antecipado", (await financeiro(ordR.ok.order_id)).financial_status === "AGUARDA_PAGAMENTO");
+const taxaR = await validarTaxa(CLI_B, ordR.ok.order_id);
+check("6. taxa definida e total confirmado", taxaR.ok?.alterado === true, taxaR.erro);
 const provaR1 = await rpc(CLI_B, `SELECT public.submeter_comprovativo(
   '${ordR.ok.order_id}', '${ordR.ok.order_id}/r1.png', 'ruim.png', 'image/png', 2048, NULL) AS r`);
 const rejeitar = await rpc(DONO, `SELECT public.rejeitar_pagamento_encomenda('${ordR.ok.order_id}', 'Valor ilegível no comprovativo') AS r`);

@@ -8,14 +8,25 @@ import { formatCurrency } from "@/lib/utils";
 import { mensagemDeErro } from "@/lib/erros";
 import {
   CAMPOS_LOJA,
+  ROTULOS_VALIDACAO,
   quandoLoja,
   type CampoLoja,
+  type EstadoValidacaoLoja,
   type GerenteOpcao,
   type LinhaLoja,
   type ProvinciaOpcao,
 } from "@/lib/lojas";
+import PainelOperacionalLoja from "./PainelOperacionalLoja";
 
-const PATCH = "supabase/PATCH_LOJAS.sql";
+const PATCH = "supabase/PATCH_LOJAS_VALIDACAO.sql";
+
+const CORES_VALIDACAO: Record<EstadoValidacaoLoja, string> = {
+  pendente: "border-[#4A3F1F] bg-[#241E0E] text-[#D4A017]",
+  em_analise: "border-[#1E3A5F] bg-[#101A26] text-[#93C5FD]",
+  validada: "border-[#2A4A34] bg-[#0F1F15] text-[#5FBF8F]",
+  rejeitada: "border-[#5A2A2A] bg-[#241010] text-[#F87171]",
+  suspensa: "border-[#5A2A2A] bg-[#241010] text-[#FCA5A5]",
+};
 
 const ENTRADA =
   "w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none disabled:opacity-60";
@@ -108,6 +119,7 @@ export default function GestaoLojas({
           <thead className="bg-[#141414] text-left text-[11px] uppercase tracking-wider text-[#5A5A5A]">
             <tr>
               <th className="px-4 py-3 font-normal">Loja</th>
+              <th className="px-4 py-3 font-normal">Validação</th>
               <th className="px-4 py-3 font-normal">Província</th>
               <th className="px-4 py-3 font-normal">Gerente</th>
               <th className="px-4 py-3 text-right font-normal">Stock</th>
@@ -148,7 +160,21 @@ export default function GestaoLojas({
                     </span>
                   </button>
                 </td>
-                <td className="px-4 py-3 text-[#A3A3A3]">{l.provincia ?? "—"}</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                      CORES_VALIDACAO[l.estado_validacao]
+                    }`}
+                  >
+                    {ROTULOS_VALIDACAO[l.estado_validacao]}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-[#A3A3A3]">
+                  {l.provincia ?? "—"}
+                  {l.municipio ? (
+                    <span className="block text-[11px] text-[#6F6F6F]">{l.municipio}</span>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3 text-[#A3A3A3]">{l.manager ?? "—"}</td>
                 <td className="px-4 py-3 text-right text-[#A3A3A3]">{l.stock_unidades} un.</td>
                 <td className="px-4 py-3 text-right text-[#D4A017]">
@@ -183,7 +209,7 @@ export default function GestaoLojas({
             ))}
             {lojas.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-4 py-10 text-center text-[#8A8A8A]">
+                <td colSpan={11} className="px-4 py-10 text-center text-[#8A8A8A]">
                   Ainda não há lojas nesta província.
                 </td>
               </tr>
@@ -252,7 +278,6 @@ function EditorLoja({
   const [nota, setNota] = useState(loja.nota ?? "");
   const [aGravar, setAGravar] = useState(false);
   const [aEditarDados, setAEditarDados] = useState(false);
-
   const porGuardar = CAMPOS_LOJA.some((c) => {
     const escrito = (valores[c.chave] ?? "").trim();
     const manual = loja[c.chave].manual;
@@ -320,8 +345,11 @@ function EditorLoja({
             <span className="font-mono text-[11px] text-[#525252]">{loja.codigo}</span>
           </h2>
           <p className="mt-1 text-xs text-[#8A8A8A]">
-            {loja.provincia ?? "—"} · gerente: {loja.manager ?? "por atribuir"} ·{" "}
-            {loja.vendas_count} venda(s) · stock {formatCurrency(loja.stock_valor)}
+            {loja.provincia ?? "—"}
+            {loja.municipio ? ` / ${loja.municipio}` : ""} · gerente:{" "}
+            {loja.manager ?? "por atribuir"} · {loja.vendas_count} venda(s) · stock{" "}
+            {formatCurrency(loja.stock_valor)}
+            {loja.responsavel_nome ? ` · responsável: ${loja.responsavel_nome}` : ""}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -459,6 +487,22 @@ function EditorLoja({
         </div>
       )}
 
+      <div className="mb-6 border-t border-[#1F1F1F] pt-5">
+        <h3 className="mb-3 text-sm font-medium text-[#F5F5F5]">
+          Stock, caixa e saldo da loja
+        </h3>
+        <PainelOperacionalLoja
+          lojaId={loja.id}
+          estadoInicial={loja.estado_validacao}
+          motivoInicial={loja.motivo_rejeicao ?? null}
+          onFeito={(msg) => {
+            onFeito(msg);
+            router.refresh();
+          }}
+          onErro={onErro}
+        />
+      </div>
+
       <div className="border-t border-[#1F1F1F] pt-5">
         {!aEditarDados ? (
           <button
@@ -466,7 +510,7 @@ function EditorLoja({
             onClick={() => setAEditarDados(true)}
             className="text-xs text-[#8A8A8A] underline-offset-2 hover:text-[#D4A017] hover:underline"
           >
-            Editar dados da loja (código, nome, província, gerente)
+            Editar dados da loja (código, nome, província, município, responsável, gerente)
           </button>
         ) : (
           <DadosLoja
@@ -520,6 +564,11 @@ function DadosLoja({
   const [managerId, setManagerId] = useState(loja?.manager_id ?? "");
   const [telefone, setTelefone] = useState(loja?.telefone ?? "");
   const [endereco, setEndereco] = useState(loja?.endereco ?? "");
+  const [municipio, setMunicipio] = useState(loja?.municipio ?? "");
+  const [responsavelNome, setResponsavelNome] = useState(loja?.responsavel_nome ?? "");
+  const [responsavelContacto, setResponsavelContacto] = useState(
+    loja?.responsavel_contacto ?? ""
+  );
   const [nota, setNota] = useState(loja?.loja_nota ?? "");
   const [ativo, setAtivo] = useState(loja?.is_active ?? true);
   const [aGravar, setAGravar] = useState(false);
@@ -546,13 +595,21 @@ function DadosLoja({
       p_nota: nota.trim() === "" ? null : nota.trim(),
       p_is_active: ativo,
       p_id: loja?.id ?? null,
+      p_municipio: municipio.trim() === "" ? null : municipio.trim(),
+      p_responsavel_nome: responsavelNome.trim() === "" ? null : responsavelNome.trim(),
+      p_responsavel_contacto:
+        responsavelContacto.trim() === "" ? null : responsavelContacto.trim(),
     });
     setAGravar(false);
     if (error) {
       onErro(mensagemDeErro(error, PATCH, "Não foi possível guardar a loja."));
       return;
     }
-    onFeito(loja ? `Loja ${codigo} actualizada.` : `Loja ${codigo} criada.`);
+    onFeito(
+      loja
+        ? `Loja ${codigo} actualizada.`
+        : `Loja ${codigo} criada como PENDENTE DE VALIDAÇÃO — valide-a para abrir a retirada.`
+    );
     router.refresh();
   }
 
@@ -659,6 +716,42 @@ function DadosLoja({
             value={endereco}
             onChange={(e) => setEndereco(e.target.value)}
             placeholder="Rua, bairro, município"
+            className={ENTRADA}
+          />
+        </div>
+        <div>
+          <label className={ROTULO} htmlFor="loja-municipio">
+            Município
+          </label>
+          <input
+            id="loja-municipio"
+            value={municipio}
+            onChange={(e) => setMunicipio(e.target.value)}
+            placeholder="Ex.: Ingombota"
+            className={ENTRADA}
+          />
+        </div>
+        <div>
+          <label className={ROTULO} htmlFor="loja-responsavel-nome">
+            Responsável
+          </label>
+          <input
+            id="loja-responsavel-nome"
+            value={responsavelNome}
+            onChange={(e) => setResponsavelNome(e.target.value)}
+            placeholder="Nome do responsável da loja"
+            className={ENTRADA}
+          />
+        </div>
+        <div>
+          <label className={ROTULO} htmlFor="loja-responsavel-contacto">
+            Contacto do responsável
+          </label>
+          <input
+            id="loja-responsavel-contacto"
+            value={responsavelContacto}
+            onChange={(e) => setResponsavelContacto(e.target.value)}
+            placeholder="+244 9xx xxx xxx"
             className={ENTRADA}
           />
         </div>

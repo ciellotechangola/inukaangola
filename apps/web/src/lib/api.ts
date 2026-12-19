@@ -51,11 +51,11 @@ export type FinancialStatus =
 export type PaymentPolicy = "pagamento_antecipado" | "pagamento_combinado";
 
 export const ROTULO_FINANCEIRO: Record<FinancialStatus, string> = {
-  AGUARDA_PAGAMENTO: "Aguarda pagamento",
-  COMPROVATIVO_ENVIADO: "Comprovativo enviado",
+  AGUARDA_PAGAMENTO: "Aguardando pagamento",
+  COMPROVATIVO_ENVIADO: "Comprovativo submetido",
   EM_VALIDACAO: "Em validação",
-  PAGO_CONFIRMADO: "Pago confirmado",
-  PAGAMENTO_REJEITADO: "Pagamento rejeitado",
+  PAGO_CONFIRMADO: "Pagamento confirmado",
+  PAGAMENTO_REJEITADO: "Pagamento recusado",
   PAGAMENTO_DISPENSADO: "Pagamento combinado autorizado",
   PAGAMENTO_COMBINADO: "Pagamento combinado",
 };
@@ -70,11 +70,30 @@ export const CLASSE_FINANCEIRO: Record<FinancialStatus, string> = {
   PAGAMENTO_COMBINADO: "bg-cyan-950/60 text-cyan-200",
 };
 
+/** Método de pagamento dinâmico (0055) — gerido pelo Gestor Máximo. */
+export interface MetodoPagamento {
+  id: string;
+  nome: string;
+  tipo: "banco" | "express";
+  banco: string | null;
+  titular: string | null;
+  iban: string | null;
+  credencial: string | null;
+  imagem_url: string | null;
+  instrucoes: string | null;
+  ordem: number;
+  is_active?: boolean;
+}
+
 export interface DadosPagamento {
   express: string;
   iban: string;
   titular: string;
   instrucoes: string;
+  /** 0055: lista de métodos activos. Ausente em bases por migrar. */
+  metodos?: MetodoPagamento[];
+  /** 0055: mensagem institucional apresentada após a escolha do método. */
+  mensagem?: string;
 }
 
 export interface Comprovativo {
@@ -89,6 +108,8 @@ export interface Comprovativo {
   reviewed_at: string | null;
   validated_amount: number | null;
   url?: string;
+  metodo_pagamento_id?: string | null;
+  metodo_pagamento_nome?: string | null;
 }
 
 export interface EstadoFinanceiro {
@@ -110,6 +131,9 @@ export interface EstadoFinanceiro {
   total_amount: number;
   delivery_fee: number;
   delivery_fee_pendente: boolean;
+  /** 0055: descrição do que a taxa cobra (definida pelo gestor). */
+  taxa_descricao?: string | null;
+  payment_method_id?: string | null;
   tracking_code: string | null;
   reference: string;
   /** Estado logístico, quando a consulta o traz junto. */
@@ -149,6 +173,10 @@ export interface PlaceOrderResult {
   /** Preenchido pela migração 0049. Ausente em bases por migrar. */
   financial_status?: FinancialStatus;
   payment_policy?: PaymentPolicy;
+  /** 0056: loja escolhida para retirada e respetiva província. */
+  pickup_store_id?: string | null;
+  pickup_store_nome?: string | null;
+  pickup_provincia_id?: string | null;
   duplicated: boolean;
 }
 
@@ -217,6 +245,8 @@ export async function placeOrder(
     entrega?: DadosEntrega;
     /** `revendedor` usa preços de revenda e mínimo de unidades (0050). */
     tipoConta?: "cliente" | "revendedor";
+    /** 0056: loja validada onde o cliente levanta (obrigatório na retirada). */
+    pickupStoreId?: string;
   } = {}
 ): Promise<PlaceOrderResult> {
   const supabase = createClientBrowser();
@@ -225,6 +255,8 @@ export async function placeOrder(
   // PGRST202 (função não encontrada) e o checkout de cliente parava. Sem este
   // campo, o cliente usa a assinatura de 11 argumentos da 0048 e funciona nas
   // duas situações.
+  // `p_pickup_store_id` (0056) segue a mesma regra: só é enviado quando há
+  // loja escolhida, para o checkout continuar a funcionar em bases antigas.
   const { data, error } = await supabase.rpc("place_order", {
     p_items: items,
     p_delivery_method: options.deliveryMethod ?? "pickup",
@@ -238,6 +270,7 @@ export async function placeOrder(
     p_delivery_rua: options.entrega?.rua ?? null,
     p_delivery_ponto_referencia: options.entrega?.pontoReferencia ?? null,
     ...(options.tipoConta ? { p_tipo_conta: options.tipoConta } : {}),
+    ...(options.pickupStoreId ? { p_pickup_store_id: options.pickupStoreId } : {}),
   });
   rpcError(error);
   return data as PlaceOrderResult;
@@ -302,16 +335,23 @@ export async function confirmarRecebimentoEncomenda(orderId: string): Promise<{
 export async function definirTaxaEncomenda(
   orderId: string,
   taxa: number,
-  observacao?: string
-): Promise<{ delivery_fee: number; total: number }> {
+  observacao?: string,
+  descricao?: string
+): Promise<{
+  delivery_fee: number;
+  descricao?: string | null;
+  total: number;
+  confirmacao_total_pendente?: boolean;
+}> {
   const supabase = createClientBrowser();
   const { data, error } = await supabase.rpc("definir_taxa_encomenda", {
     p_order_id: orderId,
     p_taxa: taxa,
     p_observacao: observacao ?? null,
+    p_descricao: descricao ?? null,
   });
   rpcError(error);
-  return data as { delivery_fee: number; total: number };
+  return data as { delivery_fee: number; descricao?: string | null; total: number };
 }
 
 export async function createReservation(
@@ -670,7 +710,7 @@ export async function estadoFinanceiroEncomenda(orderId: string): Promise<Estado
        assigned_representative_id, payment_validated_amount, payment_validated_by,
        payment_validated_at, payment_rejection_reason, total_confirmacao_pendente,
        total_confirmado_em, total_amount, delivery_fee, delivery_fee_pendente,
-       tracking_code, reference`
+       taxa_descricao, payment_method_id, tracking_code, reference`
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -683,7 +723,7 @@ export async function listarComprovativos(orderId: string): Promise<Comprovativo
   const { data, error } = await supabase
     .from("order_payment_proofs")
     .select(
-      "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount"
+      "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount, metodo_pagamento_id, metodo_pagamento_nome"
     )
     .eq("order_id", orderId)
     .order("submitted_at", { ascending: false });
@@ -717,12 +757,14 @@ async function sha256(ficheiro: File): Promise<string> {
  */
 export async function submeterComprovativo(
   orderId: string,
-  ficheiro: File
+  ficheiro: File,
+  metodoPagamentoId?: string | null
 ): Promise<Comprovativo> {
   const corpo = new FormData();
   corpo.append("order_id", orderId);
   corpo.append("ficheiro", ficheiro);
   corpo.append("sha256", await sha256(ficheiro));
+  if (metodoPagamentoId) corpo.append("metodo_pagamento_id", metodoPagamentoId);
 
   const r = await fetch("/api/comprovativos", { method: "POST", body: corpo });
   if (!r.ok) {
@@ -835,6 +877,308 @@ export async function revogarAutorizacaoPagamento(
   const { error } = await supabase.rpc("revogar_autorizacao_pagamento", {
     p_customer_id: clienteId,
     p_motivo: motivo,
+  });
+  rpcError(error);
+}
+
+// ---------------------------------------------------------------------------
+// Métodos de pagamento dinâmicos (0055)
+// ---------------------------------------------------------------------------
+
+export async function listarMetodosPagamento(
+  incluirInactivos = false
+): Promise<MetodoPagamento[]> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("listar_metodos_pagamento", {
+    p_incluir_inactivos: incluirInactivos,
+  });
+  rpcError(error);
+  return (data ?? []) as MetodoPagamento[];
+}
+
+export interface GuardarMetodoInput {
+  id?: string | null;
+  nome: string;
+  tipo: "banco" | "express";
+  banco?: string | null;
+  titular?: string | null;
+  iban?: string | null;
+  credencial?: string | null;
+  imagemUrl?: string | null;
+  instrucoes?: string | null;
+  ordem?: number;
+  isActive?: boolean;
+}
+
+export async function guardarMetodoPagamento(
+  input: GuardarMetodoInput
+): Promise<MetodoPagamento> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("guardar_metodo_pagamento", {
+    p_id: input.id ?? null,
+    p_nome: input.nome,
+    p_tipo: input.tipo,
+    p_banco: input.banco ?? null,
+    p_titular: input.titular ?? null,
+    p_iban: input.iban ?? null,
+    p_credencial: input.credencial ?? null,
+    p_imagem_url: input.imagemUrl ?? null,
+    p_instrucoes: input.instrucoes ?? null,
+    p_ordem: input.ordem ?? 0,
+    p_is_active: input.isActive ?? true,
+  });
+  rpcError(error);
+  return data as MetodoPagamento;
+}
+
+export async function eliminarMetodoPagamento(id: string): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("eliminar_metodo_pagamento", { p_id: id });
+  rpcError(error);
+}
+
+/** Sobe a imagem/logo do método para o bucket público `payment-methods`. */
+export async function uploadImagemMetodo(ficheiro: File): Promise<string> {
+  const supabase = createClientBrowser();
+  const extensao = ficheiro.name.includes(".")
+    ? ficheiro.name.split(".").pop()!.toLowerCase().replace(/[^a-z0-9]/g, "")
+    : "png";
+  const caminho = `metodos/${crypto.randomUUID()}.${extensao || "png"}`;
+  const { error } = await supabase.storage
+    .from("payment-methods")
+    .upload(caminho, ficheiro, { upsert: false, contentType: ficheiro.type || undefined });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from("payment-methods").getPublicUrl(caminho);
+  return data.publicUrl;
+}
+
+// ---------------------------------------------------------------------------
+// Lojas: validação, levantamento, stock, caixa e saldo (0056)
+// ---------------------------------------------------------------------------
+
+export interface LojaLevantamento {
+  id: string;
+  codigo: string;
+  nome: string;
+  provincia_id: string;
+  provincia: string | null;
+  municipio: string | null;
+  endereco: string | null;
+  telefone: string | null;
+  responsavel_nome: string | null;
+  responsavel_contacto: string | null;
+  is_default: boolean;
+}
+
+export interface ResultadoLojasLevantamento {
+  provincia_id: string | null;
+  provincia: string | null;
+  disponivel: boolean;
+  lojas: LojaLevantamento[];
+  mensagem: string | null;
+}
+
+export const MENSAGEM_SEM_LOJA_LEVANTAMENTO =
+  "De momento, não existe uma loja autorizada com disponibilidade para levantamento nesta localização. Seleccione outra modalidade de entrega.";
+
+export async function lojasParaLevantamento(
+  provinciaId: string | null,
+  itens: { product_id: string; quantity: number }[]
+): Promise<ResultadoLojasLevantamento> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("lojas_para_levantamento", {
+    p_provincia_id: provinciaId,
+    p_itens: itens,
+  });
+  rpcError(error);
+  return data as ResultadoLojasLevantamento;
+}
+
+export interface LojaPublica {
+  id: string;
+  codigo: string;
+  nome: string;
+  provincia_id: string;
+  provincia: string | null;
+  municipio: string | null;
+  endereco: string | null;
+  telefone: string | null;
+  estado_validacao: string;
+  is_active: boolean;
+}
+
+export async function lojaPublica(lojaId: string): Promise<LojaPublica | null> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("loja_publica", { p_loja_id: lojaId });
+  if (error) return null;
+  return (data as LojaPublica | null) ?? null;
+}
+
+export interface LojaGestao {
+  id: string;
+  codigo: string;
+  nome: string;
+  provincia_id: string;
+  provincia: string | null;
+  manager_id: string | null;
+  manager: string | null;
+  municipio: string | null;
+  endereco: string | null;
+  telefone: string | null;
+  nota: string | null;
+  responsavel_nome: string | null;
+  responsavel_contacto: string | null;
+  estado_validacao: "pendente" | "em_analise" | "validada" | "rejeitada" | "suspensa";
+  motivo_rejeicao: string | null;
+  validada_em: string | null;
+  is_default: boolean;
+  is_active: boolean;
+  stock_unidades: number;
+  vendas: number;
+  vendas_count: number;
+}
+
+export type EstadoValidacaoLoja = LojaGestao["estado_validacao"];
+
+export async function lojasGestao(provinciaId?: string | null): Promise<LojaGestao[]> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("lojas_gestao", {
+    p_provincia_id: provinciaId ?? null,
+  });
+  rpcError(error);
+  return (data ?? []) as LojaGestao[];
+}
+
+export async function decidirValidacaoLoja(
+  lojaId: string,
+  estado: EstadoValidacaoLoja,
+  motivo?: string | null
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("decidir_validacao_loja", {
+    p_loja_id: lojaId,
+    p_estado: estado,
+    p_motivo: motivo ?? null,
+  });
+  rpcError(error);
+}
+
+export interface MovimentoStockLoja {
+  id: string;
+  tipo: string;
+  quantity: number;
+  previous_quantity: number;
+  new_quantity: number;
+  reference: string | null;
+  notes: string | null;
+  created_at: string;
+  produto: string | null;
+}
+
+export interface MovimentoCaixa {
+  id: string;
+  tipo: "abertura" | "entrada" | "saida";
+  valor: number;
+  descricao: string | null;
+  created_at: string;
+}
+
+export interface FechoCaixa {
+  id: string;
+  fechado_em: string;
+  saldo_inicial: number;
+  entradas: number;
+  saidas: number;
+  vendas: number;
+  saldo_esperado: number;
+  saldo_contado: number;
+  diferenca: number;
+  nota: string | null;
+}
+
+export interface ResumoCaixa {
+  loja_id: string;
+  saldo_inicial: number;
+  entradas: number;
+  saidas: number;
+  vendas: number;
+  saldo_esperado: number;
+  movimentos: MovimentoCaixa[];
+  fechos: FechoCaixa[];
+}
+
+export interface LojaDetalhe {
+  loja: LojaGestao & { motivo_rejeicao: string | null; validada_em: string | null };
+  stock: {
+    product_id: string;
+    nome: string;
+    sku: string | null;
+    quantity: number;
+    reserved_quantity: number;
+    disponivel: number;
+    low_stock_threshold: number;
+  }[];
+  movimentos: MovimentoStockLoja[];
+  caixa: ResumoCaixa;
+  saldo: {
+    receitas: number;
+    despesas: number;
+    investimento: number;
+    pendentes: number;
+    por_pagar: number;
+    comissoes_pendentes: number;
+    saldo: number;
+  };
+  historico: {
+    id: number;
+    campo: string;
+    valor_anterior: number | null;
+    valor_novo: number | null;
+    nota: string | null;
+    created_at: string;
+  }[];
+}
+
+export async function lojaDetalhe(lojaId: string): Promise<LojaDetalhe> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("loja_detalhe", { p_loja_id: lojaId });
+  rpcError(error);
+  return data as LojaDetalhe;
+}
+
+export async function registarMovimentoCaixa(
+  lojaId: string,
+  tipo: "abertura" | "entrada" | "saida",
+  valor: number,
+  descricao?: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("registar_movimento_caixa", {
+    p_loja_id: lojaId,
+    p_tipo: tipo,
+    p_valor: valor,
+    p_descricao: descricao ?? null,
+  });
+  rpcError(error);
+}
+
+export async function resumoCaixaLoja(lojaId: string): Promise<ResumoCaixa> {
+  const supabase = createClientBrowser();
+  const { data, error } = await supabase.rpc("resumo_caixa_loja", { p_loja_id: lojaId });
+  rpcError(error);
+  return data as ResumoCaixa;
+}
+
+export async function fecharCaixaLoja(
+  lojaId: string,
+  valorContado: number,
+  nota?: string
+): Promise<void> {
+  const supabase = createClientBrowser();
+  const { error } = await supabase.rpc("fechar_caixa_loja", {
+    p_loja_id: lojaId,
+    p_valor_contado: valorContado,
+    p_nota: nota ?? null,
   });
   rpcError(error);
 }

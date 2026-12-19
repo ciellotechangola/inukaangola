@@ -12,6 +12,21 @@
 
 export type CampoLoja = "caixa" | "saldo" | "investimento" | "valores_a_pagar";
 
+export type EstadoValidacaoLoja =
+  | "pendente"
+  | "em_analise"
+  | "validada"
+  | "rejeitada"
+  | "suspensa";
+
+export const ROTULOS_VALIDACAO: Record<EstadoValidacaoLoja, string> = {
+  pendente: "Pendente",
+  em_analise: "Em análise",
+  validada: "Validada",
+  rejeitada: "Rejeitada",
+  suspensa: "Suspensa",
+};
+
 export interface ValorLoja {
   /** O que a base calcula a partir dos movimentos da loja. */
   automatico: number;
@@ -32,6 +47,13 @@ export interface LinhaLoja {
   manager: string | null;
   telefone: string | null;
   endereco: string | null;
+  /** 0056: validação institucional e dados de contacto da loja. */
+  municipio: string | null;
+  responsavel_nome: string | null;
+  responsavel_contacto: string | null;
+  estado_validacao: EstadoValidacaoLoja;
+  motivo_rejeicao: string | null;
+  validada_em: string | null;
   /** Nota da própria loja (distinta da nota da última correcção de valores). */
   loja_nota: string | null;
   is_default: boolean;
@@ -152,6 +174,15 @@ function valorLoja(bruto: unknown): ValorLoja {
   };
 }
 
+export function normalizarEstadoValidacao(bruto: unknown): EstadoValidacaoLoja {
+  return bruto === "em_analise" ||
+    bruto === "validada" ||
+    bruto === "rejeitada" ||
+    bruto === "suspensa"
+    ? bruto
+    : "pendente";
+}
+
 function linhaLoja(bruto: unknown): LinhaLoja {
   const o = (bruto ?? {}) as Record<string, unknown>;
   return {
@@ -164,6 +195,12 @@ function linhaLoja(bruto: unknown): LinhaLoja {
     manager: (o.manager as string | null) ?? null,
     telefone: (o.telefone as string | null) ?? null,
     endereco: (o.endereco as string | null) ?? null,
+    municipio: (o.municipio as string | null) ?? null,
+    responsavel_nome: (o.responsavel_nome as string | null) ?? null,
+    responsavel_contacto: (o.responsavel_contacto as string | null) ?? null,
+    estado_validacao: normalizarEstadoValidacao(o.estado_validacao),
+    motivo_rejeicao: (o.motivo_rejeicao as string | null) ?? null,
+    validada_em: (o.validada_em as string | null) ?? null,
     loja_nota: (o.loja_nota as string | null) ?? null,
     is_default: o.is_default === true,
     is_active: o.is_active !== false,

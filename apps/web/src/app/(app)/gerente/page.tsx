@@ -143,11 +143,14 @@ export default async function ManagerDashboardPage() {
           <Action href="/gerente/premios" title="Bónus e prémios da equipa" />
           <Action href="/gerente/despesas" title="Despesas e investimento" />
           <Action href="/gerente/empresa" title="Painel financeiro e empresa" />
-          <Action href="/gerente/lojas" title="Lojas (stock, caixa e saldo)" />
+          <Action href="/gerente/lojas" title="Gerenciamento de lojas (lojas, stock, caixa e saldo)" />
           <Action href="/loja" title="Loja (stock e balcão)" />
           <Action href="/gerente/perfis" title="Perfis e permissões" />
           {ehGestorMaximo(profile) && (
-            <Action href="/gerente/gestores" title="Gestão de Gestores" />
+            <>
+              <Action href="/gerente/gestores" title="Gestão de Gestores" />
+              <Action href="/gerente/pagamentos" title="Gestão de métodos de pagamento" />
+            </>
           )}
           <Action href="/gerente/provincias" title="Províncias e delegações" />
           <Action href="/gerente/categorias" title="Categorias" />

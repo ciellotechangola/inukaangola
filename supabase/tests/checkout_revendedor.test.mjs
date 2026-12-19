@@ -206,6 +206,10 @@ check("4. autorização revogada", revogar.ok?.alterado === true, revogar.erro);
 console.log("\n--- 5. comprovativo submetido pela revendedora ---");
 const o5 = await criarRev(REV_B, BGL);
 check("5. volta a pagamento antecipado", (await fin(o5.ok?.order_id)).financial_status === "AGUARDA_PAGAMENTO");
+// 0055/0056: taxa manual + confirmação do total antes do comprovativo.
+await rpc(DONO, `SELECT public.definir_taxa_encomenda('${o5.ok.order_id}', 0, NULL, 'Entrega a combinar') AS r`);
+const totalO5 = await rpc(REV_B, `SELECT public.confirmar_total_encomenda('${o5.ok.order_id}') AS r`);
+check("5. total confirmado pela revendedora", totalO5.ok?.alterado === true, totalO5.erro);
 const prova = await rpc(REV_B, `SELECT public.submeter_comprovativo(
   '${o5.ok.order_id}', '${o5.ok.order_id}/p1.png', 'comprovativo.png', 'image/png', 4096,
   'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') AS r`);
@@ -236,6 +240,8 @@ check("6. pagamento autoriza preparação", confirmar6.ok?.changed && prep.ok?.c
 /* ========================== 7. REJEIÇÃO E REENVIO DE COMPROVATIVO */
 console.log("\n--- 7. rejeição e novo comprovativo ---");
 const o7 = await criarRev(REV_X, BGL);
+await rpc(DONO, `SELECT public.definir_taxa_encomenda('${o7.ok.order_id}', 0, NULL, 'Entrega a combinar') AS r`);
+await rpc(REV_X, `SELECT public.confirmar_total_encomenda('${o7.ok.order_id}') AS r`);
 const p7a = await rpc(REV_X, `SELECT public.submeter_comprovativo(
   '${o7.ok.order_id}', '${o7.ok.order_id}/r1.png', 'ruim.png', 'image/png', 2048, NULL) AS r`);
 const rejeitar = await rpc(DONO, `SELECT public.rejeitar_pagamento_encomenda(

@@ -15,8 +15,9 @@ import {
 } from "@/lib/api";
 import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
 import { formatCurrency } from "@/lib/utils";
-import { etiquetaTaxa, type EstadoEntrega } from "@/lib/entrega";
 import type { Provincia } from "@/lib/provincias";
+import SeletorLojaLevantamento from "@/components/encomendas/SeletorLojaLevantamento";
+import { MENSAGEM_SEM_LOJA_LEVANTAMENTO } from "@/lib/api";
 
 export default function CartPage() {
   const router = useRouter();
@@ -45,13 +46,15 @@ export default function CartPage() {
     pendente: boolean;
     estado: EstadoFinanceiro | null;
     clienteNome: string;
+    lojaNome?: string | null;
   } | null>(null);
 
-  // ---------------------------------------------------------------- entrega
-  // A taxa depende da província do cliente, que só o servidor conhece (vem do
-  // perfil). Enquanto não chega, mostra-se a regra geral em vez de um valor
-  // inventado.
-  const [entrega, setEntrega] = useState<EstadoEntrega | null>(null);
+  // 0056: a taxa de entrega é SEMPRE definida manualmente pela gestão — nunca
+  // é calculada no browser. O total mostrado é só o dos produtos.
+  const [pickupProvincia, setPickupProvincia] = useState("");
+  const [pickupLojaId, setPickupLojaId] = useState("");
+  const [pickupDisponivel, setPickupDisponivel] = useState(false);
+  const [pickupLegado, setPickupLegado] = useState(false);
 
   useEffect(() => {
     let vivo = true;
@@ -92,6 +95,7 @@ export default function CartPage() {
       const p = perfil as { provincia_id?: string | null; phone?: string | null };
       if (p.provincia_id) {
         setDestino((d) => (d.provinciaId ? d : { ...d, provinciaId: p.provincia_id as string }));
+        setPickupProvincia((actual) => actual || (p.provincia_id as string));
       }
       if (p.phone) setPhone((actual) => (actual ? actual : (p.phone as string)));
     })();
@@ -100,31 +104,10 @@ export default function CartPage() {
     };
   }, []);
 
-  // A taxa depende do destino escolhido (pode ser diferente da província do
-  // perfil). Cada mudança de província pede a regra ao servidor.
-  useEffect(() => {
-    let vivo = true;
-    const url = destino.provinciaId
-      ? `/api/entrega?provincia=${encodeURIComponent(destino.provinciaId)}`
-      : "/api/entrega";
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (vivo && d) setEntrega(d as EstadoEntrega);
-      })
-      .catch(() => {
-        /* sem rede: fica a nota genérica */
-      });
-    return () => {
-      vivo = false;
-    };
-  }, [destino.provinciaId]);
-
-  // Enquanto a taxa não chega não se escreve «Grátis». `porDefinir` é sagrado:
-  // um valor não confirmado NUNCA entra no total da encomenda.
-  const taxaPorDefinir = deliveryMethod === "delivery" && (entrega?.porDefinir ?? true);
-  const taxa = taxaPorDefinir ? 0 : (entrega?.taxa ?? 0);
-  const totalComEntrega = total + taxa;
+  // A taxa de entrega nunca é automática (0056): fica sempre por definir até
+  // a gestão indicar o valor e a descrição. Nada de valores inventados.
+  const taxaPorDefinir = deliveryMethod === "delivery";
+  const totalComEntrega = total;
 
   // A política real é decidida pela base no momento da encomenda. Aqui só
   // antecipamos a regra territorial para avisar o cliente antes de confirmar.
@@ -145,6 +128,11 @@ export default function CartPage() {
     const { data } = await supabase.auth.getUser();
     if (!data.user) {
       router.push("/login?redirect=/carrinho");
+      return;
+    }
+
+    if (deliveryMethod === "pickup" && !pickupLegado && !pickupLojaId) {
+      setError(MENSAGEM_SEM_LOJA_LEVANTAMENTO);
       return;
     }
 
@@ -172,6 +160,7 @@ export default function CartPage() {
           contactPhone: phone || undefined,
           notes: notes || undefined,
           entrega: deliveryMethod === "delivery" ? destino : undefined,
+          pickupStoreId: deliveryMethod === "pickup" ? pickupLojaId : undefined,
         }
       );
       const [estado, perfil] = await Promise.all([
@@ -188,6 +177,7 @@ export default function CartPage() {
         estado,
         clienteNome:
           (perfil.data as { full_name?: string } | null)?.full_name ?? "Cliente INUKA",
+        lojaNome: result.pickup_store_nome ?? null,
       });
       clear();
     } catch (e) {
@@ -224,6 +214,10 @@ export default function CartPage() {
           ) : success.taxa > 0 ? (
             <p className="mb-8 text-xs text-[#6F6F6F]">
               Inclui {formatCurrency(success.taxa)} de entrega ao domicílio.
+            </p>
+          ) : success.lojaNome ? (
+            <p className="mb-8 text-xs text-[#6F6F6F]">
+              Retirada na loja: {success.lojaNome}. Sem taxa de transporte.
             </p>
           ) : (
             <p className="mb-8 text-xs text-[#6F6F6F]">Sem taxa de transporte.</p>
@@ -417,8 +411,8 @@ export default function CartPage() {
                 className="accent-[#D4A017]"
               />
               <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Retirada na loja (Luanda)</span>
-              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">gratuito</span>
+              <span className="flex-1">Retirada na loja</span>
+              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">sem taxa</span>
             </label>
 
             <label
@@ -437,10 +431,26 @@ export default function CartPage() {
               <Truck className="h-4 w-4 shrink-0 text-[#D4A017]" />
               <span className="flex-1">Entrega ao cliente</span>
               <span className="shrink-0 text-[11px] font-medium text-[#D4A017]">
-                {entrega ? etiquetaTaxa(entrega.taxa) : "…"}
+                taxa por definir
               </span>
             </label>
           </div>
+
+          {deliveryMethod === "pickup" && (
+            <SeletorLojaLevantamento
+              provincias={provincias}
+              provinciaId={pickupProvincia}
+              onProvincia={(id) => {
+                setPickupProvincia(id);
+                setPickupLojaId("");
+              }}
+              itens={items.map((i) => ({ product_id: i.product_id, quantity: i.quantity }))}
+              lojaId={pickupLojaId}
+              onLoja={setPickupLojaId}
+              onDisponivel={setPickupDisponivel}
+              onModoLegado={setPickupLegado}
+            />
+          )}
 
           {deliveryMethod === "delivery" && (
             <>
@@ -448,17 +458,9 @@ export default function CartPage() {
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                 <span>
                   Entrega disponível nas 21 províncias. Província, município, bairro, rua e
-                  ponto de referência são obrigatórios.
-                  {destino.provinciaId && entrega ? (
-                    <>
-                      {" "}
-                      Taxa para <strong className="text-[#E5E5E5]">{entrega.provincia?.nome}</strong>:{" "}
-                      <strong className="text-[#E5E5E5]">{etiquetaTaxa(entrega.taxa)}</strong>.
-                    </>
-                  ) : (
-                    <> A taxa é definida pela equipa antes do envio.</>
-                  )}
-                  {entrega?.nota ? ` ${entrega.nota}` : ""}
+                  ponto de referência são obrigatórios. A taxa de entrega é definida
+                  manualmente pela equipa INUKA, com descrição do que é cobrado, e só entra no
+                  total depois de o cliente a confirmar.
                 </span>
               </div>
 
@@ -524,24 +526,13 @@ export default function CartPage() {
               <span className="text-[#E5E5E5]">{formatCurrency(total)}</span>
             </div>
             <div className="flex items-center justify-between text-[#A3A3A3]">
-              <span>
-                Entrega
-                {deliveryMethod === "delivery" && entrega?.provincia
-                  ? ` (${entrega.provincia.nome})`
-                  : ""}
-              </span>
+              <span>Entrega</span>
               {deliveryMethod === "pickup" ? (
                 <span className="text-[#6F6F6F]">sem taxa</span>
-              ) : !entrega ? (
-                <span className="text-[#6F6F6F]">a calcular…</span>
-              ) : taxaPorDefinir ? (
+              ) : (
                 <span className="text-[11px] font-medium uppercase tracking-wide text-[#D4A017]">
                   Taxa de entrega por definir
                 </span>
-              ) : taxa > 0 ? (
-                <span className="text-[#E5E5E5]">{formatCurrency(taxa)}</span>
-              ) : (
-                <span className="font-medium text-[#22C55E]">Grátis</span>
               )}
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#262626] pt-2.5">
@@ -552,18 +543,11 @@ export default function CartPage() {
             </div>
             {taxaPorDefinir && (
               <p className="pt-1 text-[11px] leading-relaxed text-[#D4A017]">
-                A taxa de entrega ainda não foi confirmada — nunca a incluímos neste total.
+                A taxa de entrega é definida pela equipa INUKA depois da encomenda. Será
+                informado do valor, da descrição e do novo total antes de pagar.
               </p>
             )}
           </div>
-
-          {deliveryMethod === "delivery" && taxa > 0 && (
-            <p className="mb-3 text-[11px] text-[#6F6F6F]">
-              {entrega?.gratisNomes.length
-                ? `Entrega grátis em ${entrega.gratisNomes.join(" · ")}.`
-                : "Entrega gratuita no Uíge."}
-            </p>
-          )}
 
           {!deliveryMethod && (
             <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
@@ -571,9 +555,21 @@ export default function CartPage() {
             </p>
           )}
 
+          {deliveryMethod === "pickup" && !pickupLegado && !pickupLojaId && (
+            <p className="mb-3 rounded-lg border border-[#4A3F1F] bg-[#241E0E] px-3 py-2 text-[11px] leading-relaxed text-[#D4A017]">
+              {MENSAGEM_SEM_LOJA_LEVANTAMENTO}
+            </p>
+          )}
+
           <button
             onClick={handleCheckout}
-            disabled={submitting || !deliveryMethod}
+            disabled={
+              submitting ||
+              !deliveryMethod ||
+              (deliveryMethod === "pickup" &&
+                !pickupLegado &&
+                (!pickupDisponivel || !pickupLojaId))
+            }
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:opacity-60"
           >
             {submitting ? "A processar..." : "Confirmar encomenda"}

@@ -29,6 +29,7 @@ import { formatCurrency } from "@/lib/utils";
 
 interface Linha extends EstadoFinanceiro {
   created_at: string;
+  delivery_method?: string | null;
   delivery_municipio: string | null;
   delivery_provincia_id: string | null;
   provincia_id: string | null;
@@ -79,7 +80,8 @@ export default function ValidacaoPagamentos() {
          payment_authorized_at, assigned_representative_id, payment_validated_amount,
          payment_validated_by, payment_validated_at, payment_rejection_reason,
          total_confirmacao_pendente, total_confirmado_em, total_amount, delivery_fee,
-         delivery_fee_pendente, created_at, customer_id, contact_phone, provincia_id,
+         delivery_fee_pendente, taxa_descricao, payment_method_id, delivery_method,
+         created_at, customer_id, contact_phone, provincia_id,
          delivery_provincia_id, delivery_municipio`
       )
       .order("created_at", { ascending: false })
@@ -108,7 +110,7 @@ export default function ValidacaoPagamentos() {
         ? supabase
             .from("order_payment_proofs")
             .select(
-              "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount"
+              "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount, metodo_pagamento_id, metodo_pagamento_nome"
             )
             .in("order_id", idsOrdem)
             .order("submitted_at", { ascending: false })
@@ -269,7 +271,8 @@ export default function ValidacaoPagamentos() {
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#8A8A8A]">
                       {nomeCliente(o)} · {telefone(o)} · {provincia(o)}
-                      {o.delivery_municipio ? ` / ${o.delivery_municipio}` : ""}
+                      {o.delivery_municipio ? ` / ${o.delivery_municipio}` : ""} ·{" "}
+                      {o.delivery_method === "pickup" ? "Retirada na loja" : "Entrega"}
                     </p>
                   </div>
                   <span
@@ -290,6 +293,9 @@ export default function ValidacaoPagamentos() {
                     <span className="block text-[#E5E5E5]">
                       {o.delivery_fee_pendente ? "por definir" : formatCurrency(o.delivery_fee)}
                     </span>
+                    {!o.delivery_fee_pendente && o.taxa_descricao && (
+                      <span className="block text-[10.5px] text-[#7A7A7A]">{o.taxa_descricao}</span>
+                    )}
                   </p>
                   <p className="text-[#A3A3A3]">
                     Total <span className="block text-[#D4A017]">{formatCurrency(o.total_amount)}</span>
@@ -299,7 +305,7 @@ export default function ValidacaoPagamentos() {
                     <span className="block text-[#E5E5E5]">
                       {o.payment_mode === "PAGAMENTO_COM_REPRESENTANTE"
                         ? "Com representante"
-                        : "Express / IBAN"}
+                        : ultima?.metodo_pagamento_nome ?? "Express / IBAN"}
                     </span>
                   </p>
                 </div>
@@ -307,7 +313,9 @@ export default function ValidacaoPagamentos() {
                 {ultima && (
                   <p className="mt-2 flex items-center gap-2 text-[11px] text-[#8A8A8A]">
                     <FileText className="h-3.5 w-3.5" />
-                    {ultima.file_name} · {new Date(ultima.submitted_at).toLocaleString("pt-PT")}
+                    {ultima.file_name}
+                    {ultima.metodo_pagamento_nome ? ` · ${ultima.metodo_pagamento_nome}` : ""} ·{" "}
+                    {new Date(ultima.submitted_at).toLocaleString("pt-PT")}
                   </p>
                 )}
                 {o.payment_rejection_reason && (

@@ -22,8 +22,9 @@ import {
   type DadosEntrega,
   type EstadoFinanceiro,
 } from "@/lib/api";
-import { etiquetaTaxa, type EstadoEntrega } from "@/lib/entrega";
 import type { Provincia } from "@/lib/provincias";
+import SeletorLojaLevantamento from "@/components/encomendas/SeletorLojaLevantamento";
+import { MENSAGEM_SEM_LOJA_LEVANTAMENTO } from "@/lib/api";
 import type { ProdutoGrosso } from "@/lib/revenda";
 import {
   gravarCarrinhoRevenda,
@@ -57,6 +58,7 @@ interface Sucesso {
   taxa: number;
   pendente: boolean;
   estado: EstadoFinanceiro | null;
+  lojaNome?: string | null;
 }
 
 /**
@@ -93,7 +95,11 @@ export default function CheckoutRevenda({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<Sucesso | null>(null);
-  const [entrega, setEntrega] = useState<EstadoEntrega | null>(null);
+  // 0056: retirada em qualquer província, só em lojas validadas com stock.
+  const [pickupProvincia, setPickupProvincia] = useState("");
+  const [pickupLojaId, setPickupLojaId] = useState("");
+  const [pickupDisponivel, setPickupDisponivel] = useState(false);
+  const [pickupLegado, setPickupLegado] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- ler localStorage na montagem
@@ -140,30 +146,13 @@ export default function CheckoutRevenda({
       const pid = (perfil as { provincia_id?: string | null }).provincia_id;
       if (pid) {
         setDestino((d) => (d.provinciaId ? d : { ...d, provinciaId: pid }));
+        setPickupProvincia((actual) => actual || pid);
       }
     })();
     return () => {
       vivo = false;
     };
   }, []);
-
-  useEffect(() => {
-    let vivo = true;
-    const url = destino.provinciaId
-      ? `/api/entrega?provincia=${encodeURIComponent(destino.provinciaId)}`
-      : "/api/entrega";
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (vivo && d) setEntrega(d as EstadoEntrega);
-      })
-      .catch(() => {
-        /* sem rede: mantém-se a nota genérica */
-      });
-    return () => {
-      vivo = false;
-    };
-  }, [destino.provinciaId]);
 
   const linhas = useMemo(
     () =>
@@ -179,11 +168,18 @@ export default function CheckoutRevenda({
   const unidades = linhas.reduce((soma, l) => soma + l.quantidade, 0);
   const total = linhas.reduce((soma, l) => soma + l.produto.preco_grosso * l.quantidade, 0);
   const faltam = Math.max(0, minimo - unidades);
-  const podeFinalizar = linhas.length > 0 && faltam === 0 && revendedor.activo && !!deliveryMethod;
+  const podeFinalizar =
+    linhas.length > 0 &&
+    faltam === 0 &&
+    revendedor.activo &&
+    !!deliveryMethod &&
+    (deliveryMethod !== "pickup" ||
+      pickupLegado ||
+      (pickupDisponivel && !!pickupLojaId));
 
-  const taxaPorDefinir = deliveryMethod === "delivery" && (entrega?.porDefinir ?? true);
-  const taxa = taxaPorDefinir ? 0 : (entrega?.taxa ?? 0);
-  const totalComEntrega = total + taxa;
+  // A taxa de entrega é sempre definida manualmente pela gestão (0056).
+  const taxaPorDefinir = deliveryMethod === "delivery";
+  const totalComEntrega = total;
 
   const codigoDestino = provincias.find((p) => p.id === destino.provinciaId)?.codigo ?? "";
   const pagamentoCombinado =
@@ -226,6 +222,11 @@ export default function CheckoutRevenda({
       return;
     }
 
+    if (deliveryMethod === "pickup" && !pickupLegado && !pickupLojaId) {
+      setError(MENSAGEM_SEM_LOJA_LEVANTAMENTO);
+      return;
+    }
+
     if (deliveryMethod === "delivery") {
       const campos: [keyof DadosEntrega, string][] = [
         ["provinciaId", "a província de entrega"],
@@ -251,6 +252,7 @@ export default function CheckoutRevenda({
           notes: notes || undefined,
           entrega: deliveryMethod === "delivery" ? destino : undefined,
           tipoConta: "revendedor",
+          pickupStoreId: deliveryMethod === "pickup" ? pickupLojaId : undefined,
         }
       );
       const estado = await estadoFinanceiroEncomenda(result.order_id).catch(() => null);
@@ -262,6 +264,7 @@ export default function CheckoutRevenda({
         taxa: Number(result.delivery_fee ?? 0),
         pendente: result.delivery_fee_pendente === true,
         estado,
+        lojaNome: result.pickup_store_nome ?? null,
       });
       limparCarrinhoRevenda(revendedor.id);
       router.refresh();
@@ -300,6 +303,10 @@ export default function CheckoutRevenda({
           ) : success.taxa > 0 ? (
             <p className="mb-8 text-xs text-[#6F6F6F]">
               Inclui {formatCurrency(success.taxa)} de entrega ao domicílio.
+            </p>
+          ) : success.lojaNome ? (
+            <p className="mb-8 text-xs text-[#6F6F6F]">
+              Retirada na loja: {success.lojaNome}. Sem taxa de transporte.
             </p>
           ) : (
             <p className="mb-8 text-xs text-[#6F6F6F]">Sem taxa de transporte.</p>
@@ -514,8 +521,8 @@ export default function CheckoutRevenda({
                 className="accent-[#D4A017]"
               />
               <Store className="h-4 w-4 shrink-0 text-[#D4A017]" />
-              <span className="flex-1">Retirada na loja (Luanda)</span>
-              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">gratuito</span>
+              <span className="flex-1">Retirada na loja</span>
+              <span className="shrink-0 text-[11px] font-medium text-[#6F6F6F]">sem taxa</span>
             </label>
 
             <label
@@ -534,10 +541,29 @@ export default function CheckoutRevenda({
               <Truck className="h-4 w-4 shrink-0 text-[#D4A017]" />
               <span className="flex-1">Entrega ao cliente</span>
               <span className="shrink-0 text-[11px] font-medium text-[#D4A017]">
-                {entrega ? etiquetaTaxa(entrega.taxa) : "…"}
+                taxa por definir
               </span>
             </label>
           </div>
+
+          {deliveryMethod === "pickup" && (
+            <SeletorLojaLevantamento
+              provincias={provincias}
+              provinciaId={pickupProvincia}
+              onProvincia={(id) => {
+                setPickupProvincia(id);
+                setPickupLojaId("");
+              }}
+              itens={linhas.map((l) => ({
+                product_id: l.produto.product_id,
+                quantity: l.quantidade,
+              }))}
+              lojaId={pickupLojaId}
+              onLoja={setPickupLojaId}
+              onDisponivel={setPickupDisponivel}
+              onModoLegado={setPickupLegado}
+            />
+          )}
 
           {deliveryMethod === "delivery" && (
             <>
@@ -545,11 +571,8 @@ export default function CheckoutRevenda({
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
                 <span>
                   Entrega nas 21 províncias. Província, município, bairro, rua e ponto de referência
-                  são obrigatórios.
-                  {destino.provinciaId && entrega
-                    ? ` Taxa para ${entrega.provincia?.nome}: ${etiquetaTaxa(entrega.taxa)}.`
-                    : " A taxa é definida pela equipa antes do envio."}
-                  {entrega?.nota ? ` ${entrega.nota}` : ""}
+                  são obrigatórios. A taxa de entrega é definida manualmente pela equipa INUKA,
+                  com descrição do que é cobrado, e só entra no total depois de confirmada.
                 </span>
               </div>
 
@@ -632,24 +655,13 @@ export default function CheckoutRevenda({
               <span className="text-[#E5E5E5]">{formatCurrency(total)}</span>
             </div>
             <div className="flex items-center justify-between text-[#A3A3A3]">
-              <span>
-                Entrega
-                {deliveryMethod === "delivery" && entrega?.provincia
-                  ? ` (${entrega.provincia.nome})`
-                  : ""}
-              </span>
+              <span>Entrega</span>
               {deliveryMethod === "pickup" ? (
                 <span className="text-[#6F6F6F]">sem taxa</span>
-              ) : !entrega ? (
-                <span className="text-[#6F6F6F]">a calcular…</span>
-              ) : taxaPorDefinir ? (
-                <span className="text-[11px] font-medium uppercase tracking-wide text-[#D4A017]">
-                  Taxa por definir
-                </span>
-              ) : taxa > 0 ? (
-                <span className="text-[#E5E5E5]">{formatCurrency(taxa)}</span>
               ) : (
-                <span className="font-medium text-[#22C55E]">Grátis</span>
+                <span className="text-[11px] font-medium uppercase tracking-wide text-[#D4A017]">
+                  Taxa de entrega por definir
+                </span>
               )}
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#262626] pt-2.5">
@@ -660,7 +672,8 @@ export default function CheckoutRevenda({
             </div>
             {taxaPorDefinir && (
               <p className="pt-1 text-[11px] leading-relaxed text-[#D4A017]">
-                A taxa de entrega ainda não foi confirmada — nunca a incluímos neste total.
+                A taxa de entrega é definida pela equipa INUKA depois da encomenda. Será
+                informado do valor, da descrição e do novo total antes de pagar.
               </p>
             )}
           </div>
@@ -668,6 +681,12 @@ export default function CheckoutRevenda({
           {!deliveryMethod && (
             <p className="mb-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/50 px-3 py-2 text-[11px] text-[#B9A15A]">
               Escolha o método de recebimento para continuar: retirada na loja ou entrega ao cliente.
+            </p>
+          )}
+
+          {deliveryMethod === "pickup" && !pickupLegado && !pickupLojaId && (
+            <p className="mb-3 rounded-lg border border-[#4A3F1F] bg-[#241E0E] px-3 py-2 text-[11px] leading-relaxed text-[#D4A017]">
+              {MENSAGEM_SEM_LOJA_LEVANTAMENTO}
             </p>
           )}
 

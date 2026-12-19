@@ -36,6 +36,11 @@ export async function POST(request: Request) {
   const orderId = String(corpo.get("order_id") ?? "");
   const ficheiro = corpo.get("ficheiro");
   const sha256 = String(corpo.get("sha256") ?? "");
+  const metodoBruto = String(corpo.get("metodo_pagamento_id") ?? "");
+  const metodoId =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(metodoBruto)
+      ? metodoBruto
+      : null;
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) {
     return NextResponse.json({ error: "Encomenda inválida." }, { status: 400 });
@@ -48,7 +53,9 @@ export async function POST(request: Request) {
   // sessão já limita a leitura às encomendas dele.
   const { data: encomenda, error: erroEncomenda } = await supabase
     .from("orders")
-    .select("id, customer_id, payment_policy, financial_status, status")
+    .select(
+      "id, customer_id, payment_policy, financial_status, status, delivery_fee_pendente, total_confirmacao_pendente"
+    )
     .eq("id", orderId)
     .maybeSingle();
   if (erroEncomenda || !encomenda) {
@@ -61,6 +68,8 @@ export async function POST(request: Request) {
     payment_policy: string;
     financial_status: string;
     status: string;
+    delivery_fee_pendente?: boolean | null;
+    total_confirmacao_pendente?: boolean | null;
   };
   if (dadosEncomenda.payment_policy !== "pagamento_antecipado") {
     return NextResponse.json(
@@ -73,6 +82,21 @@ export async function POST(request: Request) {
   }
   if (dadosEncomenda.financial_status === "PAGO_CONFIRMADO") {
     return NextResponse.json({ error: "O pagamento já foi confirmado." }, { status: 409 });
+  }
+  if (dadosEncomenda.delivery_fee_pendente) {
+    return NextResponse.json(
+      {
+        error:
+          "A taxa de entrega ainda está por validar. Aguarde a definição da taxa pela equipa INUKA antes de efectuar o pagamento.",
+      },
+      { status: 409 }
+    );
+  }
+  if (dadosEncomenda.total_confirmacao_pendente) {
+    return NextResponse.json(
+      { error: "Confirme primeiro o novo total da encomenda antes de enviar o comprovativo." },
+      { status: 409 }
+    );
   }
 
   if (ficheiro.size <= 0 || ficheiro.size > LIMITE_COMPROVATIVO) {
@@ -114,6 +138,7 @@ export async function POST(request: Request) {
     p_file_type: formato.tipo,
     p_file_size: ficheiro.size,
     p_sha256: /^[0-9a-f]{64}$/i.test(sha256) ? sha256 : null,
+    ...(metodoId ? { p_metodo_pagamento_id: metodoId } : {}),
   });
   if (erroRpc) {
     await supabaseAdmin.storage.from(BUCKET_COMPROVATIVOS).remove([caminho]);
@@ -124,7 +149,7 @@ export async function POST(request: Request) {
   const { data: prova } = await supabase
     .from("order_payment_proofs")
     .select(
-      "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount"
+      "id, order_id, file_name, file_type, file_size, status, rejection_reason, submitted_at, reviewed_at, validated_amount, metodo_pagamento_id, metodo_pagamento_nome"
     )
     .eq("id", provaId ?? "")
     .maybeSingle();
