@@ -49,6 +49,8 @@ individuais idênticos às migrações:
 | `PATCH_RESPOSTA_SOLICITANTE.sql` | 0054 | `update_order_status` com o mesmo estado + nota grava a resposta da gestão no histórico, notifica o cliente e audita; `revendedor_pedidos` na publicação `supabase_realtime` |
 | `PATCH_METODOS_PAGAMENTO.sql` | 0055 | Tabela `metodos_pagamento` (BAI, ATLÂNTICO, STANDER BANK, BCI EMBAIXADOR, BCI EMPRESA, EXPRESS) com CRUD do Gestor Máximo; `dados_pagamento_inuka()` com `metodos` + mensagem institucional; `orders.taxa_descricao`; `definir_taxa_encomenda` com descrição; `submeter_comprovativo` com método e bloqueio enquanto a taxa/total não estiverem fechados |
 | `PATCH_LOJAS_VALIDACAO.sql` | 0056 | Validação de lojas (`pendente/em_analise/validada/rejeitada/suspensa`), `lojas_para_levantamento()` por província com stock real, `place_order` com `p_pickup_store_id` validado no servidor e taxa de entrega sempre pendente, stock movimentado na loja certa, caixa/fecho por loja e `loja_detalhe()`/`lojas_gestao()` |
+| `PATCH_LOJAS_STOCK_NACIONAL.sql` | 0057 | Só LDA-01 e UIG-01 validadas (restantes em análise); lojas validadas acedem a TODO o stock (reserva nacional, baixa/libertação na loja que detinha o stock); `loja_detalhe()` devolve `stock_nacional` |
+| `PATCH_LOJAS_STOCK_NACIONAL.sql` | 0057 | Só LDA-01 e UIG-01 validadas (restantes em análise); lojas validadas acedem a TODO o stock (reserva nacional, baixa/libertação na loja que detinha o stock); `loja_detalhe()` devolve `stock_nacional` |
 
 ## Depois de executar
 

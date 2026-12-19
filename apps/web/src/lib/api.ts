@@ -1118,6 +1118,23 @@ export interface LojaDetalhe {
     disponivel: number;
     low_stock_threshold: number;
   }[];
+  /** 0057: stock nacional partilhado (todas as lojas), por produto. */
+  stock_nacional?: {
+    product_id: string;
+    nome: string;
+    sku: string | null;
+    quantity: number;
+    reserved_quantity: number;
+    disponivel: number;
+    por_loja: {
+      loja_id: string | null;
+      codigo: string | null;
+      nome: string | null;
+      quantity: number;
+      reserved_quantity: number;
+      disponivel: number;
+    }[];
+  }[];
   movimentos: MovimentoStockLoja[];
   caixa: ResumoCaixa;
   saldo: {

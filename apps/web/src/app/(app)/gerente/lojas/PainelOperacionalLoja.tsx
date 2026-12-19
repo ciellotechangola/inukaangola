@@ -179,6 +179,7 @@ export default function PainelOperacionalLoja({
 
   const badge = etiquetaEstado(estado);
   const { stock, movimentos, caixa, saldo, historico } = detalhe;
+  const stockNacional = detalhe.stock_nacional ?? [];
 
   return (
     <div className="mb-6 space-y-4 rounded-xl border border-[#262626] bg-[#1A1A1A] p-4">
@@ -296,6 +297,58 @@ export default function PainelOperacionalLoja({
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div>
+            <p className="mb-2 text-[11px] uppercase tracking-wider text-[#6F6F6F]">
+              Stock nacional disponível (partilhado por todas as lojas validadas)
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-[#262626]">
+              <table className="w-full text-xs">
+                <thead className="bg-[#141414] text-left text-[10px] uppercase tracking-wider text-[#5A5A5A]">
+                  <tr>
+                    <th className="px-3 py-2 font-normal">Produto</th>
+                    <th className="px-3 py-2 text-right font-normal">Total</th>
+                    <th className="px-3 py-2 text-right font-normal">Reservado</th>
+                    <th className="px-3 py-2 text-right font-normal">Disponível</th>
+                    <th className="px-3 py-2 font-normal">Onde está</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stockNacional.map((s) => (
+                    <tr key={s.product_id} className="border-t border-[#1F1F1F]">
+                      <td className="px-3 py-2 text-[#F5F5F5]">{s.nome}</td>
+                      <td className="px-3 py-2 text-right text-[#E5E5E5]">{s.quantity}</td>
+                      <td className="px-3 py-2 text-right text-[#A3A3A3]">{s.reserved_quantity}</td>
+                      <td
+                        className={`px-3 py-2 text-right font-medium ${
+                          s.disponivel > 0 ? "text-[#4ADE80]" : "text-[#F87171]"
+                        }`}
+                      >
+                        {s.disponivel}
+                      </td>
+                      <td className="px-3 py-2 text-[#8A8A8A]">
+                        {(s.por_loja ?? [])
+                          .filter((l) => l.quantity > 0)
+                          .map((l) => `${l.codigo ?? l.nome ?? "—"} (${l.quantity})`)
+                          .join(" · ") || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                  {stockNacional.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-3 py-6 text-center text-[#8A8A8A]">
+                        Sem stock nacional registado.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-1.5 text-[10.5px] text-[#6F6F6F]">
+              A loja reserva primeiro no seu próprio stock; se não chegar, reserva nas restantes
+              lojas com saldo. A baixa é feita na loja que detinha o stock.
+            </p>
           </div>
 
           <div>

@@ -138,7 +138,7 @@ export default function SeletorLojaLevantamento({
         <div className="space-y-2">
           <p className="text-[11px] text-[#8A8A8A]">
             {lojas.length === 1 ? "1 loja autorizada" : `${lojas.length} lojas autorizadas`} em{" "}
-            {resultado?.provincia ?? "—"} com stock para este carrinho:
+            {resultado?.provincia ?? "—"} com stock nacional para este carrinho:
           </p>
           {lojas.map((l) => {
             const escolhida = lojaId === l.id;

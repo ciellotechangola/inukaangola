@@ -79,6 +79,7 @@ const GEST_L = "77770000-0000-0000-0000-000000000005";
 const GEST_U = "77770000-0000-0000-0000-000000000006";
 const GEST_B = "77770000-0000-0000-0000-000000000007";
 const PROD = "77770000-0000-0000-0000-000000000101";
+const PROD_NAC = "77770000-0000-0000-0000-000000000102";
 
 await exec(`
   INSERT INTO auth.users (id) VALUES
@@ -98,15 +99,19 @@ await exec(`
     provincia_id=EXCLUDED.provincia_id, is_national_admin=EXCLUDED.is_national_admin,
     is_active=true;
   INSERT INTO public.products (id, sku, name, official_price, is_active, provincia_id)
-    VALUES ('${PROD}','PLG-001','Perfume Pagamentos e Lojas',10000,true,NULL)
+    VALUES ('${PROD}','PLG-001','Perfume Pagamentos e Lojas',10000,true,NULL),
+           ('${PROD_NAC}','PLG-002','Perfume Stock Nacional',10000,true,NULL)
     ON CONFLICT (id) DO UPDATE SET is_active=true;
 `);
 
-// Stock inicial nas lojas principais (as 21 lojas-semente já nascem validadas).
+// Stock inicial: PROD em três lojas; PROD_NAC SÓ na Loja Luanda (para provar
+// que as lojas validadas das outras províncias acedem ao stock nacional).
+// 0057: só LDA-01 e UIG-01 nascem validadas; as restantes ficam em análise.
 await q(`INSERT INTO public.inventory (product_id, quantity, reserved_quantity, provincia_id, loja_id)
          VALUES ('${PROD}', 20, 0, '${LDA}', '${LOJA_LDA}'),
                 ('${PROD}', 20, 0, '${UIG}', '${LOJA_UIG}'),
-                ('${PROD}', 20, 0, '${BGL}', '${LOJA_BGL}')`);
+                ('${PROD}', 20, 0, '${BGL}', '${LOJA_BGL}'),
+                ('${PROD_NAC}', 5, 0, '${LDA}', '${LOJA_LDA}')`);
 
 await exec(`
   GRANT SELECT ON public.orders, public.order_status_history, public.order_payment_proofs TO authenticated;
@@ -115,9 +120,9 @@ await exec(`
 
 const metodoId = async (nome) =>
   (await um(`SELECT id FROM public.metodos_pagamento WHERE nome='${nome}'`)).id;
-const stockLoja = async (lojaId) => {
+const stockLoja = async (lojaId, produto = PROD) => {
   const r = await um(`SELECT quantity, reserved_quantity FROM public.inventory
-                      WHERE product_id='${PROD}' AND loja_id='${lojaId}'`);
+                      WHERE product_id='${produto}' AND loja_id='${lojaId}'`);
   return { quantity: num(r.quantity), reserved: num(r.reserved_quantity) };
 };
 const movsRef = async (orderId, tipo = null) => {
@@ -378,38 +383,75 @@ const novaRow = await um(`SELECT estado_validacao::text, validada_por, validada_
 check("D3. validação fica registada com responsável e data",
   novaRow.estado_validacao === "validada" && novaRow.validada_por === GEST_U && !!novaRow.validada_em, JSON.stringify(novaRow));
 
+// 0057: a loja validada acede a TODO o stock (stock nacional). Mesmo sem
+// inventário local, a nova loja aparece e reserva onde o stock existe.
 const dispSemStockLoja = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
   '${UIG}', '${j([{ product_id: PROD, quantity: 1 }])}'::jsonb) AS r`);
-check("D4. loja validada mas sem stock não aparece",
-  !dispSemStockLoja.ok?.lojas?.some((l) => l.id === novaId) && dispSemStockLoja.ok?.lojas?.some((l) => l.id === LOJA_UIG),
+check("D4. loja validada sem stock local aparece (stock nacional)",
+  dispSemStockLoja.ok?.lojas?.some((l) => l.id === novaId) &&
+  dispSemStockLoja.ok?.lojas?.some((l) => l.id === LOJA_UIG) &&
+  dispSemStockLoja.ok?.disponivel === true,
   JSON.stringify(dispSemStockLoja.ok?.lojas?.map((l) => l.codigo)));
 
+const antesUigD4 = await stockLoja(LOJA_UIG);
 const pickupSemStock = await criarPickup(CLI_U, novaId, 1);
-check("D4. servidor recusa levantamento em loja sem stock",
-  pickupSemStock.codigo === "22023" && /Stock insuficiente para .* na loja seleccionada/i.test(pickupSemStock.erro ?? ""),
+check("D4. levantamento em loja sem stock local é aceite e reserva no stock nacional",
+  !!pickupSemStock.ok?.order_id && pickupSemStock.ok?.pickup_store_id === novaId,
   pickupSemStock.erro);
+const movD4 = await movsRef(pickupSemStock.ok?.order_id ?? "", "reservation");
+check("D4. reserva sai da mesma província com stock (Loja Uíge), não da loja sem inventário",
+  movD4.length === 1 && movD4[0].loja_id === LOJA_UIG && num(movD4[0].quantity) === 1,
+  JSON.stringify(movD4));
+check("D4. stock da Loja Uíge reservado em 1 un.",
+  (await stockLoja(LOJA_UIG)).reserved - antesUigD4.reserved === 1,
+  JSON.stringify({ antes: antesUigD4, depois: await stockLoja(LOJA_UIG) }));
+const cancD4 = await mudar(CLI_U, pickupSemStock.ok.order_id, "cancelled");
+check("D4. cancelar liberta a reserva na loja que a tinha",
+  cancD4.ok?.changed === true && (await stockLoja(LOJA_UIG)).reserved === antesUigD4.reserved,
+  cancD4.erro);
 
 await q(`INSERT INTO public.inventory (product_id, quantity, reserved_quantity, provincia_id, loja_id)
          VALUES ('${PROD}', 3, 0, '${UIG}', '${novaId}')`);
 const dispComStock = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
   '${UIG}', '${j([{ product_id: PROD, quantity: 2 }])}'::jsonb) AS r`);
 check("D5. loja validada com stock suficiente aparece (com campos públicos)",
-  dispComStock.ok?.lojas?.some((l) => l.id === novaId && l.municipio === "Uíge" && l.responsavel_nome === "Ana Silva"),
+  dispComStock.ok?.lojas?.some((l) => l.id === novaId && l.municipio === "Uíge" && l.responsavel_nome === "Ana Silva") &&
+  dispComStock.ok?.lojas?.some((l) => l.id === LOJA_UIG),
   JSON.stringify(dispComStock.ok?.lojas?.find((l) => l.id === novaId)));
 
-// Suspender a principal e pedir mais do que a nova tem: nenhuma loja serve.
-await rpc(GEST_U, `SELECT public.decidir_validacao_loja('${LOJA_UIG}', 'suspensa', 'Auditoria interna') AS r`);
-const dispSemNenhuma = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
-  '${UIG}', '${j([{ product_id: PROD, quantity: 4 }])}'::jsonb) AS r`);
-check("D6. loja suspensa desaparece e sem alternativa devolve a mensagem oficial",
-  dispSemNenhuma.ok?.disponivel === false && (dispSemNenhuma.ok?.lojas ?? []).length === 0 &&
-  dispSemNenhuma.ok?.mensagem === "De momento, não existe uma loja autorizada com disponibilidade para levantamento nesta localização. Seleccione outra modalidade de entrega.",
-  JSON.stringify(dispSemNenhuma.ok));
-const pickupSuspensa = await criarPickup(CLI_U, LOJA_UIG, 1);
+// Suspender a nova loja: desaparece das opções; a principal continua a servir.
+await rpc(GEST_U, `SELECT public.decidir_validacao_loja('${novaId}', 'suspensa', 'Auditoria interna') AS r`);
+const dispComSuspensa = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
+  '${UIG}', '${j([{ product_id: PROD, quantity: 1 }])}'::jsonb) AS r`);
+check("D6. loja suspensa desaparece das opções de levantamento",
+  !dispComSuspensa.ok?.lojas?.some((l) => l.id === novaId) &&
+  dispComSuspensa.ok?.lojas?.some((l) => l.id === LOJA_UIG),
+  JSON.stringify(dispComSuspensa.ok?.lojas?.map((l) => l.codigo)));
+const pickupSuspensa = await criarPickup(CLI_U, novaId, 1);
 check("D6. servidor recusa levantamento em loja suspensa",
   pickupSuspensa.codigo === "22023" && /De momento, não existe uma loja autorizada/.test(pickupSuspensa.erro ?? ""),
   pickupSuspensa.erro);
-await rpc(GEST_U, `SELECT public.decidir_validacao_loja('${LOJA_UIG}', 'validada') AS r`);
+await rpc(GEST_U, `SELECT public.decidir_validacao_loja('${novaId}', 'validada') AS r`);
+
+// Província sem loja validada (Benguela está em análise): mensagem oficial.
+const dispSemNenhuma = await rpc(CLI_B, `SELECT public.lojas_para_levantamento(
+  '${BGL}', '${j([{ product_id: PROD, quantity: 4 }])}'::jsonb) AS r`);
+check("D6. província sem loja validada devolve a mensagem oficial",
+  dispSemNenhuma.ok?.disponivel === false && (dispSemNenhuma.ok?.lojas ?? []).length === 0 &&
+  dispSemNenhuma.ok?.mensagem === "De momento, não existe uma loja autorizada com disponibilidade para levantamento nesta localização. Seleccione outra modalidade de entrega.",
+  JSON.stringify(dispSemNenhuma.ok));
+const pickupEmAnalise = await criarPickup(CLI_B, LOJA_BGL, 1);
+check("D6. servidor recusa levantamento em loja em análise",
+  pickupEmAnalise.codigo === "22023" && /De momento, não existe uma loja autorizada/.test(pickupEmAnalise.erro ?? ""),
+  pickupEmAnalise.erro);
+
+// Mesmo com lojas validadas, sem stock nacional suficiente não há levantamento.
+const dispSemStockNac = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
+  '${UIG}', '${j([{ product_id: PROD, quantity: 9999 }])}'::jsonb) AS r`);
+check("D6. stock nacional insuficiente esconde as lojas e devolve a mensagem oficial",
+  dispSemStockNac.ok?.disponivel === false && (dispSemStockNac.ok?.lojas ?? []).length === 0 &&
+  dispSemStockNac.ok?.mensagem === "De momento, não existe uma loja autorizada com disponibilidade para levantamento nesta localização. Seleccione outra modalidade de entrega.",
+  JSON.stringify(dispSemStockNac.ok));
 
 // Reserva na loja certa.
 const antesNova = await stockLoja(novaId);
@@ -432,8 +474,10 @@ check("D7. movimento de reserva registado na loja",
   movReserva.length === 1 && movReserva[0].loja_id === novaId && num(movReserva[0].quantity) === 2,
   JSON.stringify(movReserva));
 
-const reservaDupla = await criarPickup(CLI_U, novaId, 2);
-check("D8. segunda reserva acima do disponível é recusada",
+// Com stock nacional, uma segunda reserva de 2 ainda caberia; o limite é o
+// total real disponível em todas as lojas.
+const reservaDupla = await criarPickup(CLI_U, novaId, 9999);
+check("D8. reserva acima do stock nacional disponível é recusada",
   reservaDupla.codigo === "22023" && /Stock insuficiente/.test(reservaDupla.erro ?? ""), reservaDupla.erro);
 
 // Fluxo até Entregue e baixa de stock.
@@ -462,6 +506,68 @@ check("D10. reserva libertada (reserved 0, quantity 1)",
 const movRelease = await movsRef(cancela.ok.order_id, "release");
 check("D10. movimento de libertação registado",
   movRelease.length === 1 && movRelease[0].loja_id === novaId, JSON.stringify(movRelease));
+
+/* ============================================= D11. STOCK NACIONAL */
+console.log("\n--- D11. loja validada acede a todo o stock (outra província) ---");
+
+// PROD_NAC só existe na Loja Luanda (5 un.). Uíge não tem inventário local.
+const nacUig = await rpc(CLI_U, `SELECT public.lojas_para_levantamento(
+  '${UIG}', '${j([{ product_id: PROD_NAC, quantity: 2 }])}'::jsonb) AS r`);
+check("D11. Uíge vê a loja validada mesmo sem inventário local do produto",
+  nacUig.ok?.disponivel === true && nacUig.ok?.lojas?.some((l) => l.id === LOJA_UIG),
+  JSON.stringify(nacUig.ok ?? nacUig.erro));
+
+const antesLdaNac = await stockLoja(LOJA_LDA, PROD_NAC);
+const pedNac = await rpc(CLI_U, `SELECT public.place_order(
+  p_items => '${j([{ product_id: PROD_NAC, quantity: 2 }])}'::jsonb,
+  p_delivery_method => 'pickup',
+  p_client_ref => '${crypto.randomUUID()}',
+  p_pickup_store_id => '${LOJA_UIG}') AS r`);
+check("D11. levantamento em Uíge reserva no stock da Loja Luanda",
+  !!pedNac.ok?.order_id && pedNac.ok?.pickup_store_id === LOJA_UIG, pedNac.erro);
+const movNac = await movsRef(pedNac.ok?.order_id ?? "", "reservation");
+check("D11. movimento de reserva fica na loja que detém o stock (LDA-01)",
+  movNac.length === 1 && movNac[0].loja_id === LOJA_LDA && num(movNac[0].quantity) === 2,
+  JSON.stringify(movNac));
+const depLdaNac = await stockLoja(LOJA_LDA, PROD_NAC);
+check("D11. reserva de 2 un. na Loja Luanda",
+  depLdaNac.reserved - antesLdaNac.reserved === 2 && depLdaNac.quantity === antesLdaNac.quantity,
+  JSON.stringify({ antes: antesLdaNac, depois: depLdaNac }));
+
+await mudar(GEST_U, pedNac.ok.order_id, "confirmed");
+await mudar(GEST_U, pedNac.ok.order_id, "preparing");
+await mudar(GEST_U, pedNac.ok.order_id, "ready_pickup");
+const entNac = await mudar(GEST_U, pedNac.ok.order_id, "delivered");
+check("D11. gestor de Uíge marca Entregue", entNac.ok?.changed === true, entNac.erro);
+const posLdaNac = await stockLoja(LOJA_LDA, PROD_NAC);
+check("D11. baixa de stock é feita na Loja Luanda (5 → 3, reserva 2 → 0)",
+  posLdaNac.quantity === 3 && posLdaNac.reserved === 0, JSON.stringify(posLdaNac));
+const outNac = await movsRef(pedNac.ok.order_id, "out");
+check("D11. movimento de saída registado na Loja Luanda",
+  outNac.length === 1 && outNac[0].loja_id === LOJA_LDA && num(outNac[0].quantity) === 2,
+  JSON.stringify(outNac));
+
+// Entrega noutra província (Benguela) sem stock local: também usa o nacional.
+const entBgl = await rpc(CLI_B, `SELECT public.place_order(
+  p_items => '${j([{ product_id: PROD_NAC, quantity: 1 }])}'::jsonb,
+  p_delivery_method => 'delivery',
+  p_client_ref => '${crypto.randomUUID()}',
+  p_delivery_provincia_id => '${BGL}',
+  p_delivery_municipio => 'Lobito',
+  p_delivery_bairro => 'Central',
+  p_delivery_rua => 'Rua 1',
+  p_delivery_ponto_referencia => 'Farol') AS r`);
+check("D11. entrega em Benguela sem stock local é aceite (stock nacional)",
+  !!entBgl.ok?.order_id, entBgl.erro);
+const movEntBgl = await movsRef(entBgl.ok?.order_id ?? "", "reservation");
+check("D11. reserva da entrega fica na Loja Luanda",
+  movEntBgl.length === 1 && movEntBgl[0].loja_id === LOJA_LDA && num(movEntBgl[0].quantity) === 1,
+  JSON.stringify(movEntBgl));
+const cancBgl = await mudar(CLI_B, entBgl.ok.order_id, "cancelled");
+const posLdaNac2 = await stockLoja(LOJA_LDA, PROD_NAC);
+check("D11. cancelar liberta a reserva na Loja Luanda (3 un. intactas)",
+  cancBgl.ok?.changed === true && posLdaNac2.quantity === 3 && posLdaNac2.reserved === 0,
+  JSON.stringify({ erro: cancBgl.erro, stock: posLdaNac2 }));
 
 /* ============================================= E. CAIXA POR LOJA */
 console.log("\n--- E. caixa e saldo por loja ---");
@@ -502,12 +608,14 @@ check("E4. gestor de outra província não vê o caixa", resumoOutro.codigo === 
 console.log("\n--- F. gestão de lojas: lista, detalhe e isolamento ---");
 
 const detBgl = await rpc(GEST_B, `SELECT public.loja_detalhe('${LOJA_BGL}') AS r`);
-check("F1. detalhe da loja devolve loja, stock, movimentos, caixa, saldo e histórico",
-  detBgl.ok?.loja?.codigo === "BGL-01" && detBgl.ok?.loja?.estado_validacao === "validada" &&
+check("F1. detalhe da loja devolve loja, stock, stock nacional, movimentos, caixa, saldo e histórico",
+  detBgl.ok?.loja?.codigo === "BGL-01" && detBgl.ok?.loja?.estado_validacao === "em_analise" &&
   Array.isArray(detBgl.ok?.stock) && detBgl.ok?.stock.length === 1 &&
+  Array.isArray(detBgl.ok?.stock_nacional) && detBgl.ok?.stock_nacional.length >= 2 &&
+  detBgl.ok?.stock_nacional?.some((p) => p.product_id === PROD_NAC && num(p.disponivel) >= 1) &&
   Array.isArray(detBgl.ok?.movimentos) && Array.isArray(detBgl.ok?.caixa?.movimentos) &&
   typeof detBgl.ok?.saldo?.receitas !== "undefined" && Array.isArray(detBgl.ok?.historico),
-  JSON.stringify({ loja: detBgl.ok?.loja?.codigo, stock: detBgl.ok?.stock?.length }));
+  JSON.stringify({ loja: detBgl.ok?.loja?.codigo, estado: detBgl.ok?.loja?.estado_validacao, stock: detBgl.ok?.stock?.length, nac: detBgl.ok?.stock_nacional?.length }));
 const detCliente = await rpc(CLI_B, `SELECT public.loja_detalhe('${LOJA_BGL}') AS r`);
 check("F1. cliente não consulta o detalhe da loja", detCliente.codigo === "42501", detCliente.erro);
 const detOutro = await rpc(GEST_U, `SELECT public.loja_detalhe('${LOJA_BGL}') AS r`);

@@ -71,6 +71,7 @@ const PARTES = [
   { ficheiro: "migrations/0054_resposta_ao_solicitante.sql", titulo: "RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO" },
   { ficheiro: "migrations/0055_metodos_pagamento_e_taxa_descritiva.sql", titulo: "MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA" },
   { ficheiro: "migrations/0056_lojas_validacao_stock_caixa_levantamento.sql", titulo: "LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL" },
+  { ficheiro: "migrations/0057_lojas_stock_nacional.sql", titulo: "LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO" },
 ];
 
 const cabecalho = `-- =============================================================================
