@@ -2654,6 +2654,115 @@ CREATE POLICY sequencias_rastreio_select_dono ON public.sequencias_rastreio
   USING (public.is_owner());
 
 -- ===========================================================================
+-- 0055_metodos_pagamento_e_taxa_descritiva.sql  (4 instruções de visibilidade)
+-- ===========================================================================
+
+ALTER TABLE public.metodos_pagamento ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS metodos_pagamento_select ON public.metodos_pagamento;
+DROP POLICY IF EXISTS metodos_pagamento_select ON public.metodos_pagamento;
+CREATE POLICY metodos_pagamento_select ON public.metodos_pagamento
+  FOR SELECT TO authenticated
+  USING (is_active OR public.is_owner());
+
+-- ===========================================================================
+-- 0056_lojas_validacao_stock_caixa_levantamento.sql  (8 instruções de visibilidade)
+-- ===========================================================================
+
+ALTER TABLE public.loja_caixa_movimentos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.loja_caixa_fechos ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS loja_caixa_mov_select ON public.loja_caixa_movimentos;
+DROP POLICY IF EXISTS loja_caixa_mov_select ON public.loja_caixa_movimentos;
+CREATE POLICY loja_caixa_mov_select ON public.loja_caixa_movimentos
+  FOR SELECT TO authenticated
+  USING (
+    public.can_manage_loja(loja_caixa_movimentos.loja_id)
+    OR (public.is_store_seller() AND loja_caixa_movimentos.loja_id = public.minha_loja())
+  );
+DROP POLICY IF EXISTS loja_caixa_fechos_select ON public.loja_caixa_fechos;
+DROP POLICY IF EXISTS loja_caixa_fechos_select ON public.loja_caixa_fechos;
+CREATE POLICY loja_caixa_fechos_select ON public.loja_caixa_fechos
+  FOR SELECT TO authenticated
+  USING (
+    public.can_manage_loja(loja_caixa_fechos.loja_id)
+    OR (public.is_store_seller() AND loja_caixa_fechos.loja_id = public.minha_loja())
+  );
+
+-- ===========================================================================
+-- 0058_storage_politicas.sql  (24 instruções de visibilidade)
+-- ===========================================================================
+
+-- -----------------------------------------------------------------------------
+-- Fotografias de produto: leitura pública, escrita da gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_product_images_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_product_images_read" ON storage.objects;
+CREATE POLICY "inuka_product_images_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'product-images');
+DROP POLICY IF EXISTS "inuka_product_images_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_product_images_write" ON storage.objects;
+CREATE POLICY "inuka_product_images_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (bucket_id = 'product-images' AND public.is_manager())
+  WITH CHECK (bucket_id = 'product-images' AND public.is_manager());
+-- -----------------------------------------------------------------------------
+-- Avatares: leitura pública, escrita na própria pasta ou pela gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_avatars_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_read" ON storage.objects;
+CREATE POLICY "inuka_avatars_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'avatars');
+DROP POLICY IF EXISTS "inuka_avatars_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_avatars_write" ON storage.objects;
+CREATE POLICY "inuka_avatars_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (
+    bucket_id = 'avatars'
+    AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_manager())
+  )
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_manager())
+  );
+-- -----------------------------------------------------------------------------
+-- Anexos de publicações: leitura pública, escrita da gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
+CREATE POLICY "inuka_post_attachments_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'post-attachments');
+DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
+CREATE POLICY "inuka_post_attachments_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (bucket_id = 'post-attachments' AND public.is_manager())
+  WITH CHECK (bucket_id = 'post-attachments' AND public.is_manager());
+-- -----------------------------------------------------------------------------
+-- Anexos de conversa: só membros da conversa indicada na pasta
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
+CREATE POLICY "inuka_msg_attachments_read" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (
+    bucket_id = 'message-attachments'
+    AND (
+      public.is_manager()
+      OR public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+    )
+  );
+DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
+DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
+CREATE POLICY "inuka_msg_attachments_write" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'message-attachments'
+    AND public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+  );
+
+-- ===========================================================================
 -- 0045 — DIAGNÓSTICO DE VISIBILIDADE (função de leitura, para a gestão)
 -- ===========================================================================
 
