@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
-import { AlertTriangle, ImagePlus, Package, Plus, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, ImagePlus, Package, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { setProductStock } from "@/lib/api";
 import { ehGestorMaximo } from "@/lib/permissoes";
@@ -11,6 +11,7 @@ import { mensagemDeErro } from "@/lib/erros";
 import { listarProvincias, faltaPatchProvincial, AVISO_PATCH_PROVINCIAL, type Provincia } from "@/lib/provincias";
 import FotoProduto from "@/components/produto/FotoProduto";
 import TabelaResponsiva from "@/components/TabelaResponsiva";
+import { pesquisarCatalogo } from "@/lib/pesquisa-catalogo";
 
 interface Category {
   id: string;
@@ -289,6 +290,9 @@ export default function ManagerProductsPage() {
   // `""` representa o armazém-sede (provincia_id NULL).
   const [provinciaStock, setProvinciaStock] = useState<string>("");
   const [movimentos, setMovimentos] = useState<Movimento[]>([]);
+
+  // Pesquisa na lista: encontra o produto a editar pelo nome, SKU ou categoria.
+  const [busca, setBusca] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -792,6 +796,18 @@ export default function ManagerProductsPage() {
   const campo =
     "rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none";
 
+  // Lista filtrada pela pesquisa (sem acentos, por palavras, ordenada por
+  // relevância — a mesma pesquisa do catálogo). Sem termo devolve tudo.
+  const nomeCategoria = (id: string | null) =>
+    id ? (categories.find((c) => c.id === id)?.name ?? null) : null;
+  const produtosVisiveis = pesquisarCatalogo(products, busca, (p) => ({
+    nome: p.name,
+    sku: p.sku,
+    categoria: nomeCategoria(p.category_id),
+    descricao: p.description,
+  }));
+  const termoBusca = busca.trim();
+
   // Só se oferece «apagar do histórico» quando há histórico para apagar.
   const temHistorico =
     !!aEliminar &&
@@ -1077,10 +1093,57 @@ export default function ManagerProductsPage() {
           <p className="text-[#A3A3A3]">Ainda não existem produtos. Crie o primeiro.</p>
         </div>
       ) : (
-        <TabelaResponsiva
-          itens={products}
-          chaveDe={(p) => p.id}
-          minimo={720}
+        <>
+          {/* Pesquisa na lista: escrever o nome, o SKU ou a categoria para
+              encontrar depressa o produto a editar (Editar / Fotos / Stock). */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1 basis-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252]" />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Pesquisar produto por nome, SKU ou categoria…"
+                aria-label="Pesquisar produto para editar"
+                className="w-full rounded-lg border border-[#404040] bg-[#111111] py-2 pl-9 pr-9 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
+              />
+              {busca && (
+                <button
+                  type="button"
+                  onClick={() => setBusca("")}
+                  aria-label="Limpar pesquisa"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#8A8A8A] transition hover:text-[#F5F5F5]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-[#6F6F6F]" aria-live="polite">
+              {termoBusca
+                ? `${produtosVisiveis.length} de ${products.length} produtos`
+                : `${products.length} produtos`}
+            </p>
+          </div>
+
+          <TabelaResponsiva
+            itens={produtosVisiveis}
+            chaveDe={(p) => p.id}
+            minimo={720}
+            vazio={
+              <div className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-10 text-center">
+                <Search className="mx-auto mb-3 h-8 w-8 text-[#404040]" />
+                <p className="text-[#A3A3A3]">Nenhum produto encontrado para «{termoBusca}».</p>
+                <button
+                  type="button"
+                  onClick={() => setBusca("")}
+                  className="mt-3 text-xs text-[#D4A017] hover:underline"
+                >
+                  Limpar pesquisa
+                </button>
+              </div>
+            }
           colunas={[
             {
               chave: "produto",
@@ -1229,6 +1292,7 @@ export default function ManagerProductsPage() {
             },
           ]}
         />
+        </>
       )}
 
       {/* ---------------- Histórico de movimentos da província ---------------- */}
