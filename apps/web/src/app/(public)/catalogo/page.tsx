@@ -67,6 +67,8 @@ export default async function CatalogPage({
   const soDisponiveis = texto(sp.disp) === "1";
   /** Termo livre escrito na caixa de pesquisa. */
   const termo = texto(sp.q);
+  /** Gama da perfumaria Classic: Grey, Blue, Red ou Pink. */
+  const gama = texto(sp.faixa);
   const ordem = (texto(sp.ordem) ?? "relevancia") as (typeof ORDENS)[number]["chave"];
 
   const categoriasRes = await supabase
@@ -112,6 +114,26 @@ export default async function CatalogPage({
   const { data, error } = await consulta;
   let produtos = ((data ?? []) as ProdutoComEstoque[]).filter(Boolean);
   if (error) produtos = [];
+
+  // Gamas da perfumaria Classic (Grey, Blue, Red, Pink). A lista sai do que a
+  // categoria trouxe — só aparece quando há produtos com `gama` no
+  // `commercial_info`, por isso nenhuma outra categoria ganha filtros a mais.
+  const gamaDe = (p: ProdutoComEstoque): string | null => {
+    const valor = p.commercial_info?.gama;
+    return typeof valor === "string" && valor.trim() ? valor : null;
+  };
+  // Ordem fixa das gamas do catálogo (as que existirem); as desconhecidas vão
+  // para o fim por ordem alfabética, para nunca esconder um valor novo.
+  const ORDEM_GAMAS = ["Grey", "Blue", "Red", "Pink"];
+  const gamas = [...new Set(produtos.map(gamaDe).filter((g): g is string => Boolean(g)))].sort(
+    (a, b) => {
+      const ia = ORDEM_GAMAS.indexOf(a);
+      const ib = ORDEM_GAMAS.indexOf(b);
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      return a.localeCompare(b, "pt");
+    }
+  );
+  if (gama) produtos = produtos.filter((p) => gamaDe(p) === gama);
 
   // ------------------------------------------------- comprar novamente
   // Cliente com sessão: os últimos produtos que comprou (encomendas do site e
@@ -203,6 +225,7 @@ export default async function CatalogPage({
       promo: soPromocao ? "1" : undefined,
       disp: soDisponiveis ? "1" : undefined,
       q: termo,
+      faixa: gama,
       ordem: ordem === "relevancia" ? undefined : ordem,
       ...over,
     };
@@ -212,7 +235,7 @@ export default async function CatalogPage({
   }
 
   const temFiltro = Boolean(
-    cat || soPromocao || soDisponiveis || termo || min !== undefined || max !== undefined
+    cat || soPromocao || soDisponiveis || termo || gama || min !== undefined || max !== undefined
   );
 
   // Filtros activos em pastilhas removíveis — o cliente vê o que está a
@@ -242,6 +265,9 @@ export default async function CatalogPage({
   if (termo) {
     filtrosAtivos.push({ rotulo: `«${termo}»`, href: hrefCom({ q: undefined }) });
   }
+  if (gama) {
+    filtrosAtivos.push({ rotulo: `Gama ${gama}`, href: hrefCom({ faixa: undefined }) });
+  }
 
   // Sugestões para a pesquisa vazia: as categorias que têm produtos e as
   // palavras que o catálogo realmente repete. Nada de inventar correcções.
@@ -259,7 +285,7 @@ export default async function CatalogPage({
         <ul className="space-y-1">
           <li>
             <Link
-              href={hrefCom({ cat: undefined })}
+              href={hrefCom({ cat: undefined, faixa: undefined })}
               className={`block rounded-md px-2 py-1.5 text-sm transition ${
                 cat
                   ? "text-[#A3A3A3] hover:bg-[#1A1A1A] hover:text-[#E5E5E5]"
@@ -272,7 +298,7 @@ export default async function CatalogPage({
           {categorias.map((c) => (
             <li key={c.id}>
               <Link
-                href={hrefCom({ cat: c.slug })}
+                href={hrefCom({ cat: c.slug, faixa: undefined })}
                 className={`block rounded-md px-2 py-1.5 text-sm transition ${
                   cat === c.slug
                     ? "bg-[#D4A017]/10 text-[#D4A017]"
@@ -473,6 +499,7 @@ export default async function CatalogPage({
             max: max?.toString(),
             promo: soPromocao ? "1" : undefined,
             disp: soDisponiveis ? "1" : undefined,
+            faixa: gama,
             ordem: ordem === "relevancia" ? undefined : ordem,
           }}
         />
@@ -484,7 +511,7 @@ export default async function CatalogPage({
       <div className="-mx-4 mb-4 min-w-0 max-w-[calc(100%+2rem)] overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mb-6 sm:max-w-none sm:px-0">
         <div className="flex w-max gap-2">
           <Link
-            href={hrefCom({ cat: undefined })}
+            href={hrefCom({ cat: undefined, faixa: undefined })}
             aria-current={!cat ? "page" : undefined}
             className={`${CHIP_BASE} ${!cat ? CHIP_ATIVO : CHIP_INATIVO}`}
           >
@@ -493,7 +520,7 @@ export default async function CatalogPage({
           {categorias.map((c) => (
             <Link
               key={c.id}
-              href={hrefCom({ cat: c.slug })}
+              href={hrefCom({ cat: c.slug, faixa: undefined })}
               aria-current={cat === c.slug ? "page" : undefined}
               className={`${CHIP_BASE} ${cat === c.slug ? CHIP_ATIVO : CHIP_INATIVO}`}
             >
@@ -502,6 +529,36 @@ export default async function CatalogPage({
           ))}
         </div>
       </div>
+
+      {/* Gamas da perfumaria Classic: Grey, Blue, Red e Pink. Só aparecem
+          quando a categoria tem produtos com gama (Classic Feminino e
+          Classic Masculino) — nas outras não muda nada. */}
+      {gamas.length > 0 && (
+        <div className="-mx-4 mb-4 min-w-0 max-w-[calc(100%+2rem)] overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mb-6 sm:max-w-none sm:px-0">
+          <div className="flex w-max items-center gap-2">
+            <span className="mr-1 shrink-0 text-[11px] uppercase tracking-wider text-[#5A5A5A]">
+              Gama
+            </span>
+            <Link
+              href={hrefCom({ faixa: undefined })}
+              aria-current={!gama ? "page" : undefined}
+              className={`${CHIP_BASE} ${!gama ? CHIP_ATIVO : CHIP_INATIVO}`}
+            >
+              Todas
+            </Link>
+            {gamas.map((g) => (
+              <Link
+                key={g}
+                href={hrefCom({ faixa: g })}
+                aria-current={gama === g ? "page" : undefined}
+                className={`${CHIP_BASE} ${gama === g ? CHIP_ATIVO : CHIP_INATIVO}`}
+              >
+                {g}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <ComprarNovamente
         produtos={comprados.map((p) => ({

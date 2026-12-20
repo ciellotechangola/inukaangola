@@ -62,6 +62,12 @@ export interface Product {
   is_featured: boolean;
   is_bestseller: boolean;
   is_new: boolean;
+  /**
+   * Dados comerciais do catálogo: `linha`, `genero`, `gama`, `volume`,
+   * `pagina_catalogo`… É por aqui que a perfumaria se separa em Classic /
+   * Exclusive / Signature e nas gamas Grey, Blue, Red e Pink.
+   */
+  commercial_info?: Record<string, unknown> | null;
   /** `null` = produto nacional, visível em todas as províncias. */
   provincia_id: string | null;
   category?: Category;

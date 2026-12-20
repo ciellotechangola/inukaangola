@@ -1,0 +1,1463 @@
+{
+ "fonte": {
+  "titulo": "INUKA Product Catalogue 2026 V4",
+  "url": "https://online.flippingbook.com/view/746009167/",
+  "paginas": {
+   "exclusive": 2,
+   "signature": 3,
+   "classic": 6
+  },
+  "anteriores": [
+   {
+    "titulo": "INUKA Product Catalogue 2026 V3",
+    "url": "https://online.flippingbook.com/view/300909498/"
+   },
+   {
+    "titulo": "INUKA Product Brochure Effective 7 January 2021",
+    "url": "https://online.flippingbook.com/view/292359/"
+   }
+  ]
+ },
+ "categorias": [
+  {
+   "slug": "classic-feminino",
+   "nome": "Classic Feminino",
+   "descricao": "Perfumes Classic INUKA 30 ml — feminino (gamas Grey, Blue, Red e Pink)",
+   "sort_order": 1
+  },
+  {
+   "slug": "classic-masculino",
+   "nome": "Classic Masculino",
+   "descricao": "Perfumes Classic INUKA 30 ml — masculino (gamas Grey, Blue e Red)",
+   "sort_order": 2
+  },
+  {
+   "slug": "classic-gender-neutral",
+   "nome": "Classic Gender Neutral",
+   "descricao": "Perfumes Classic INUKA 30 ml — gender neutral",
+   "sort_order": 3
+  },
+  {
+   "slug": "exclusive-feminino",
+   "nome": "Exclusive Feminino",
+   "descricao": "Perfumes Exclusive INUKA 30 ml — feminino",
+   "sort_order": 4
+  },
+  {
+   "slug": "exclusive-masculino",
+   "nome": "Exclusive Masculino",
+   "descricao": "Perfumes Exclusive INUKA 30 ml — masculino",
+   "sort_order": 5
+  },
+  {
+   "slug": "exclusive-gender-neutral",
+   "nome": "Exclusive Gender Neutral",
+   "descricao": "Perfumes Exclusive INUKA 30 ml — gender neutral",
+   "sort_order": 6
+  },
+  {
+   "slug": "signature-feminino",
+   "nome": "Signature Feminino",
+   "descricao": "Perfumes Signature INUKA 50 ml — feminino",
+   "sort_order": 7
+  },
+  {
+   "slug": "signature-masculino",
+   "nome": "Signature Masculino",
+   "descricao": "Perfumes Signature INUKA 50 ml — masculino",
+   "sort_order": 8
+  }
+ ],
+ "referencias": [
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "212 VIP",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Alien",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Be You for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Billion for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Black Opium",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Black Orchid",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Coco Mademoiselle",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Crown",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Crystal for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Diamond for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Dolce & Gabbana",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Fabulous",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Famous",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Fierce for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Forever Creed for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Fortune",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Giorgio",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Gucci Bloom",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Gucci Rush for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Issey Miyake",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Midnight Million for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Paradise for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "ed613e9c-f574-43ec-9bcf-49a8b5b88513"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Pulse",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Radiant Gold",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Red Door",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Roberto Cavalli",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Si-Si",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Timeless for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Unstoppable for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "2c0032c4-9ab4-455f-be2c-72284f2a8552"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Grey",
+   "nome_oficial": "Yes I Am",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Blue",
+   "nome_oficial": "Dylan Blue for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Blue",
+   "nome_oficial": "Intense",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": true,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Blue",
+   "nome_oficial": "La Vie Est Belle",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Blue",
+   "nome_oficial": "Milan for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Red",
+   "nome_oficial": "Hypnotic Poison",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Red",
+   "nome_oficial": "Jimmy Choo",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "748e676d-0d7d-44b8-b84a-27f853170f04"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Red",
+   "nome_oficial": "Olympea",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Red",
+   "nome_oficial": "Vision for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "20ddbef0-73cb-401c-babf-d78622180ea7"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Angel",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Inala for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Flourish",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": true,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Lady Deluxe",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "7467b51a-c9e1-4702-8d04-4d2baa81846b"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Lady Million",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Narciso Rodriguez",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Feminino",
+   "gama": "Pink",
+   "nome_oficial": "Opulent",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "212",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Acqua Absolu",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Antonio Banderas",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Be You for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Billion for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Champion",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Desire Blue",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Diesel",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Eternal Gold",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Fearless",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "73fb665f-642a-43cd-984a-69a177df33b1"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Forever Creed for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Invictus",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Invincible for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "M7",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Midnight Million for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Only You For HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Power",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Storm for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "Victory",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Grey",
+   "nome_oficial": "VIP Night",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "Dylan Blue for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "Inala for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "King",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "9157a286-67d8-4e9d-849e-b51d5ae20f2c"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "Magnificent",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "Milan for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "28a69d8f-1354-4a46-8e68-b982ecfa9e27"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Blue",
+   "nome_oficial": "Royal",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Red",
+   "nome_oficial": "1 Million",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "96c447d3-0dbf-452b-bc20-d504538fd6b9"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Red",
+   "nome_oficial": "Driven",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": true,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Red",
+   "nome_oficial": "Million Deluxe",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Red",
+   "nome_oficial": "Lacoste Red",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Masculino",
+   "gama": "Red",
+   "nome_oficial": "Vision for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "9801a2d2-22ed-4075-bedb-953ff626d12d"
+  },
+  {
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "gama": null,
+   "nome_oficial": "Be Bold, Brave, Brilliant",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "gama": null,
+   "nome_oficial": "Dare To Be Rare",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "gama": null,
+   "nome_oficial": "Ignite",
+   "volume": "30 ml",
+   "pagina_catalogo": 6,
+   "preco_cliente": 20000,
+   "preco_revenda": 15000,
+   "novo": false,
+   "id_existente": "a20a753f-c918-44e7-b73b-b4bc7a0aff5e"
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Creed Aventus for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": "0e48b8a7-1e23-4b51-86cf-084acc1f1686"
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Empire for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Gold for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Imagine for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Ke Nako for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "SuperHero for HER",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Creed Aventus for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": "d6e98456-c636-4cce-b96f-2d4c60b2e320"
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Empire for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Gold for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "SuperHero for HIM",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Exclusive",
+   "genero": "Gender Neutral",
+   "gama": null,
+   "nome_oficial": "Ke Nako",
+   "volume": "30 ml",
+   "pagina_catalogo": 2,
+   "preco_cliente": 25000,
+   "preco_revenda": 20000,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Signature",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Eternal Bliss for HER",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Signature",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Imperial Grace for HER",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Signature",
+   "genero": "Feminino",
+   "gama": null,
+   "nome_oficial": "Pure Obsession for HER",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Signature",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Majestic Dawn for HIM",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": null
+  },
+  {
+   "linha": "Signature",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Rising King for HIM",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": "2fc255aa-1e11-49c7-b214-adaf668d3eee"
+  },
+  {
+   "linha": "Signature",
+   "genero": "Masculino",
+   "gama": null,
+   "nome_oficial": "Royal Legacy for HIM",
+   "volume": "50 ml",
+   "pagina_catalogo": 3,
+   "preco_cliente": 50000,
+   "preco_revenda": null,
+   "novo": false,
+   "id_existente": null
+  }
+ ],
+ "complementares": [
+  {
+   "nome": "Exclusive Range Lotion",
+   "volume": "100 ml",
+   "preco_cliente": null,
+   "nota": "RSA Retail R90 / SACU R105 (catálogo 2026 V4, pág. 2)"
+  },
+  {
+   "nome": "Exclusive Range Body Wash",
+   "volume": "100 ml",
+   "preco_cliente": null,
+   "nota": "RSA Retail R75 / SACU R87 (catálogo 2026 V4, pág. 2)"
+  },
+  {
+   "nome": "Exclusive Range Roll-On",
+   "volume": "50 ml",
+   "preco_cliente": null,
+   "nota": "RSA Retail R95 / SACU R110 (catálogo 2026 V4, pág. 2)"
+  },
+  {
+   "nome": "Exclusive Range After Shave Balm",
+   "volume": "100 ml",
+   "preco_cliente": null,
+   "nota": "RSA Retail R120 / SACU R140 (catálogo 2026 V4, pág. 2). Só disponível nas fragrâncias Exclusive Masculino."
+  }
+ ],
+ "historicas": [
+  {
+   "nome": "Accent",
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "onde": "2026 V3 (pág. 6) e Brochura 2021 (pág. 4)",
+   "situacao": "Saiu no V4"
+  },
+  {
+   "nome": "Capella",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "2026 V3 (pág. 6) e Brochura 2021 (pág. 4)",
+   "situacao": "Saiu no V4"
+  },
+  {
+   "nome": "Pulse Crown Queen",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "2026 V3 (pág. 6)",
+   "situacao": "No V4 passou a figurar como Crown e Pulse (duas referências)"
+  },
+  {
+   "nome": "Icon Racing",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4); já não consta no V3",
+   "situacao": "Descontinuada antes do V4"
+  },
+  {
+   "nome": "Liberty for HER",
+   "linha": "Exclusive",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 3); já não consta no V3",
+   "situacao": "Descontinuada antes do V4"
+  },
+  {
+   "nome": "Gucci Rush",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Hugo For Men",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Aramis 900",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Armani Black Code",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Lacoste",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Black XS",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Desire Noir",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Paco Rabanne",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Terre D'Hermès",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Dunhill Icon",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Tsar",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Ferrari Black",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Heavenly",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Light Blue",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Boss Femme",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Chanel No.5",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Chloe",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Narcisse",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Sinatra",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Tempted",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "White Diamonds",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Wonderlust",
+   "linha": "Classic",
+   "genero": "Feminino",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "CK ONE Gold",
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "Essence",
+   "linha": "Classic",
+   "genero": "Gender Neutral",
+   "onde": "Brochura 2021 (pág. 4)",
+   "situacao": "Descontinuada"
+  },
+  {
+   "nome": "1 Million Privé",
+   "linha": "Classic",
+   "genero": "Masculino",
+   "onde": "Não consta em nenhum catálogo oficial analisado",
+   "situacao": "Referência não confirmada (existe na base como 'Perfume classic 1 MILLION PRIVÉ')"
+  }
+ ]
+}

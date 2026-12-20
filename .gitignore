@@ -56,3 +56,7 @@ openapi.tmp.json
 # Perfis temporários do Chrome usados por scripts/foto.mjs e scripts/medir.mjs
 .chrome-foto/
 .chrome-medir/
+
+# Trabalho local de análise (snapshots e rascunhos)
+.tmp-perf/
+backups/
