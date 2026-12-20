@@ -275,14 +275,14 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#111111]/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <Link href="/catalogo" className="flex shrink-0 items-center" aria-label="INUKA Angola — Catálogo">
           <Image
             src="/brand/inuka-angola-logo.png"
             alt="INUKA Angola — Sempre com você"
             width={1200}
             height={223}
-            className="h-7 w-auto object-contain xl:h-9"
+            className="h-6 w-auto object-contain min-[360px]:h-7 xl:h-9"
             priority
           />
         </Link>
@@ -441,13 +441,14 @@ export default function Header() {
           )}
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-0.5 min-[360px]:gap-1 md:hidden">
           {/* No telemóvel o contador tem de estar à vista: é lá que a pessoa
-              está quando chega a resposta. */}
+              está quando chega a resposta. Em ecrãs de 320 px os ícones
+              encolhem para 36 px para o cabeçalho continuar numa linha só. */}
           {profile && (
             <Link
               href={conversasHref}
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
+              className="relative flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017] min-[360px]:h-10 min-[360px]:w-10"
               aria-label={
                 contadores.mensagens > 0
                   ? `Mensagens, ${contadores.mensagens} por ler`
@@ -461,7 +462,7 @@ export default function Header() {
           {profile && pedidosHref && (
             <Link
               href={pedidosHref}
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
+              className="relative flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017] min-[360px]:h-10 min-[360px]:w-10"
               aria-label={
                 contadores.pedidos > 0
                   ? `Pedidos, ${contadores.pedidos} novidades`
@@ -478,12 +479,12 @@ export default function Header() {
           {temCarrinho && (
             <Link
               href="/carrinho"
-              className="relative flex h-10 w-10 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017]"
+              className="relative flex h-9 w-9 items-center justify-center text-[#A3A3A3] transition hover:text-[#D4A017] min-[360px]:h-10 min-[360px]:w-10"
               aria-label={ready && count > 0 ? `Carrinho, ${count} artigos` : "Carrinho"}
             >
               <ShoppingBag className="h-5 w-5" />
               {ready && count > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4A017] px-1 text-[10px] font-semibold text-[#111111]">
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4A017] px-1 text-[10px] font-semibold text-[#111111] min-[360px]:right-1 min-[360px]:top-1">
                   {count}
                 </span>
               )}
@@ -491,7 +492,7 @@ export default function Header() {
           )}
 
           <button
-            className="flex h-10 w-10 items-center justify-center text-[#F5F5F5]"
+            className="flex h-9 w-9 items-center justify-center text-[#F5F5F5] min-[360px]:h-10 min-[360px]:w-10"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={mobileOpen}
@@ -525,7 +526,7 @@ export default function Header() {
       )}
 
       {mobileOpen && (
-        <div className="border-t border-[#262626] bg-[#1A1A1A] px-4 py-4 md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-[#262626] bg-[#1A1A1A] px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-4">
             {navLinks.map((link) => {
               const n = contadorDe(link.href);

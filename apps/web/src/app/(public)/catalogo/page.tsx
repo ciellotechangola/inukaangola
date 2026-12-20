@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { createClientServer } from "@/lib/supabase-server";
 import ProductCard, { fotoPrincipal, precoEfetivo } from "@/components/ProductCard";
 import ComprarNovamente from "@/components/ComprarNovamente";
@@ -45,6 +45,12 @@ function texto(valor: string | string[] | undefined): string | undefined {
 function disponibilidade(stock: Map<string, number>, id: string): number | null {
   return stock.get(id) ?? null;
 }
+
+const CHIP_BASE =
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition";
+const CHIP_ATIVO = "border-[#D4A017] bg-[#D4A017] font-semibold text-[#111111]";
+const CHIP_INATIVO =
+  "border-[#2E2E2E] bg-[#161616] text-[#C9C9C9] hover:border-[#D4A017]/60 hover:text-[#D4A017]";
 
 export default async function CatalogPage({
   searchParams,
@@ -209,6 +215,34 @@ export default async function CatalogPage({
     cat || soPromocao || soDisponiveis || termo || min !== undefined || max !== undefined
   );
 
+  // Filtros activos em pastilhas removíveis — o cliente vê o que está a
+  // limitar a lista e tira um filtro com um toque, sem abrir o painel.
+  const filtrosAtivos: { rotulo: string; href: string }[] = [];
+  if (categoriaAtual) {
+    filtrosAtivos.push({ rotulo: categoriaAtual.name, href: hrefCom({ cat: undefined }) });
+  }
+  const faixaAtual = FAIXAS.find((f) => min === f.min && max === f.max);
+  if (faixaAtual) {
+    filtrosAtivos.push({
+      rotulo: faixaAtual.etiqueta,
+      href: hrefCom({ min: undefined, max: undefined }),
+    });
+  } else if (min !== undefined || max !== undefined) {
+    filtrosAtivos.push({
+      rotulo: `Preço ${min !== undefined ? min : "0"}–${max !== undefined ? max : "…"} Kz`,
+      href: hrefCom({ min: undefined, max: undefined }),
+    });
+  }
+  if (soPromocao) {
+    filtrosAtivos.push({ rotulo: "Com desconto", href: hrefCom({ promo: undefined }) });
+  }
+  if (soDisponiveis) {
+    filtrosAtivos.push({ rotulo: "Disponíveis", href: hrefCom({ disp: undefined }) });
+  }
+  if (termo) {
+    filtrosAtivos.push({ rotulo: `«${termo}»`, href: hrefCom({ q: undefined }) });
+  }
+
   // Sugestões para a pesquisa vazia: as categorias que têm produtos e as
   // palavras que o catálogo realmente repete. Nada de inventar correcções.
   const sugestoes = sugestoesDePesquisa(
@@ -321,7 +355,7 @@ export default async function CatalogPage({
           Só disponíveis
         </Link>
         <p className="mt-1.5 px-2 text-[11px] leading-relaxed text-[#525252]">
-          Esconde o que está esgotado na sua província.
+          Esconde o que está esgotado.
         </p>
       </div>
 
@@ -337,32 +371,30 @@ export default async function CatalogPage({
   );
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
-      <nav className="mb-4 flex items-center gap-2 text-xs text-[#6F6F6F] sm:mb-5">
-        <Link href="/" className="transition hover:text-[#D4A017]">
+    <main className="mx-auto max-w-7xl px-4 py-5 sm:py-8">
+      <nav className="mb-3 flex min-w-0 items-center gap-2 text-xs text-[#6F6F6F] sm:mb-5">
+        <Link href="/" className="shrink-0 transition hover:text-[#D4A017]">
           Início
         </Link>
-        <span>/</span>
+        <span className="shrink-0">/</span>
         {categoriaAtual ? (
           <>
-            <Link href="/catalogo" className="transition hover:text-[#D4A017]">
+            <Link href="/catalogo" className="shrink-0 transition hover:text-[#D4A017]">
               Catálogo
             </Link>
-            <span>/</span>
-            <span className="text-[#A3A3A3]">{categoriaAtual.name}</span>
+            <span className="shrink-0">/</span>
+            <span className="truncate text-[#A3A3A3]">{categoriaAtual.name}</span>
           </>
         ) : (
-          <span className="text-[#A3A3A3]">Catálogo</span>
+          <span className="truncate text-[#A3A3A3]">Catálogo</span>
         )}
       </nav>
 
-      {/* No telemóvel: título e depois a fila de ordenação (uma linha que
-          desliza). A grelha de uma coluna tem `minmax(0,1fr)` — um `flex`
-          aqui deixava a fila de chips esticar o `body` e cortava o lado
-          direito do catálogo. A partir de `sm` volta a ser uma linha só. */}
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:mb-7 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
+      {/* Cabeçalho: título e contagem. No telemóvel a ordenação vem numa linha
+          própria (select nativo); a partir de `sm` são pastilhas à direita. */}
+      <div className="mb-4 flex min-w-0 flex-col gap-3 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-light tracking-tight text-[#F5F5F5] sm:text-3xl">
+          <h1 className="text-[26px] font-light leading-tight tracking-tight text-[#F5F5F5] sm:text-3xl">
             {categoriaAtual ? categoriaAtual.name : "Catálogo"}
           </h1>
           <p className="mt-1 text-xs text-[#7A7A7A] sm:mt-1.5 sm:text-sm">
@@ -424,7 +456,7 @@ export default async function CatalogPage({
           e escolher um filtro são o mesmo gesto — «mostra-me o que quero,
           agora». As sugestões saem do universo já filtrado, para não propor
           um produto que os filtros activos acabaram de esconder. */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-5">
         <PesquisaCatalogo
           termo={termo ?? ""}
           sugestoes={universo.map((p) => ({
@@ -433,6 +465,7 @@ export default async function CatalogPage({
             sku: p.sku,
             categoria: p.category?.name ?? null,
             preco: precoDe(p),
+            imagem: fotoPrincipal(p),
           }))}
           filtros={{
             cat,
@@ -445,6 +478,31 @@ export default async function CatalogPage({
         />
       </div>
 
+      {/* Categorias reais da base, numa fila que desliza no telemóvel. O
+          contentor tem o seu próprio `overflow-x-auto` e `min-w-0`: a fila
+          nunca estica a página. */}
+      <div className="-mx-4 mb-4 min-w-0 max-w-[calc(100%+2rem)] overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mb-6 sm:max-w-none sm:px-0">
+        <div className="flex w-max gap-2">
+          <Link
+            href={hrefCom({ cat: undefined })}
+            aria-current={!cat ? "page" : undefined}
+            className={`${CHIP_BASE} ${!cat ? CHIP_ATIVO : CHIP_INATIVO}`}
+          >
+            Todos
+          </Link>
+          {categorias.map((c) => (
+            <Link
+              key={c.id}
+              href={hrefCom({ cat: c.slug })}
+              aria-current={cat === c.slug ? "page" : undefined}
+              className={`${CHIP_BASE} ${cat === c.slug ? CHIP_ATIVO : CHIP_INATIVO}`}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      </div>
+
       <ComprarNovamente
         produtos={comprados.map((p) => ({
           id: p.id,
@@ -455,18 +513,43 @@ export default async function CatalogPage({
         }))}
       />
 
-      <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-8">
+      {filtrosAtivos.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {filtrosAtivos.map((f) => (
+            <Link
+              key={f.rotulo}
+              href={f.href}
+              aria-label={`Remover filtro ${f.rotulo}`}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#D4A017]/40 bg-[#D4A017]/10 px-3 py-1.5 text-[11px] font-medium text-[#E8C15A] transition hover:border-[#D4A017] hover:text-[#FFD76A]"
+            >
+              <span className="truncate">{f.rotulo}</span>
+              <X className="h-3 w-3 shrink-0" />
+            </Link>
+          ))}
+          <Link
+            href="/catalogo"
+            className="px-1 text-[11px] text-[#8A8A8A] underline-offset-4 transition hover:text-[#D4A017] hover:underline"
+          >
+            Limpar tudo
+          </Link>
+        </div>
+      )}
+
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8">
         {/* Filtros no telemóvel: <details> nativo, sem JavaScript. */}
-        <aside className="mb-4 sm:mb-6 lg:mb-0">
-          <details className="rounded-xl border border-[#262626] bg-[#121212] px-3.5 py-3 lg:hidden">
-            <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#E5E5E5]">
+        <aside className="mb-4 min-w-0 sm:mb-6 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
+          <details className="group rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-3 lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-[#E5E5E5] [&::-webkit-details-marker]:hidden">
               <SlidersHorizontal className="h-4 w-4 text-[#D4A017]" />
               Filtros
-              {temFiltro && (
-                <span className="ml-auto rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] font-medium text-[#D4A017]">
-                  activos
-                </span>
-              )}
+              <span className="ml-auto flex items-center gap-2">
+                {filtrosAtivos.length > 0 && (
+                  <span className="rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] font-medium text-[#D4A017]">
+                    {filtrosAtivos.length} {filtrosAtivos.length === 1 ? "activo" : "activos"}
+                  </span>
+                )}
+                <ChevronDown className="h-4 w-4 text-[#6F6F6F] transition group-open:rotate-180" />
+              </span>
             </summary>
             <div className="mt-4">{filtros}</div>
           </details>
@@ -475,15 +558,15 @@ export default async function CatalogPage({
 
         <div className="min-w-0">
           {produtos.length === 0 ? (
-            <div className="rounded-xl border border-[#262626] bg-[#141414] p-8 text-center sm:p-12">
-              <p className="text-[#A3A3A3]">
+            <div className="rounded-2xl border border-[#262626] bg-[#141414] p-6 text-center sm:p-12">
+              <p className="text-sm text-[#C9C9C9] sm:text-base">
                 {termo
                   ? `Nenhum produto corresponde a «${termo}».`
                   : temFiltro
                     ? "Nenhum produto corresponde aos filtros escolhidos."
                     : "Nenhum produto disponível de momento."}
               </p>
-              <p className="mt-2 text-sm text-[#525252]">
+              <p className="mt-2 text-xs text-[#7A7A7A] sm:text-sm">
                 {termo
                   ? "Verifique a escrita ou comece por uma das sugestões abaixo."
                   : temFiltro
@@ -523,14 +606,15 @@ export default async function CatalogPage({
               )}
             </div>
           ) : (
-            <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {produtos.map((p) => (
+            <div className="grid min-w-0 grid-cols-2 items-stretch gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              {produtos.map((p, i) => (
                 <ProductCard
                   key={p.id}
                   product={p}
                   disponivel={disponibilidade(stock, p.id)}
                   jaComprou={idsComprados.has(p.id)}
                   campanha={campanhaDe(p)}
+                  prioridade={i < 4}
                 />
               ))}
             </div>

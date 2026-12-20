@@ -17,25 +17,59 @@ interface Props {
   papel: string | null;
 }
 
-function Copiar({ valor }: { valor: string }) {
+function Copiar({ valor, rotulo }: { valor: string; rotulo: string }) {
   const [feito, setFeito] = useState(false);
+
+  async function copiar(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const limpo = valor.replace(/\s/g, "");
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(limpo);
+        ok = true;
+      }
+    } catch {
+      /* tenta o método clássico */
+    }
+    if (!ok) {
+      try {
+        const area = document.createElement("textarea");
+        area.value = limpo;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, limpo.length);
+        ok = document.execCommand("copy");
+        document.body.removeChild(area);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
+      setFeito(true);
+      setTimeout(() => setFeito(false), 1800);
+    }
+  }
+
   return (
     <button
       type="button"
-      onClick={(e) => {
-        e.preventDefault();
-        void navigator.clipboard
-          .writeText(valor.replace(/\s/g, ""))
-          .then(() => {
-            setFeito(true);
-            setTimeout(() => setFeito(false), 1600);
-          })
-          .catch(() => {});
-      }}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#3A3A3A] px-2 py-1 text-[10.5px] text-[#C9C9C9] transition hover:border-[#D4A017] hover:text-[#D4A017]"
+      onClick={copiar}
+      aria-label={`Copiar ${rotulo}`}
+      className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10.5px] font-medium transition ${
+        feito
+          ? "border-[#2F6B45] bg-[#0F2A18] text-[#86EFAC]"
+          : "border-[#3A3A3A] text-[#C9C9C9] hover:border-[#D4A017] hover:text-[#D4A017]"
+      }`}
     >
-      {feito ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-      Copiar
+      <span aria-live="polite" className="inline-flex items-center gap-1.5">
+        {feito ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+        {feito ? "Copiado" : "Copiar"}
+      </span>
     </button>
   );
 }
@@ -100,24 +134,29 @@ export default function PagamentoNaConversa({ pagamento, papel }: Props) {
 
       {pagamento.paymentPolicy === "pagamento_antecipado" && dados ? (
         <div className="mt-4 space-y-2.5 border-t border-[#262626] pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
+          <div className="rounded-xl border border-[#2A2A2A] bg-[#111111] p-2.5">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] uppercase tracking-wider text-[#7A7A7A]">Express</p>
-              <p className="text-[13px] text-[#F5F5F5]">{dados.express}</p>
+              <Copiar valor={dados.express} rotulo="Express" />
             </div>
-            <Copiar valor={dados.express} />
+            <p className="mt-1.5 break-all text-[15px] font-medium text-[#F5F5F5]">
+              {dados.express}
+            </p>
           </div>
-          <div className="h-px bg-[#262626]" />
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
+          <div className="rounded-xl border border-[#2A2A2A] bg-[#111111] p-2.5">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] uppercase tracking-wider text-[#7A7A7A]">IBAN</p>
-              <p className="break-all text-[13px] text-[#F5F5F5]">{dados.iban}</p>
+              <Copiar valor={dados.iban} rotulo="IBAN" />
             </div>
-            <Copiar valor={dados.iban} />
+            <p className="mt-1.5 break-all font-mono text-[13px] leading-relaxed tracking-wide text-[#F5F5F5]">
+              {dados.iban}
+            </p>
           </div>
-          <p className="text-[11px] text-[#A3A3A3]">Titular: {dados.titular}</p>
+          <p className="break-words text-[11px] leading-relaxed text-[#A3A3A3]">
+            Titular: {dados.titular}
+          </p>
           <p className="flex items-center gap-1.5 text-[11px] text-[#8A8A8A]">
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3.5 w-3.5 shrink-0" />
             {["COMPROVATIVO_ENVIADO", "EM_VALIDACAO"].includes(pagamento.financialStatus)
               ? "Comprovativo recebido — aguarda verificação manual"
               : "Carregue o comprovativo e confirme o pagamento"}

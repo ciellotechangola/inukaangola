@@ -257,7 +257,7 @@ export default async function EncomendasDoPerfil({
                   : etiquetaTaxa(Number(order.delivery_fee ?? 0));
 
               return (
-                <article key={order.id} className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-5">
+                <article key={order.id} className="min-w-0 rounded-xl border border-[#262626] bg-[#1A1A1A] p-4 sm:p-5">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">

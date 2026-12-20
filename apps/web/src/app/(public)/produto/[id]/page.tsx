@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CreditCard, ShieldCheck, Truck } from "lucide-react";
 import { createClientServer } from "@/lib/supabase-server";
-import { lerEntrega, nomesProvinciasGratis } from "@/lib/entrega-server";
 import ProductActions from "@/components/ProductActions";
 import ProductCard, { descontoDe, precoEfetivo } from "@/components/ProductCard";
 import ProductGallery from "@/components/ProductGallery";
@@ -36,18 +35,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         (a.sort_order ?? 0) - (b.sort_order ?? 0)
     );
   const primaryImage = imagens[0]?.url ?? null;
-
-  // Entrega: a mesma regra que o carrinho e o `place_order` usam. Escrita à
-  // mão («grátis em Luanda, Uíge, Huambo») ficava a mentir no dia em que a
-  // gerência mudasse a taxa.
-  const defsEntrega = await lerEntrega();
-  const gratisNomes = await nomesProvinciasGratis(defsEntrega);
-  const entregaCurta =
-    defsEntrega.taxaPadrao === null
-      ? `Grátis: ${gratisNomes.join(" · ") || "Uíge"} · taxa por definir fora`
-      : defsEntrega.taxaPadrao <= 0
-        ? "Grátis em todo o país"
-        : `Grátis: ${gratisNomes.join(" · ") || "Uíge"} · ${formatCurrency(defsEntrega.taxaPadrao)} fora`;
 
   // Relacionados: mesma categoria, nunca o próprio.
   const relacionados = p.category_id
@@ -85,15 +72,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     return c && c.final < c.base ? { preco: c.final, nome: c.promocaoNome } : null;
   };
 
+  // A taxa de entrega é definida manualmente pela equipa INUKA depois da
+  // encomenda (0056) e o pagamento segue a política da base (antecipado por
+  // IBAN/Express ou combinado). Os cartões abaixo dizem só isso — nada de
+  // prometer «grátis» por província, que deixou de ser verdade.
   const garantias = [
     { Icone: BadgeCheck, titulo: "Produto original", detalhe: "Distribuição oficial INUKA" },
-    { Icone: Truck, titulo: "Entrega ao domicílio", detalhe: entregaCurta },
-    { Icone: CreditCard, titulo: "Pagamento na entrega", detalhe: "Dinheiro ou transferência" },
+    { Icone: Truck, titulo: "Entrega ao domicílio", detalhe: "Taxa indicada pela equipa antes do pagamento" },
+    { Icone: CreditCard, titulo: "Pagamento seguro", detalhe: "Transferência, Express ou combinado" },
     { Icone: ShieldCheck, titulo: "Reserva garantida", detalhe: "Stock reservado ao encomendar" },
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#6F6F6F]">
         <Link href="/" className="transition hover:text-[#D4A017]">
           Início
@@ -227,7 +218,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <h2 className="mb-5 text-xl font-light text-[#F5F5F5]">
             Também em {p.category?.name ?? "catálogo"}
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {relacionados.map((r) => (
               <ProductCard
                 key={r.id}

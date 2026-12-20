@@ -195,8 +195,8 @@ export default function CartPage() {
 
   if (success) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-10">
+      <main className="mx-auto max-w-2xl px-4 py-10 text-center sm:py-16">
+        <div className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-5 sm:p-10">
           <h1 className="mb-3 text-2xl font-light text-[#D4A017]">Encomenda registada</h1>
           <p className="mb-2 text-[#A3A3A3]">Código de rastreio</p>
           <p className="mb-1 text-3xl font-medium tracking-wider text-[#F5F5F5]">

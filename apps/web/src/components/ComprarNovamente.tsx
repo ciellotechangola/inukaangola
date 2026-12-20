@@ -54,7 +54,7 @@ export default function ComprarNovamente({ produtos }: { produtos: ProdutoParaRe
           return (
             <div
               key={p.id}
-              className="flex w-[260px] shrink-0 snap-start items-center gap-3 rounded-lg border border-[#262626] bg-[#1A1A1A] p-2.5 sm:w-auto"
+              className="flex w-[248px] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start items-center gap-3 rounded-lg border border-[#262626] bg-[#1A1A1A] p-2.5 sm:w-auto sm:max-w-none"
             >
               <Link href={`/produto/${p.id}`} className="shrink-0">
                 <FotoProduto

@@ -15,6 +15,8 @@ interface CartContextValue {
   count: number;
   total: number;
   ready: boolean;
+  /** Último produto adicionado (para o aviso visual global). */
+  lastAdded: { name: string; id: number } | null;
   add: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   remove: (productId: string) => void;
   setQuantity: (productId: string, quantity: number) => void;
@@ -27,6 +29,7 @@ const STORAGE_KEY = "inuka.cart.v1";
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
+  const [lastAdded, setLastAdded] = useState<{ name: string; id: number } | null>(null);
 
   // Carrega do armazenamento local (funciona offline)
   useEffect(() => {
@@ -50,6 +53,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, ready]);
 
   const add = useCallback((item: Omit<CartItem, "quantity">, quantity = 1) => {
+    setLastAdded((prev) => ({ name: item.name, id: (prev?.id ?? 0) + 1 }));
     setItems((prev) => {
       const existing = prev.find((i) => i.product_id === item.product_id);
       if (existing) {
@@ -83,12 +87,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count: items.reduce((sum, i) => sum + i.quantity, 0),
       total: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
       ready,
+      lastAdded,
       add,
       remove,
       setQuantity,
       clear,
     }),
-    [items, ready, add, remove, setQuantity, clear]
+    [items, ready, lastAdded, add, remove, setQuantity, clear]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

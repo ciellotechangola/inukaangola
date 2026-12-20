@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { CartProvider } from "@/components/cart-context";
+import AvisoCarrinho from "@/components/carrinho/AvisoCarrinho";
 import "./globals.css";
 
 const inter = Inter({
@@ -104,7 +105,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ))}
       </head>
       <body className="min-h-full flex flex-col bg-[#111111] text-[#F5F5F5]">
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          {children}
+          <AvisoCarrinho />
+        </CartProvider>
       </body>
     </html>
   );

@@ -12,6 +12,8 @@ export interface SugestaoProduto {
   sku: string | null;
   categoria: string | null;
   preco: number;
+  /** Fotografia principal — miniatura real na lista de sugestões. */
+  imagem?: string | null;
 }
 
 /** Onde ficam guardadas as últimas pesquisas deste dispositivo. */
@@ -238,15 +240,15 @@ export default function PesquisaCatalogo({
             }}
             onFocus={() => setAberto(true)}
             onKeyDown={teclado}
-            placeholder="Pesquisar produto, referência ou categoria"
-            aria-label="Pesquisar no catálogo"
+            placeholder="Pesquisar produto…"
+            aria-label="Pesquisar produto, referência ou categoria"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={aberto}
             aria-controls="sugestoes-catalogo"
             autoComplete="off"
             enterKeyHint="search"
-            className="w-full rounded-xl border border-[#2E2E2E] bg-[#131313] py-3 pl-10 pr-24 text-sm text-[#F5F5F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] placeholder:text-[#5A5A5A] transition focus:border-[#D4A017]/70 focus:bg-[#161616] focus:outline-none focus:ring-1 focus:ring-[#D4A017]/25 [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full rounded-xl border border-[#2E2E2E] bg-[#131313] py-3 pl-10 pr-12 text-sm text-[#F5F5F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] placeholder:text-[#6F6F6F] transition focus:border-[#D4A017]/70 focus:bg-[#161616] focus:outline-none focus:ring-1 focus:ring-[#D4A017]/25 sm:pr-24 [&::-webkit-search-cancel-button]:appearance-none"
           />
 
           {/* Limpar: só quando há algo escrito, para não competir com o botão. */}
@@ -260,7 +262,7 @@ export default function PesquisaCatalogo({
                 else setAberto(true);
               }}
               aria-label="Limpar pesquisa"
-              className="absolute right-[4.6rem] top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#6F6F6F] transition hover:bg-[#242424] hover:text-[#E5E5E5]"
+              className="absolute right-11 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[#8A8A8A] transition hover:bg-[#242424] hover:text-[#E5E5E5] sm:right-[4.6rem]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -268,9 +270,11 @@ export default function PesquisaCatalogo({
 
           <button
             type="submit"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-[#D4A017] px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A]"
+            aria-label="Pesquisar"
+            className="absolute right-1.5 top-1/2 inline-flex h-9 -translate-y-1/2 items-center justify-center gap-1.5 rounded-lg bg-[#D4A017] px-2.5 text-xs font-semibold text-[#111111] transition hover:bg-[#FFD76A] sm:px-3"
           >
-            Pesquisar
+            <Search className="h-4 w-4 sm:hidden" />
+            <span className="hidden sm:inline">Pesquisar</span>
           </button>
 
           {/* -------------------------------------------------- SUGESTÕES */}
@@ -278,7 +282,7 @@ export default function PesquisaCatalogo({
             <div
               id="sugestoes-catalogo"
               role="listbox"
-              className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-xl border border-[#2E2E2E] bg-[#151515] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
+              className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-[65vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#151515] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
             >
               {aMostrarRecentes ? (
                 <div className="p-2">
@@ -328,9 +332,19 @@ export default function PesquisaCatalogo({
                         i === ativo ? "bg-[#1F1F1F]" : ""
                       }`}
                     >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#2A2A2A] bg-[#1A1A1A] text-[#6F6F6F]">
-                        <Package className="h-3.5 w-3.5" />
-                      </span>
+                      {p.imagem ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={p.imagem}
+                          alt=""
+                          loading="lazy"
+                          className="h-9 w-9 shrink-0 rounded-md border border-[#2A2A2A] bg-white object-contain p-0.5"
+                        />
+                      ) : (
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#2A2A2A] bg-[#1A1A1A] text-[#6F6F6F]">
+                          <Package className="h-3.5 w-3.5" />
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-[#EDEDED]">
                           {realcar(p.nome, texto)}
