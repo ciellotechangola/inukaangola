@@ -77,6 +77,8 @@ export default function ProductCard({
   const variasFotos = (product.images?.filter((i) => i.url).length ?? 0) > 1;
   const descricao = descricaoCurta(product);
 
+  // Só se mostra aviso quando há algo a dizer (esgotado, stock por confirmar ou
+  // últimas unidades). Produto com stock normal não leva frase «Em stock».
   const estadoStock = esgotado
     ? { ponto: "bg-[#DC2626]", texto: "Esgotado", cor: "text-[#F87171]" }
     : disponivel === null
@@ -88,7 +90,7 @@ export default function ProductCard({
               disponivel === 1 ? "Última unidade" : `Últimas ${disponivel} unidades`,
             cor: "text-[#FBBF24]",
           }
-        : { ponto: "bg-[#22C55E]", texto: "Em stock", cor: "text-[#86EFAC]" };
+        : null;
 
   return (
     // O cartão é um <article>, não um <Link>: o botão de adicionar tem de ser
@@ -190,10 +192,12 @@ export default function ProductCard({
             )}
           </div>
 
-          <p className={`mt-1.5 flex items-center gap-1.5 text-[10px] leading-tight sm:text-[10.5px] ${estadoStock.cor}`}>
-            <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${estadoStock.ponto}`} />
-            <span className="truncate">{estadoStock.texto}</span>
-          </p>
+          {estadoStock && (
+            <p className={`mt-1.5 flex items-center gap-1.5 text-[10px] leading-tight sm:text-[10.5px] ${estadoStock.cor}`}>
+              <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${estadoStock.ponto}`} />
+              <span className="truncate">{estadoStock.texto}</span>
+            </p>
+          )}
 
           <div className="mt-2">
             <BotaoAdicionar
