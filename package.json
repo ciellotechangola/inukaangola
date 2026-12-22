@@ -22,7 +22,12 @@
     "test:web": "node scripts/com-servidor.mjs apps/web/tests/web.e2e.mjs",
     "test:designer": "node supabase/tests/designer.test.mjs",
     "test:mobile": "cd apps/mobile && flutter test",
-    "test:all": "node scripts/test-all.mjs"
+    "test:all": "node scripts/test-all.mjs",
+    "fotos:manifesto": "node scripts/perfumaria-imagens-manifesto.mjs",
+    "fotos:plano": "node scripts/fotos-perfumaria.mjs",
+    "fotos:tratar": "node scripts/fotos-perfumaria.mjs --tratar",
+    "fotos:aplicar": "node scripts/fotos-perfumaria.mjs --aplicar",
+    "fotos:verificar": "node scripts/fotos-perfumaria.mjs --verificar"
   },
   "devDependencies": {
     "undici": "^8.12.3"
