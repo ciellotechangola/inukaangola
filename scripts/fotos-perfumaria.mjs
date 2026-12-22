@@ -186,7 +186,21 @@ async function tratar(sku, origem) {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const fundo = branquearFundo(data, info.width, info.height, 4);
+  // Se a fotografia já vem em fundo branco puro (cantos a #FFFFFF), não se
+  // toca no fundo: o frasco transparente e as letras ficam exactamente como estão.
+  const cantoPuro = (x, y) => {
+    const i = (y * info.width + x) * 4;
+    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    return Math.min(r, g, b) >= 248 && Math.max(r, g, b) - Math.min(r, g, b) <= 4;
+  };
+  const jaBranco =
+    cantoPuro(1, 1) &&
+    cantoPuro(info.width - 2, 1) &&
+    cantoPuro(1, info.height - 2) &&
+    cantoPuro(info.width - 2, info.height - 2);
+  const fundo = jaBranco
+    ? { alterado: false, cobertura: 0, jaBranco: true, pixeis: 0 }
+    : branquearFundo(data, info.width, info.height, 4);
   // 2) achatar sobre branco, recortar ao produto, enquadrar em quadrado com margem
   const recorte = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
     .flatten({ background: "#ffffff" })
@@ -344,9 +358,11 @@ async function main() {
       if (TRATAR) {
         const rel = await tratar(p.sku, origem);
         tratadas++;
-        const notaFundo = rel.fundo.alterado
-          ? `branqueado ${rel.fundo.cobertura}% do quadro`
-          : "fundo não alterado";
+        const notaFundo = rel.fundo.jaBranco
+          ? "fundo já branco"
+          : rel.fundo.alterado
+            ? `branqueado ${rel.fundo.cobertura}% do quadro`
+            : "fundo não alterado";
         console.log(
           `  ${p.sku}: tratada (${rel.origem} → ${LADO}×${LADO}, ${notaFundo}, produto ${rel.produto}, ${Math.round(rel.bytes / 1024)} KB)${rel.fundoBranco ? "" : " — ATENÇÃO: cantos não estão brancos, rever a fotografia"}`
         );

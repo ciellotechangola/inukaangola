@@ -2,6 +2,12 @@
 
 Pasta de entrada da missão fotográfica das 60 referências **INUKA-2026-082 a INUKA-2026-141**.
 
+> **Estado (22-12-2026):** as 60 referências já estão carregadas com a fotografia
+> oficial do frasco Classic 30 ml da gama correspondente (género + cor), fonte
+> Aromas with Sylvia. A versão que vai para o catálogo é a de `tratadas/<SKU>.jpg`.
+> Para substituir por uma fotografia individual da fragrância (com o nome na caixa),
+> trocar o ficheiro `<SKU>.<ext>` nesta pasta e correr `npm run fotos:aplicar`.
+
 ## O que colocar aqui
 
 Uma fotografia real por referência, com o nome exacto do código:

@@ -155,12 +155,59 @@ if (fs.existsSync(FICHEIRO)) {
 }
 
 const MOTIVO_BASE =
-  "Sem fotografia real, individual e verificável. A linha Classic da INUKA não tem fotografias por fragrância publicadas (catálogo oficial lista só nomes; frascos e caixas são genéricos, sem o nome do perfume); lojas e revendedores só têm as linhas atuais ou imagens genéricas/geradas por IA.";
+  "Sem fotografia individual da fragrância (a linha Classic não publica fotos por fragrância e o frasco/caixa não traz o nome do perfume). Preenchido com a fotografia oficial do frasco Classic 30 ml da gama correspondente.";
+
+/**
+ * Fotografia oficial do frasco Classic 30 ml por gama (género + cor).
+ * Fonte: Aromas with Sylvia (aromaswithsylvia.co.za), revendedora INUKA, que
+ * publica as fotografias oficiais dos frascos Classic por gama.
+ * São fotografias reais do produto (fundo branco puro, 1024×1024; a gama Grey
+ * masculina tem 600×600), mas NÃO identificam a fragrância: o frasco e a caixa
+ * Classic só trazem a marca INUKA.
+ */
+const FOTOS_GAMA = {
+  "Feminino|Grey": {
+    ficheiro: "PULSFCLPF-Pulse-for-Her_-Perfume-30ml-Original.jpg",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/PULSFCLPF-Pulse-for-Her_-Perfume-30ml-Original.jpg",
+    descricao: "frasco Classic 30 ml feminino, gama Grey (tampa quadrada transparente)",
+  },
+  "Feminino|Blue": {
+    ficheiro: "image-10.webp",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-10.webp",
+    descricao: "frasco Classic 30 ml feminino, gama Blue (azul)",
+  },
+  "Feminino|Red": {
+    ficheiro: "image-73.webp",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-73.webp",
+    descricao: "frasco Classic 30 ml feminino, gama Red (vermelho)",
+  },
+  "Feminino|Pink": {
+    ficheiro: "image-71.webp",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-71.webp",
+    descricao: "frasco Classic 30 ml feminino, gama Pink (rosa)",
+  },
+  "Masculino|Grey": {
+    ficheiro: "image-5-1.jpeg",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-5-1.jpeg",
+    descricao: "frasco Classic 30 ml masculino, gama Grey (tampa cilíndrica prateada)",
+  },
+  "Masculino|Blue": {
+    ficheiro: "image-25.webp",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-25.webp",
+    descricao: "frasco Classic 30 ml masculino, gama Blue (azul)",
+  },
+  "Masculino|Red": {
+    ficheiro: "image-35.webp",
+    url: "https://aromaswithsylvia.co.za/wp-content/uploads/2025/11/image-35.webp",
+    descricao: "frasco Classic 30 ml masculino, gama Red (vermelho)",
+  },
+};
 
 const lista = produtos.map((p) => {
   const ci = p.commercial_info ?? {};
   const ant = anterior[p.sku];
   const ev = EVIDENCIA[p.sku];
+  const gama = ci.genero && ci.gama ? FOTOS_GAMA[`${ci.genero}|${ci.gama}`] : null;
   const base = {
     sku: p.sku,
     product_id: p.id,
@@ -170,14 +217,18 @@ const lista = produtos.map((p) => {
     gama: ci.gama ?? null,
     estado: "PENDENTE_IMAGEM_REAL",
     motivo: MOTIVO_BASE,
+    foto_tipo: gama ? "gama" : null,
+    fonte: gama?.url ?? null,
+    fonte_descricao: gama?.descricao ?? null,
     verificacoes: ev?.verificacoes ?? [],
     rejeitados: ev?.rejeitados ?? [],
     foto: null,
-    fonte: null,
     carregada_em: null,
     url_publica: null,
   };
-  if (ant && ant.estado === "CARREGADA") return { ...base, ...ant, nome: p.name, product_id: p.id };
+  if (ant && ant.estado === "CARREGADA") {
+    return { ...base, ...ant, nome: p.name, product_id: p.id, fonte: base.fonte ?? ant.fonte };
+  }
   return base;
 });
 
@@ -190,8 +241,8 @@ const manifesto = {
     "Só fotografia real do produto (frasco e/ou caixa original). Proibido gerar imagens por IA.",
     "Fundo branco #FFFFFF, produto centralizado, frasco inteiro visível.",
     "Sem marcas de água, sem colagens publicitárias, sem fundos coloridos.",
-    "A identidade tem de ser confirmável: nome da fragrância visível na caixa/rótulo ou fonte oficial que a associe ao SKU.",
-    "Na dúvida, fica PENDENTE_IMAGEM_REAL. Não se substitui por outra referência.",
+    "Sem fotografia individual da fragrância, usa-se a fotografia oficial do frasco Classic 30 ml da gama (género + cor) — campo foto_tipo: 'gama'. O frasco/caixa Classic não traz o nome do perfume.",
+    "Quando aparecer fotografia individual com o nome da fragrância, substitui-se a da gama e passa a foto_tipo: 'fragrancia'.",
   ],
   totais: {
     produtos: lista.length,
