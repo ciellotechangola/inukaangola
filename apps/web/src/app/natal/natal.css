@@ -1,0 +1,384 @@
+/* ==========================================================================
+   Ecrã de Natal / manutenção temporária — INUKA Angola
+   Página autónoma (sem Header, sem Footer, sem ligações): só arte e a
+   mensagem. O bloqueio do site é feito no proxy (src/proxy.ts).
+   ========================================================================== */
+
+.natal-pagina {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(1rem, 3.5vh, 2.75rem) 1.25rem calc(clamp(1rem, 2.5vh, 1.5rem) + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 85% at 50% -12%, #16402e 0%, #0c241b 34%, #08130f 62%, #050908 100%);
+  color: #f5f5f5;
+}
+
+/* ── Céu: brilho quente de lareira + luzes de Natal desfocadas ───────────── */
+.natal-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 32% at 50% 34%, rgba(245, 201, 90, 0.2), transparent 70%),
+    radial-gradient(30% 26% at 10% 6%, rgba(214, 58, 78, 0.17), transparent 70%),
+    radial-gradient(32% 28% at 90% 10%, rgba(245, 201, 90, 0.15), transparent 70%),
+    radial-gradient(50% 34% at 50% 108%, rgba(20, 110, 76, 0.38), transparent 72%);
+  animation: respirar 9s ease-in-out infinite alternate;
+}
+
+/* ── Neve: três camadas em CSS puro (nenhuma imagem, nenhum script) ──────── */
+.natal-neve {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.natal-floco {
+  position: absolute;
+  top: -12%;
+  right: 0;
+  left: 0;
+  height: 124%;
+  background-repeat: repeat;
+  background-position: 0 0;
+  animation: cair linear infinite;
+}
+
+.natal-floco:nth-child(1) {
+  --tile: 160px;
+  opacity: 0.7;
+  background-size: var(--tile) var(--tile);
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 28px, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 86px 74px, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 134px 16px, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 52px 128px, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 112px 148px, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+  animation-duration: 22s;
+}
+
+.natal-floco:nth-child(2) {
+  --tile: 240px;
+  opacity: 0.6;
+  background-size: var(--tile) var(--tile);
+  background-image:
+    radial-gradient(2px 2px at 34px 42px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 128px 108px, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 204px 26px, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 78px 190px, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 168px 216px, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+  animation-duration: 15s;
+}
+
+.natal-floco:nth-child(3) {
+  --tile: 320px;
+  opacity: 0.5;
+  filter: blur(0.8px);
+  background-size: var(--tile) var(--tile);
+  background-image:
+    radial-gradient(2.8px 2.8px at 48px 58px, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+    radial-gradient(2.4px 2.4px at 176px 146px, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(3px 3px at 270px 36px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(2.3px 2.3px at 104px 256px, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(2.6px 2.6px at 226px 290px, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  animation-duration: 10s;
+}
+
+/* ── Bolas de Natal suspensas nos cantos ─────────────────────────────────── */
+.natal-enfeite {
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  width: clamp(52px, 8.5vw, 92px);
+  height: auto;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: balancar 6.5s ease-in-out infinite alternate;
+}
+
+.natal-enfeite-esq {
+  left: clamp(6px, 4vw, 64px);
+}
+
+.natal-enfeite-dir {
+  right: clamp(6px, 4vw, 64px);
+  animation-duration: 7.5s;
+  animation-delay: -2.6s;
+}
+
+/* ── Conteúdo central ────────────────────────────────────────────────────── */
+.natal-conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 44rem;
+  text-align: center;
+}
+
+.natal-marca {
+  width: auto;
+  height: clamp(26px, 5.2vw, 38px);
+  filter: drop-shadow(0 2px 14px rgba(212, 160, 23, 0.4));
+}
+
+.natal-arvore {
+  width: clamp(140px, min(42vw, 23vh), 220px);
+  margin-top: clamp(0.5rem, 2vh, 1.25rem);
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.5));
+}
+
+.natal-arvore svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.natal-epoca {
+  margin-top: clamp(0.6rem, 1.8vh, 1.1rem);
+  padding-left: 0.36em;
+  font-size: clamp(0.66rem, 2vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: #f5c95a;
+}
+
+.natal-titulo {
+  margin: 0.12em 0 0;
+  padding: 0 0.08em 0.14em;
+  font-family: var(--fonte-natal), Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(3.15rem, min(13vw, 10.5vh), 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  background: linear-gradient(
+    100deg,
+    #b8860b 0%,
+    #ffe9a8 20%,
+    #f5c95a 38%,
+    #fff8dc 50%,
+    #f5c95a 62%,
+    #ffe9a8 80%,
+    #b8860b 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(212, 160, 23, 0.35));
+  animation: brilhar 7s linear infinite;
+}
+
+.natal-titulo em {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.natal-desejo {
+  max-width: 30rem;
+  margin-top: clamp(0.7rem, 2vh, 1rem);
+  color: #efe6d0;
+  font-size: clamp(0.92rem, 2.4vw, 1.05rem);
+  line-height: 1.65;
+}
+
+.natal-separador {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(18rem, 72%);
+  margin: clamp(0.8rem, 2vh, 1.3rem) 0;
+  color: #f5c95a;
+}
+
+.natal-separador span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 201, 90, 0.7), transparent);
+}
+
+.natal-separador svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 0 8px rgba(245, 201, 90, 0.7));
+}
+
+/* ── Cartão «Estamos em manutenção» ──────────────────────────────────────── */
+.natal-aviso {
+  position: relative;
+  width: min(34rem, 100%);
+  padding: clamp(1rem, 2.6vh, 1.5rem) clamp(1.1rem, 4vw, 2rem);
+  border: 1px solid rgba(245, 201, 90, 0.3);
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.natal-aviso::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 18%;
+  left: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe9a8, transparent);
+}
+
+.natal-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.95rem 0.42rem 0.8rem;
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  border-radius: 999px;
+  background: rgba(212, 160, 23, 0.12);
+  color: #ffd76a;
+  font-size: clamp(0.66rem, 2vw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.natal-pulso {
+  position: relative;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ffd76a;
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.9);
+}
+
+.natal-pulso::after {
+  content: "";
+  position: absolute;
+  inset: -0.28rem;
+  border: 1px solid rgba(255, 215, 106, 0.75);
+  border-radius: 50%;
+  animation: ondear 2s ease-out infinite;
+}
+
+.natal-aviso-texto {
+  margin-top: 0.85rem;
+  color: #f5f0e4;
+  font-size: clamp(0.95rem, 2.5vw, 1.06rem);
+  line-height: 1.6;
+}
+
+.natal-aviso-nota {
+  margin-top: 0.5rem;
+  color: #b9b09a;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.natal-rodape {
+  margin-top: clamp(0.9rem, 2.4vh, 1.6rem);
+  color: #8f8878;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+/* ── Animações ───────────────────────────────────────────────────────────── */
+@keyframes cair {
+  to {
+    background-position: 0 var(--tile);
+  }
+}
+
+@keyframes balancar {
+  from {
+    transform: rotate(-3.2deg);
+  }
+  to {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes respirar {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes brilhar {
+  to {
+    background-position: 220% center;
+  }
+}
+
+@keyframes ondear {
+  from {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes cintilar {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes pulsarHalo {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.natal-cintilar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cintilar 2.8s ease-in-out infinite;
+}
+
+.natal-halo {
+  animation: pulsarHalo 3.6s ease-in-out infinite;
+}
+
+/* Acessibilidade: quem pediu menos movimento vê o mesmo cartão, quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .natal-pagina *,
+  .natal-pagina *::before,
+  .natal-pagina *::after {
+    animation: none !important;
+  }
+}

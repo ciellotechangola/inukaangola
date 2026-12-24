@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { MANUTENCAO_NATAL, MANUTENCAO_NATAL_ATIVA } from "./lib/manutencao-natal";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -58,8 +59,67 @@ function exigirConfiguracao() {
   );
 }
 
+/**
+ * Ecrã de Natal / manutenção temporária (`src/lib/manutencao-natal.ts`).
+ *
+ * Enquanto a manutenção estiver activa, TUDO passa por aqui antes de qualquer
+ * verificação de sessão: nenhuma página abre, nenhuma API responde, nenhuma
+ * escrita (formulário, ação de servidor, checkout) é executada — para
+ * visitantes, clientes, colaboradores, gestores e dono, sem exceção.
+ *
+ *  - Páginas: reescrita interna para `/natal` (o URL não muda) com estado
+ *    HTTP 503 e `Retry-After`, para motores de busca e monitorização saberem
+ *    que é temporário. O HTML nunca é guardado em cache.
+ *  - APIs e pedidos de escrita: 503 em JSON, sem tocar na base de dados.
+ *  - Recursos estáticos (logo, fontes, imagens) seguem pelo matcher do
+ *    proxy e continuam a carregar, senão o próprio ecrã ficava sem arte.
+ */
+function respostaDeManutencao(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+
+  // O próprio ecrã de Natal passa (e é a única coisa que passa).
+  if (pathname === MANUTENCAO_NATAL.rota || pathname.startsWith(`${MANUTENCAO_NATAL.rota}/`)) {
+    return NextResponse.next();
+  }
+
+  // APIs, formulários e ações de servidor: recusa imediata, sem sessão nem base.
+  if (pathname.startsWith("/api/") || (request.method !== "GET" && request.method !== "HEAD")) {
+    return NextResponse.json(
+      {
+        erro: "manutencao",
+        mensagem: "A plataforma INUKA Angola está em manutenção. Voltamos em breve. Feliz Natal!",
+      },
+      {
+        status: 503,
+        headers: {
+          "Retry-After": "3600",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      }
+    );
+  }
+
+  // Qualquer página (pública ou privada): mostra o ecrã de Natal no mesmo URL.
+  const url = request.nextUrl.clone();
+  url.pathname = MANUTENCAO_NATAL.rota;
+  return NextResponse.rewrite(url, {
+    status: 503,
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+      "Retry-After": "3600",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+}
+
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Manutenção de Natal: porta fechada antes de qualquer outra coisa.
+  if (MANUTENCAO_NATAL_ATIVA) {
+    return respostaDeManutencao(request);
+  }
 
   // As rotas de API fazem a sua própria validação de autenticação.
   // Redireccioná-las para /login devolveria HTML a um cliente que espera JSON.
