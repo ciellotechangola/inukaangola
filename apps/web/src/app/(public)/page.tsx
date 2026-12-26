@@ -81,7 +81,6 @@ async function getDados() {
   const contagens = await contagensPublicas();
   const totalProdutos =
     contagemRes.count ?? contagens.produtos ?? produtos.length;
-  const totalClientes = contagens.clientes;
 
   return {
     produtos,
@@ -90,7 +89,6 @@ async function getDados() {
     categorias: (categoriasRes.data ?? []) as Category[],
     conta,
     totalProdutos,
-    totalClientes,
   };
 }
 
@@ -109,7 +107,7 @@ function disponibilidade(stock: Map<string, number>, id: string): number | null 
 }
 
 export default async function HomePage() {
-  const { produtos, stock, precos, categorias, conta, totalProdutos, totalClientes } =
+  const { produtos, stock, precos, categorias, conta, totalProdutos } =
     await getDados();
   const destinoConta = conta ? areaDaConta(conta.papel) : "/login";
   const rotuloConta = conta ? "A minha área" : "Iniciar sessão";
@@ -261,11 +259,7 @@ export default async function HomePage() {
 
             <p className="mt-3 text-xs text-[#6F6F6F]">
               {totalProdutos > 0
-                ? `${totalProdutos} produtos disponíveis${
-                    totalClientes !== null
-                      ? ` · ${totalClientes} ${totalClientes === 1 ? "cliente" : "clientes"}`
-                      : ""
-                  } · ${entregaCurta.toLowerCase()}`
+                ? `${totalProdutos} ${totalProdutos === 1 ? "produto disponível" : "produtos disponíveis"}`
                 : "Catálogo em actualização · fale connosco para encomendar"}
             </p>
           </div>

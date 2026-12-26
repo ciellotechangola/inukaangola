@@ -1,10 +1,7 @@
 /**
- * Contadores públicos da página inicial (produtos disponíveis e clientes).
+ * Contador público da página inicial (produtos disponíveis).
  *
- * Lidos da base de dados a cada pedido — nunca fixos no código. A contagem de
- * clientes usa a chave de serviço porque `profiles` está protegida por RLS e
- * um visitante anónimo não consegue contar as contas; a chave nunca sai do
- * servidor (este módulo só é importado em componentes de servidor).
+ * Lido da base de dados a cada pedido — nunca fixo no código.
  *
  * Devolve `null` quando a base não responde ou faltam variáveis: a página
  * mostra o que tiver, em vez de inventar um número.
@@ -21,8 +18,6 @@ function configuracao(): { url: string; chave: string } | null {
 export interface ContagensPublicas {
   /** Produtos activos no catálogo. */
   produtos: number | null;
-  /** Contas de cliente registadas (`profiles.role = 'customer'`). */
-  clientes: number | null;
 }
 
 async function contar(
@@ -51,12 +46,9 @@ async function contar(
 
 export async function contagensPublicas(): Promise<ContagensPublicas> {
   const cfg = configuracao();
-  if (!cfg) return { produtos: null, clientes: null };
+  if (!cfg) return { produtos: null };
 
-  const [produtos, clientes] = await Promise.all([
-    contar(cfg, "products?select=id&is_active=eq.true"),
-    contar(cfg, "profiles?select=id&role=eq.customer"),
-  ]);
+  const produtos = await contar(cfg, "products?select=id&is_active=eq.true");
 
-  return { produtos, clientes };
+  return { produtos };
 }
