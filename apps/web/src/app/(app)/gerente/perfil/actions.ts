@@ -1,8 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
-import { getProfile, getUser } from "@/lib/auth";
+import { getProfile } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import {
   COOKIE_ECRA_FESTIVO,
@@ -52,12 +51,16 @@ export async function alterarEcraFestivo(modoEscolhido: string): Promise<Resulta
     return { ok: false, erro: "Opção inválida. Escolha Natal, Ano Novo ou Desativado." };
   }
   const modo = modoEscolhido as ModoFestivo;
-
-  const user = await getUser();
-  if (!user) return { ok: false, erro: "Sessão expirada. Volte a iniciar sessão." };
+  const userId = (perfil as { id?: string }).id;
+  if (!userId) return { ok: false, erro: "Sessão expirada. Volte a iniciar sessão." };
 
   try {
-    await gravarEcraFestivo(modo, user.id);
+    // Sem `revalidatePath`: o browser segue logo para o ecrã escolhido (ou
+    // para a página inicial) e a página do perfil lê sempre o estado fresco
+    // ao abrir (`lerEcraFestivo` + `obterEcraFestivoAtual`). Revalidar aqui
+    // obrigava o Next a re-renderizar o perfil antes de navegar e o clique
+    // demorava vários segundos em produção.
+    await gravarEcraFestivo(modo, userId);
 
     // Cookie curto com o modo novo: o proxy dá-lhe prioridade sobre a cache
     // para o clique valer no próprio instante (o browser do gestor vai logo
@@ -72,7 +75,6 @@ export async function alterarEcraFestivo(modoEscolhido: string): Promise<Resulta
       maxAge: 30,
     });
 
-    revalidatePath("/gerente/perfil");
     // Para onde o browser deve ir a seguir: o ecrã festivo ou o site normal.
     return { ok: true, modo, rota: rotaDoModo(modo) ?? "/" };
   } catch (e) {

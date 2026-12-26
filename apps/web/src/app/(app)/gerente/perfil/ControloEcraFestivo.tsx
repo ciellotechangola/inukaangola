@@ -188,7 +188,13 @@ export default function ControloEcraFestivo({
       {quando && (
         <p className="text-xs text-[#6F6F6F]">
           Última alteração:{" "}
-          {new Date(quando).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}
+          {new Date(quando).toLocaleString("pt-PT", {
+            dateStyle: "short",
+            timeStyle: "short",
+            // Fuso fixo: o servidor (UTC) e o browser têm de escrever o mesmo
+            // texto, senão o React acusa erro de hidratação.
+            timeZone: "Africa/Luanda",
+          })}
         </p>
       )}
 
