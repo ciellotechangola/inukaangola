@@ -19,6 +19,7 @@ import { formatCurrency } from "@/lib/utils";
 import ProductCard from "@/components/ProductCard";
 import { stockDosProdutos } from "@/lib/stock";
 import { precosDeCampanha, provinciaDoVisitante } from "@/lib/promocoes-server";
+import { contagensPublicas } from "@/lib/contagens-publicas";
 import type { Category, Product } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ type ProdutoComEstoque = Product;
 async function getDados() {
   const supabase = await createClientServer();
 
-  const [produtosRes, categoriasRes, sessaoRes] = await Promise.all([
+  const [produtosRes, categoriasRes, sessaoRes, contagemRes] = await Promise.all([
     supabase
       .from("products")
       .select("*, category:categories(*), images:product_images(*)")
@@ -40,6 +41,9 @@ async function getDados() {
     // levar à sua área. O perfil é lido aqui, no servidor, para a página não
     // piscar de «Iniciar sessão» para «A minha área» depois de hidratar.
     supabase.auth.getUser(),
+    // Total real de produtos activos (a lista acima tem limite de 24 para a
+    // montra; o contador não pode contar só os 24 que vieram).
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
   ]);
 
   const utilizador = sessaoRes.data?.user ?? null;
@@ -73,12 +77,20 @@ async function getDados() {
     provinciaId
   );
 
+  // Contadores da página inicial: valores reais da base, lidos a cada pedido.
+  const contagens = await contagensPublicas();
+  const totalProdutos =
+    contagemRes.count ?? contagens.produtos ?? produtos.length;
+  const totalClientes = contagens.clientes;
+
   return {
     produtos,
     stock,
     precos,
     categorias: (categoriasRes.data ?? []) as Category[],
     conta,
+    totalProdutos,
+    totalClientes,
   };
 }
 
@@ -97,7 +109,8 @@ function disponibilidade(stock: Map<string, number>, id: string): number | null 
 }
 
 export default async function HomePage() {
-  const { produtos, stock, precos, categorias, conta } = await getDados();
+  const { produtos, stock, precos, categorias, conta, totalProdutos, totalClientes } =
+    await getDados();
   const destinoConta = conta ? areaDaConta(conta.papel) : "/login";
   const rotuloConta = conta ? "A minha área" : "Iniciar sessão";
 
@@ -247,8 +260,12 @@ export default async function HomePage() {
             </p>
 
             <p className="mt-3 text-xs text-[#6F6F6F]">
-              {produtos.length > 0
-                ? `${produtos.length} produtos disponíveis · ${entregaCurta.toLowerCase()}`
+              {totalProdutos > 0
+                ? `${totalProdutos} produtos disponíveis${
+                    totalClientes !== null
+                      ? ` · ${totalClientes} ${totalClientes === 1 ? "cliente" : "clientes"}`
+                      : ""
+                  } · ${entregaCurta.toLowerCase()}`
                 : "Catálogo em actualização · fale connosco para encomendar"}
             </p>
           </div>

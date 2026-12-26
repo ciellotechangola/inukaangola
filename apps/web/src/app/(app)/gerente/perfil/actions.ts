@@ -1,12 +1,19 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getProfile, getUser } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
-import type { ModoFestivo } from "@/lib/ecra-festivo";
+import {
+  COOKIE_ECRA_FESTIVO,
+  rotaDoModo,
+  type ModoFestivo,
+} from "@/lib/ecra-festivo";
 import { gravarEcraFestivo, lerEcraFestivo } from "@/lib/ecra-festivo-server";
 
-export type ResultadoEcraFestivo = { ok: true; modo: ModoFestivo } | { ok: false; erro: string };
+export type ResultadoEcraFestivo =
+  | { ok: true; modo: ModoFestivo; rota: string }
+  | { ok: false; erro: string };
 
 export type EstadoAtualEcra =
   | { ok: true; modo: ModoFestivo; atualizadoEm: string | null }
@@ -51,8 +58,23 @@ export async function alterarEcraFestivo(modoEscolhido: string): Promise<Resulta
 
   try {
     await gravarEcraFestivo(modo, user.id);
+
+    // Cookie curto com o modo novo: o proxy dá-lhe prioridade sobre a cache
+    // para o clique valer no próprio instante (o browser do gestor vai logo
+    // para o ecrã escolhido e não pode apanhar uma instância ainda com o modo
+    // antigo). Expira sozinho; os outros visitantes leem a base em ≤ 2 s.
+    const jar = await cookies();
+    jar.set(COOKIE_ECRA_FESTIVO, modo, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 30,
+    });
+
     revalidatePath("/gerente/perfil");
-    return { ok: true, modo };
+    // Para onde o browser deve ir a seguir: o ecrã festivo ou o site normal.
+    return { ok: true, modo, rota: rotaDoModo(modo) ?? "/" };
   } catch (e) {
     return { ok: false, erro: e instanceof Error ? e.message : "Não foi possível guardar." };
   }

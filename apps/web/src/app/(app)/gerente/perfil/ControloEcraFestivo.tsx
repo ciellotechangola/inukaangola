@@ -1,15 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { OPCOES_ECRA_FESTIVO, nomeDoModo, type ModoFestivo } from "@/lib/ecra-festivo";
+import { useEffect, useState } from "react";
+import {
+  OPCOES_ECRA_FESTIVO,
+  nomeDoModo,
+  rotaDoModo,
+  type ModoFestivo,
+} from "@/lib/ecra-festivo";
 import { alterarEcraFestivo, obterEcraFestivoAtual } from "./actions";
 
 /**
  * Controlo do ecrã festivo do site — só aparece ao Gestor Máximo.
  *
- * Três opções: «Feliz Natal», «Feliz Ano Novo 2027» e «Desativado». A escolha
- * grava em `platform_settings` (chave `ecra_festivo`) e o proxy aplica-a em
- * poucos segundos, sem publicar nada.
+ * Três opções: «Feliz Natal», «Feliz Ano Novo 2027» e «Desativado».
+ *
+ * Clicar numa opção **aplica-a de imediato**: grava em `platform_settings`
+ * (chave `ecra_festivo`), o servidor deixa um cookie curto com o modo novo e o
+ * browser segue logo para o ecrã escolhido (`/natal`, `/ano-novo`) ou para a
+ * página inicial (`/`), quando a opção é «Desativado». Não há segundo passo
+ * nem botão «Guardar» — o clique é a transição.
  */
 export default function ControloEcraFestivo({
   modoInicial,
@@ -19,20 +28,13 @@ export default function ControloEcraFestivo({
   atualizadoEm: string | null;
 }) {
   const [modoAtual, setModoAtual] = useState<ModoFestivo>(modoInicial);
-  const [escolha, setEscolha] = useState<ModoFestivo>(modoInicial);
-  const [aGuardar, setAGuardar] = useState(false);
+  const [aAplicar, setAAplicar] = useState<ModoFestivo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [sucesso, setSucesso] = useState<string | null>(null);
   const [quando, setQuando] = useState<string | null>(atualizadoEm);
-  // Verdadeiro enquanto o gestor tem uma escolha por guardar: nesse caso uma
-  // leitura do estado não lhe apaga o que acabou de clicar.
-  const sujo = useRef(false);
 
   // O servidor pode mandar novos props depois de guardar (revalidatePath).
   useEffect(() => {
-    if (sujo.current) return;
     setModoAtual(modoInicial);
-    setEscolha(modoInicial);
     setQuando(atualizadoEm);
   }, [modoInicial, atualizadoEm]);
 
@@ -43,9 +45,8 @@ export default function ControloEcraFestivo({
     let cancelado = false;
     obterEcraFestivoAtual()
       .then((r) => {
-        if (cancelado || !r.ok || sujo.current) return;
+        if (cancelado || !r.ok) return;
         setModoAtual(r.modo);
-        setEscolha(r.modo);
         setQuando(r.atualizadoEm);
       })
       .catch(() => {});
@@ -54,31 +55,33 @@ export default function ControloEcraFestivo({
     };
   }, []);
 
-  const alterado = escolha !== modoAtual;
-
-  async function guardar() {
+  async function aplicar(valor: ModoFestivo) {
+    if (aAplicar) return;
     setErro(null);
-    setSucesso(null);
-    setAGuardar(true);
+
+    // Já é o modo ativo: não há nada para gravar — abre-se só o ecrã (ou o
+    // site, no caso de «Desativado»), para o gestor poder vê-lo na hora.
+    if (valor === modoAtual) {
+      window.location.assign(rotaDoModo(valor) ?? "/");
+      return;
+    }
+
+    setAAplicar(valor);
     try {
-      const r = await alterarEcraFestivo(escolha);
+      const r = await alterarEcraFestivo(valor);
       if (!r.ok) {
         setErro(r.erro);
+        setAAplicar(null);
         return;
       }
-      sujo.current = false;
       setModoAtual(r.modo);
-      setEscolha(r.modo);
       setQuando(new Date().toISOString());
-      setSucesso(
-        r.modo === "desativado"
-          ? "Guardado. O site está aberto, com todas as funcionalidades."
-          : `Guardado. O site está fechado e mostra o ecrã «${nomeDoModo(r.modo)}».`
-      );
+      // Navegação completa: o cookie do modo já vai no pedido seguinte, por
+      // isso o ecrã (ou o site) aparece logo, sem esperar pela cache do proxy.
+      window.location.assign(r.rota);
     } catch {
-      setErro("Não foi possível guardar. Verifique a ligação e tente novamente.");
-    } finally {
-      setAGuardar(false);
+      setErro("Não foi possível aplicar a alteração. Verifique a ligação e tente novamente.");
+      setAAplicar(null);
     }
   }
 
@@ -109,62 +112,69 @@ export default function ControloEcraFestivo({
         </span>
       </div>
       <p className="mb-5 text-sm leading-relaxed text-[#A3A3A3]">
-        Escolha o que o site mostra a quem o visita. Enquanto um ecrã estiver ativo, o site fica
-        fechado a visitantes, clientes, colaboradores e gestores provinciais — só o Gestor Máximo
-        entra. Ao escolher <strong className="text-[#D4D4D4]">Desativado</strong>, o site fica
-        acessível normalmente, sem ecrã festivo.
+        Clique na opção que quer no site. A alteração é aplicada no mesmo instante: o ecrã
+        escolhido abre-se logo à frente e o site inteiro passa a mostrá-lo a quem o visita. Ao
+        clicar em <strong className="text-[#D4D4D4]">Desativado</strong>, o site volta ao normal,
+        com todas as funcionalidades.
       </p>
 
-      <fieldset className="mb-5">
-        <legend className="sr-only">Estado do site</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {OPCOES_ECRA_FESTIVO.map((opcao) => {
-            const selecionada = escolha === opcao.valor;
-            return (
-              <label
-                key={opcao.valor}
-                className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition ${
-                  selecionada
-                    ? "border-[#D4A017] bg-[#D4A017]/[0.08] shadow-[0_0_0_1px_rgba(212,160,23,0.35)]"
-                    : "border-[#333333] bg-[#141414] hover:border-[#4A4A4A]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="ecra-festivo"
-                  value={opcao.valor}
-                  checked={selecionada}
-                  onChange={() => {
-                    sujo.current = true;
-                    setEscolha(opcao.valor);
-                    setSucesso(null);
-                    setErro(null);
-                  }}
-                  className="sr-only"
-                />
-                <span className="mb-2 flex items-center justify-between gap-2">
-                  <span
-                    className={`text-sm font-semibold ${
-                      selecionada ? "text-[#F5C95A]" : "text-[#F5F5F5]"
-                    }`}
-                  >
-                    {opcao.titulo}
-                  </span>
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                      selecionada ? "border-[#D4A017]" : "border-[#525252]"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {selecionada && <span className="h-2 w-2 rounded-full bg-[#D4A017]" />}
-                  </span>
+      <div role="radiogroup" aria-label="Estado do site" className="mb-5 grid gap-3 sm:grid-cols-3">
+        {OPCOES_ECRA_FESTIVO.map((opcao) => {
+          const selecionada = modoAtual === opcao.valor;
+          const aAplicarEsta = aAplicar === opcao.valor;
+          const bloqueado = aAplicar !== null;
+          return (
+            <button
+              key={opcao.valor}
+              type="button"
+              role="radio"
+              aria-checked={selecionada}
+              aria-busy={aAplicarEsta}
+              disabled={bloqueado}
+              onClick={() => aplicar(opcao.valor)}
+              className={`relative flex flex-col rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A1A1A] ${
+                selecionada
+                  ? "border-[#D4A017] bg-[#D4A017]/[0.08] shadow-[0_0_0_1px_rgba(212,160,23,0.35)]"
+                  : "border-[#333333] bg-[#141414] hover:border-[#D4A017]/70 hover:bg-[#181818]"
+              } ${bloqueado && !aAplicarEsta ? "cursor-wait opacity-60" : "cursor-pointer"}`}
+            >
+              <span className="mb-2 flex items-center justify-between gap-2">
+                <span
+                  className={`text-sm font-semibold ${
+                    selecionada ? "text-[#F5C95A]" : "text-[#F5F5F5]"
+                  }`}
+                >
+                  {opcao.titulo}
                 </span>
-                <span className="text-xs leading-relaxed text-[#A3A3A3]">{opcao.descricao}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                    selecionada ? "border-[#D4A017]" : "border-[#525252]"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {aAplicarEsta ? (
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#D4A017]" />
+                  ) : (
+                    selecionada && <span className="h-2 w-2 rounded-full bg-[#D4A017]" />
+                  )}
+                </span>
+              </span>
+              <span className="text-xs leading-relaxed text-[#A3A3A3]">{opcao.descricao}</span>
+              <span className="mt-3 text-[11px] font-medium text-[#D4A017]">
+                {aAplicarEsta
+                  ? "A aplicar…"
+                  : selecionada
+                    ? opcao.valor === "desativado"
+                      ? "Ativo · clique para abrir o site"
+                      : "Ativo · clique para ver o ecrã"
+                    : opcao.valor === "desativado"
+                      ? "Clique para abrir o site"
+                      : "Clique para ativar este ecrã"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       {erro && (
         <p
@@ -174,45 +184,13 @@ export default function ControloEcraFestivo({
           {erro}
         </p>
       )}
-      {sucesso && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 px-4 py-3 text-sm text-[#F5C95A]"
-        >
-          {sucesso}
+
+      {quando && (
+        <p className="text-xs text-[#6F6F6F]">
+          Última alteração:{" "}
+          {new Date(quando).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}
         </p>
       )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={!alterado || aGuardar}
-          className="inline-flex items-center justify-center rounded-lg bg-[#D4A017] px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#e3b02a] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {aGuardar ? "A guardar…" : "Guardar alteração"}
-        </button>
-        {alterado && !aGuardar && (
-          <button
-            type="button"
-            onClick={() => {
-              sujo.current = false;
-              setEscolha(modoAtual);
-              setErro(null);
-              setSucesso(null);
-            }}
-            className="rounded-lg border border-[#404040] px-4 py-2.5 text-sm text-[#A3A3A3] transition hover:border-[#666] hover:text-[#F5F5F5]"
-          >
-            Cancelar
-          </button>
-        )}
-        {quando && (
-          <span className="text-xs text-[#6F6F6F]">
-            Última alteração:{" "}
-            {new Date(quando).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}
-          </span>
-        )}
-      </div>
 
       <div className="mt-6 rounded-xl border border-[#262626] bg-[#111111] p-4 text-xs leading-relaxed text-[#8F8F8F]">
         <p className="mb-1 font-semibold text-[#A3A3A3]">Como funciona</p>
@@ -220,17 +198,18 @@ export default function ControloEcraFestivo({
           <li>
             <strong className="text-[#C9C9C9]">Feliz Natal</strong> ou{" "}
             <strong className="text-[#C9C9C9]">Feliz Ano Novo 2027</strong>: o site inteiro mostra
-            esse ecrã (HTTP 503, sem cache) e ninguém consegue navegar, comprar nem gravar.
+            esse ecrã (HTTP 503, sem cache) e ninguém consegue navegar, comprar nem gravar. O ecrã
+            abre-se logo no seu browser e não tem menus nem outras opções.
           </li>
           <li>
-            O Gestor Máximo continua a entrar: faça login em{" "}
-            <code className="font-mono text-[#B8B8B8]">/login</code> e, no ecrã festivo, clique em{" "}
-            <strong className="text-[#C9C9C9]">«© INUKA Angola»</strong> no rodapé para abrir a
-            página inicial com todas as funcionalidades.
+            Para voltar ao perfil com o ecrã ligado, clique em{" "}
+            <strong className="text-[#C9C9C9]">«© INUKA Angola»</strong> no rodapé do ecrã — abre a
+            página inicial com todas as funcionalidades — e entre em{" "}
+            <strong className="text-[#C9C9C9]">Perfil</strong>.
           </li>
           <li>
             <strong className="text-[#C9C9C9]">Desativado</strong>: o ecrã desaparece e o site
-            volta ao normal para todos.
+            volta ao normal para todos, no mesmo instante.
           </li>
         </ul>
       </div>

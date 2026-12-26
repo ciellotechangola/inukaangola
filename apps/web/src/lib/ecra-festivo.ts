@@ -19,6 +19,17 @@ export type ModoFestivo = "desativado" | "natal" | "ano_novo";
 export const CHAVE_ECRA_FESTIVO = "ecra_festivo";
 
 /**
+ * Cookie curto com o modo acabado de escolher pelo Gestor Máximo.
+ *
+ * O proxy tem uma cache de poucos segundos e pode correr em várias instâncias:
+ * sem este cookie, o clique no perfil podia chegar a uma instância que ainda
+ * tinha o modo antigo e o ecrã só aparecia uns segundos depois. O cookie vale
+ * só para o browser do gestor e expira sozinho; todos os outros visitantes
+ * apanham a alteração pela base em poucos segundos.
+ */
+export const COOKIE_ECRA_FESTIVO = "inuka_ecra_festivo";
+
+/**
  * Estado quando ainda não há nada gravado na base: o ecrã de Natal, que é o
  * que está no ar desde o dia 23. O dono muda no perfil quando quiser.
  */
@@ -72,6 +83,13 @@ export function normalizarModoFestivo(valor: unknown): ModoFestivo {
 export function rotaDoModo(modo: ModoFestivo): string | null {
   if (modo === "natal") return ROTAS_ECRA_FESTIVO.natal;
   if (modo === "ano_novo") return ROTAS_ECRA_FESTIVO.ano_novo;
+  return null;
+}
+
+/** Lê o cookie do modo; `null` se não existir ou não for um modo válido. */
+export function modoDoCookie(valor: string | undefined | null): ModoFestivo | null {
+  const texto = (valor ?? "").trim().toLowerCase();
+  if (texto === "natal" || texto === "ano_novo" || texto === "desativado") return texto;
   return null;
 }
 

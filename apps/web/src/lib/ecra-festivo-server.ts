@@ -73,7 +73,7 @@ export async function lerEcraFestivo(
  */
 let cache: { modo: ModoFestivo; em: number } | null = null;
 let ultimoConhecido: ModoFestivo | null = null;
-const VALIDADE_MS = 4000;
+const VALIDADE_MS = 2000;
 
 export async function lerModoFestivoProxy(): Promise<ModoFestivo> {
   const agora = Date.now();

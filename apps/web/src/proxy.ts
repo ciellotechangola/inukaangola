@@ -1,7 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { ehRotaFestiva, rotaDoModo, type ModoFestivo } from "./lib/ecra-festivo";
-import { lerModoFestivoProxy } from "./lib/ecra-festivo-server";
+import {
+  COOKIE_ECRA_FESTIVO,
+  ehRotaFestiva,
+  modoDoCookie,
+  rotaDoModo,
+  type ModoFestivo,
+} from "./lib/ecra-festivo";
+import { lerEcraFestivo, lerModoFestivoProxy } from "./lib/ecra-festivo-server";
 import { ehGestorMaximo } from "./lib/permissoes";
 
 const PUBLIC_ROUTES = [
@@ -152,7 +158,13 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Ecrã festivo: porta fechada antes de qualquer outra coisa.
-  const modoFestivo = await lerModoFestivoProxy();
+  //
+  // O cookie `inuka_ecra_festivo` (escrito no momento em que o Gestor Máximo
+  // clica numa opção do perfil) manda sobre a cache: assim a transição é
+  // imediata no browser dele, mesmo que este pedido caia numa instância que
+  // ainda não leu a base. Para os restantes visitantes vale a base (≤ 2 s).
+  const modoCookie = modoDoCookie(request.cookies.get(COOKIE_ECRA_FESTIVO)?.value);
+  const modoFestivo = modoCookie ?? (await lerModoFestivoProxy());
   if (modoFestivo !== "desativado" && !ehRotaFestiva(pathname)) {
     const ehLeitura = request.method === "GET" || request.method === "HEAD";
     const ehApi = pathname.startsWith("/api/");
@@ -167,13 +179,17 @@ export default async function proxy(request: NextRequest) {
 
   // Os ecrãs festivos são públicos e não pedem sessão.
   if (ehRotaFestiva(pathname)) {
+    // Aqui lê-se a base sem cache: abrir `/natal` ou `/ano-novo` logo depois
+    // de escolher a opção tem de mostrar o ecrã certo (ou 404, se desligado),
+    // e não o que uma instância antiga ainda tinha em memória.
+    const modoReal = modoCookie ?? (await lerEcraFestivo(modoFestivo)).modo;
     // Com o ecrã desligado as rotas deixam de existir: 404.
-    if (modoFestivo === "desativado") {
+    if (modoReal === "desativado") {
       const inexistente = request.nextUrl.clone();
       inexistente.pathname = "/ecra-inexistente";
       return NextResponse.rewrite(inexistente, { status: 404 });
     }
-    const rotaAtiva = rotaDoModo(modoFestivo)!;
+    const rotaAtiva = rotaDoModo(modoReal)!;
     if (pathname === rotaAtiva || pathname.startsWith(`${rotaAtiva}/`)) {
       return NextResponse.next();
     }
