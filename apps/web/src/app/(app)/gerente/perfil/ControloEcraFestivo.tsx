@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OPCOES_ECRA_FESTIVO, nomeDoModo, type ModoFestivo } from "@/lib/ecra-festivo";
-import { alterarEcraFestivo } from "./actions";
+import { alterarEcraFestivo, obterEcraFestivoAtual } from "./actions";
 
 /**
  * Controlo do ecrã festivo do site — só aparece ao Gestor Máximo.
@@ -24,6 +24,35 @@ export default function ControloEcraFestivo({
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [quando, setQuando] = useState<string | null>(atualizadoEm);
+  // Verdadeiro enquanto o gestor tem uma escolha por guardar: nesse caso uma
+  // leitura do estado não lhe apaga o que acabou de clicar.
+  const sujo = useRef(false);
+
+  // O servidor pode mandar novos props depois de guardar (revalidatePath).
+  useEffect(() => {
+    if (sujo.current) return;
+    setModoAtual(modoInicial);
+    setEscolha(modoInicial);
+    setQuando(atualizadoEm);
+  }, [modoInicial, atualizadoEm]);
+
+  // Ao abrir, confirma na base qual é a opção ativa. Assim o cartão abre
+  // sempre com o que o gestor ativou por último, mesmo que o browser tivesse
+  // guardado a página em cache ou que o modo tenha mudado noutro separador.
+  useEffect(() => {
+    let cancelado = false;
+    obterEcraFestivoAtual()
+      .then((r) => {
+        if (cancelado || !r.ok || sujo.current) return;
+        setModoAtual(r.modo);
+        setEscolha(r.modo);
+        setQuando(r.atualizadoEm);
+      })
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   const alterado = escolha !== modoAtual;
 
@@ -37,7 +66,9 @@ export default function ControloEcraFestivo({
         setErro(r.erro);
         return;
       }
+      sujo.current = false;
       setModoAtual(r.modo);
+      setEscolha(r.modo);
       setQuando(new Date().toISOString());
       setSucesso(
         r.modo === "desativado"
@@ -104,6 +135,7 @@ export default function ControloEcraFestivo({
                   value={opcao.valor}
                   checked={selecionada}
                   onChange={() => {
+                    sujo.current = true;
                     setEscolha(opcao.valor);
                     setSucesso(null);
                     setErro(null);
@@ -164,6 +196,7 @@ export default function ControloEcraFestivo({
           <button
             type="button"
             onClick={() => {
+              sujo.current = false;
               setEscolha(modoAtual);
               setErro(null);
               setSucesso(null);

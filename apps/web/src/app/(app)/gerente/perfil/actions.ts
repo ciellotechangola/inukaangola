@@ -4,11 +4,29 @@ import { revalidatePath } from "next/cache";
 import { getProfile, getUser } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import type { ModoFestivo } from "@/lib/ecra-festivo";
-import { gravarEcraFestivo } from "@/lib/ecra-festivo-server";
+import { gravarEcraFestivo, lerEcraFestivo } from "@/lib/ecra-festivo-server";
 
 export type ResultadoEcraFestivo = { ok: true; modo: ModoFestivo } | { ok: false; erro: string };
 
+export type EstadoAtualEcra =
+  | { ok: true; modo: ModoFestivo; atualizadoEm: string | null }
+  | { ok: false; erro: string };
+
 const MODOS_VALIDOS: ModoFestivo[] = ["natal", "ano_novo", "desativado"];
+
+/**
+ * Devolve o modo que está ativo neste momento (o último que o Gestor Máximo
+ * gravou). A página do perfil chama isto ao abrir para o cartão mostrar sempre
+ * a opção realmente ativa, mesmo que o browser tivesse a página em cache.
+ */
+export async function obterEcraFestivoAtual(): Promise<EstadoAtualEcra> {
+  const perfil = await getProfile();
+  if (!ehGestorMaximo(perfil)) {
+    return { ok: false, erro: "Apenas o Gestor Máximo pode ver o ecrã festivo." };
+  }
+  const estado = await lerEcraFestivo();
+  return { ok: true, modo: estado.modo, atualizadoEm: estado.atualizadoEm };
+}
 
 /**
  * Altera o ecrã festivo do site (Natal / Ano Novo / Desativado).
