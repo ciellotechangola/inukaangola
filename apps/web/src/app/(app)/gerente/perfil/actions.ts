@@ -1,10 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getProfile } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import {
   COOKIE_ECRA_FESTIVO,
+  MODO_FESTIVO_PADRAO,
   rotaDoModo,
   type ModoFestivo,
 } from "@/lib/ecra-festivo";
@@ -15,7 +16,22 @@ export type ResultadoEcraFestivo =
   | { ok: false; erro: string };
 
 export type EstadoAtualEcra =
-  | { ok: true; modo: ModoFestivo; atualizadoEm: string | null }
+  | {
+      ok: true;
+      modo: ModoFestivo;
+      atualizadoEm: string | null;
+      atualizadoPorNome: string | null;
+    }
+  | { ok: false; erro: string };
+
+/** O que um visitante anónimo recebe agora no domínio público. */
+export type EstadoPublico =
+  | {
+      ok: true;
+      status: number;
+      modoPublico: "natal" | "ano_novo" | "site" | "desconhecido";
+      verificadoEm: string;
+    }
   | { ok: false; erro: string };
 
 const MODOS_VALIDOS: ModoFestivo[] = ["natal", "ano_novo", "desativado"];
@@ -30,8 +46,62 @@ export async function obterEcraFestivoAtual(): Promise<EstadoAtualEcra> {
   if (!ehGestorMaximo(perfil)) {
     return { ok: false, erro: "Apenas o Gestor Máximo pode ver o ecrã festivo." };
   }
-  const estado = await lerEcraFestivo();
-  return { ok: true, modo: estado.modo, atualizadoEm: estado.atualizadoEm };
+  const estado = await lerEcraFestivo(MODO_FESTIVO_PADRAO, true);
+  return {
+    ok: true,
+    modo: estado.modo,
+    atualizadoEm: estado.atualizadoEm,
+    atualizadoPorNome: estado.atualizadoPorNome,
+  };
+}
+
+/**
+ * Confirmação real do que o domínio público está a mostrar.
+ *
+ * Faz um pedido ao próprio site **sem cookies** (como um visitante anónimo) e
+ * lê o que responde: ecrã Feliz Natal, ecrã Feliz Ano Novo ou o site normal.
+ * Serve para o painel mostrar «aplicado publicamente» com base no que o
+ * servidor realmente entrega — não apenas no que ficou gravado na base.
+ */
+export async function verificarEstadoPublico(): Promise<EstadoPublico> {
+  const perfil = await getProfile();
+  if (!ehGestorMaximo(perfil)) {
+    return { ok: false, erro: "Apenas o Gestor Máximo pode verificar o estado público." };
+  }
+
+  try {
+    const cabecalhos = await headers();
+    const host = cabecalhos.get("x-forwarded-host") ?? cabecalhos.get("host");
+    if (!host) return { ok: false, erro: "Não foi possível determinar o endereço do site." };
+    const proto =
+      cabecalhos.get("x-forwarded-proto") ??
+      (/^(localhost|127\.)/.test(host) ? "http" : "https");
+
+    const resposta = await fetch(`${proto}://${host}/`, {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+      signal: AbortSignal.timeout(6000),
+    });
+    const corpo = await resposta.text().catch(() => "");
+
+    let modoPublico: "natal" | "ano_novo" | "site" | "desconhecido" = "desconhecido";
+    if (corpo.includes("natal-titulo")) modoPublico = "natal";
+    else if (corpo.includes("ano-titulo")) modoPublico = "ano_novo";
+    else if (corpo.includes("INUKA · Always with you") || corpo.includes('href="/catalogo"')) {
+      modoPublico = "site";
+    }
+
+    return {
+      ok: true,
+      status: resposta.status,
+      modoPublico,
+      verificadoEm: new Date().toISOString(),
+    };
+  } catch {
+    return { ok: false, erro: "Sem resposta do domínio público dentro do tempo limite." };
+  }
 }
 
 /**
@@ -65,7 +135,7 @@ export async function alterarEcraFestivo(modoEscolhido: string): Promise<Resulta
     // Cookie curto com o modo novo: o proxy dá-lhe prioridade sobre a cache
     // para o clique valer no próprio instante (o browser do gestor vai logo
     // para o ecrã escolhido e não pode apanhar uma instância ainda com o modo
-    // antigo). Expira sozinho; os outros visitantes leem a base em ≤ 2 s.
+    // antigo). Expira sozinho; os outros visitantes leem a base em ≤ 1 s.
     const jar = await cookies();
     jar.set(COOKIE_ECRA_FESTIVO, modo, {
       httpOnly: true,

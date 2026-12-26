@@ -162,8 +162,16 @@ export default async function proxy(request: NextRequest) {
   // O cookie `inuka_ecra_festivo` (escrito no momento em que o Gestor Máximo
   // clica numa opção do perfil) manda sobre a cache: assim a transição é
   // imediata no browser dele, mesmo que este pedido caia numa instância que
-  // ainda não leu a base. Para os restantes visitantes vale a base (≤ 2 s).
-  const modoCookie = modoDoCookie(request.cookies.get(COOKIE_ECRA_FESTIVO)?.value);
+  // ainda não leu a base. SÓ é aceite com sessão de Gestor Máximo validada no
+  // servidor — um visitante que escreva o cookie à mão não contorna o ecrã.
+  // Para os restantes visitantes vale sempre a base (≤ 1 s de cache).
+  let ehGestor: boolean | null = null;
+  const gestorMaximo = async () => {
+    if (ehGestor === null) ehGestor = await pedidoDoGestorMaximo(request);
+    return ehGestor;
+  };
+  const cookieModo = modoDoCookie(request.cookies.get(COOKIE_ECRA_FESTIVO)?.value);
+  const modoCookie = cookieModo && (await gestorMaximo()) ? cookieModo : null;
   const modoFestivo = modoCookie ?? (await lerModoFestivoProxy());
   if (modoFestivo !== "desativado" && !ehRotaFestiva(pathname)) {
     const ehLeitura = request.method === "GET" || request.method === "HEAD";
@@ -171,7 +179,7 @@ export default async function proxy(request: NextRequest) {
     // O login passa para o dono poder autenticar-se com o site fechado.
     const ehLogin = !ehApi && ehLeitura && pathname === "/login";
 
-    if (!ehLogin && !(await pedidoDoGestorMaximo(request))) {
+    if (!ehLogin && !(await gestorMaximo())) {
       if (ehApi || !ehLeitura) return respostaJsonDeManutencao(modoFestivo);
       return reescreverParaEcra(request, modoFestivo);
     }

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Playfair_Display } from "next/font/google";
 import { lerEcraFestivo } from "@/lib/ecra-festivo-server";
+import { getProfile } from "@/lib/auth";
+import { ehGestorMaximo } from "@/lib/permissoes";
 import "./ano-novo.css";
 
 export const dynamic = "force-dynamic";
@@ -107,6 +109,10 @@ function brilho(x: number, y: number, s: number) {
 export default async function AnoNovoPage() {
   const { modo } = await lerEcraFestivo();
   if (modo !== "ano_novo") notFound();
+
+  // Rodapé clicável só para o Gestor Máximo (pré-visualização do site
+  // normal); para o público é apenas texto, sem ligações nem opções.
+  const dono = ehGestorMaximo(await getProfile());
 
   return (
     <main className={`${display.variable} ano-pagina`}>
@@ -240,9 +246,13 @@ export default async function AnoNovoPage() {
         </section>
 
         <p className="ano-rodape">
-          <Link href="/" title="INUKA Angola — página inicial">
-            © 2027 INUKA Angola · Sempre com você
-          </Link>
+          {dono ? (
+            <Link href="/" title="Pré-visualizar o site normal (Gestor Máximo)">
+              © 2027 INUKA Angola · Sempre com você
+            </Link>
+          ) : (
+            <span>© 2027 INUKA Angola · Sempre com você</span>
+          )}
         </p>
       </div>
     </main>

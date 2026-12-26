@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Playfair_Display } from "next/font/google";
 import { lerEcraFestivo } from "@/lib/ecra-festivo-server";
+import { getProfile } from "@/lib/auth";
+import { ehGestorMaximo } from "@/lib/permissoes";
 import "./natal.css";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +69,11 @@ export default async function NatalPage() {
   // 404, como qualquer página que não faz parte do site.
   const { modo } = await lerEcraFestivo();
   if (modo !== "natal") notFound();
+
+  // O rodapé só é clicável para o Gestor Máximo — é a pré-visualização
+  // administrativa do site normal, sem alterar o estado público. Para todos
+  // os outros visitantes é apenas texto: o ecrã não tem ligações nem opções.
+  const dono = ehGestorMaximo(await getProfile());
 
   return (
     <main className={`${display.variable} natal-pagina`}>
@@ -288,9 +295,13 @@ export default async function NatalPage() {
         </section>
 
         <p className="natal-rodape">
-          <Link href="/" title="INUKA Angola — página inicial">
-            © 2026 INUKA Angola · Sempre com você
-          </Link>
+          {dono ? (
+            <Link href="/" title="Pré-visualizar o site normal (Gestor Máximo)">
+              © 2026 INUKA Angola · Sempre com você
+            </Link>
+          ) : (
+            <span>© 2026 INUKA Angola · Sempre com você</span>
+          )}
         </p>
       </div>
     </main>

@@ -27,6 +27,31 @@ export interface EstadoEcraFestivo {
   modo: ModoFestivo;
   atualizadoEm: string | null;
   atualizadoPor: string | null;
+  /** Nome de quem alterou por último (quando o perfil ainda existe). */
+  atualizadoPorNome: string | null;
+}
+
+/** Nome do perfil que gravou o modo; `null` se não existir ou a base falhar. */
+async function nomeDoAutor(
+  cfg: { url: string; chave: string },
+  id: string | null
+): Promise<string | null> {
+  if (!id) return null;
+  try {
+    const resposta = await fetch(
+      `${cfg.url}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=full_name`,
+      {
+        headers: { apikey: cfg.chave, Authorization: `Bearer ${cfg.chave}` },
+        cache: "no-store",
+      }
+    );
+    if (!resposta.ok) return null;
+    const linhas = (await resposta.json()) as { full_name?: string | null }[];
+    const nome = Array.isArray(linhas) ? linhas[0]?.full_name?.trim() : null;
+    return nome || null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -35,10 +60,11 @@ export interface EstadoEcraFestivo {
  * valor conhecido; as páginas usam o padrão).
  */
 export async function lerEcraFestivo(
-  falha: ModoFestivo = MODO_FESTIVO_PADRAO
+  falha: ModoFestivo = MODO_FESTIVO_PADRAO,
+  incluirAutor = false
 ): Promise<EstadoEcraFestivo> {
   const cfg = configuracao();
-  if (!cfg) return { modo: falha, atualizadoEm: null, atualizadoPor: null };
+  if (!cfg) return { modo: falha, atualizadoEm: null, atualizadoPor: null, atualizadoPorNome: null };
   try {
     const resposta = await fetch(
       `${cfg.url}/rest/v1/platform_settings?key=eq.${CHAVE_ECRA_FESTIVO}&select=value,updated_at,updated_by`,
@@ -47,33 +73,40 @@ export async function lerEcraFestivo(
         cache: "no-store",
       }
     );
-    if (!resposta.ok) return { modo: falha, atualizadoEm: null, atualizadoPor: null };
+    if (!resposta.ok) {
+      return { modo: falha, atualizadoEm: null, atualizadoPor: null, atualizadoPorNome: null };
+    }
     const linhas = (await resposta.json()) as {
       value?: unknown;
       updated_at?: string | null;
       updated_by?: string | null;
     }[];
     const linha = Array.isArray(linhas) ? linhas[0] : null;
-    if (!linha) return { modo: falha, atualizadoEm: null, atualizadoPor: null };
+    if (!linha) {
+      return { modo: falha, atualizadoEm: null, atualizadoPor: null, atualizadoPorNome: null };
+    }
+    const autor = linha.updated_by ?? null;
     return {
       modo: normalizarModoFestivo(linha.value),
       atualizadoEm: linha.updated_at ?? null,
-      atualizadoPor: linha.updated_by ?? null,
+      atualizadoPor: autor,
+      // Só o painel do gestor precisa do nome; o proxy e os ecrãs poupam a consulta.
+      atualizadoPorNome: incluirAutor ? await nomeDoAutor(cfg, autor) : null,
     };
   } catch {
-    return { modo: falha, atualizadoEm: null, atualizadoPor: null };
+    return { modo: falha, atualizadoEm: null, atualizadoPor: null, atualizadoPorNome: null };
   }
 }
 
 /* ── Cache curta para o proxy ───────────────────────────────────────────────
  * O proxy corre em cada pedido do site. Sem cache seriam duas idas à base por
- * pedido (sessão + ecrã festivo). Com 4 segundos, mudar o modo no perfil do
- * gestor aparece no site quase de imediato e o tráfego normal não paga a
- * consulta extra.
+ * pedido (sessão + ecrã festivo). Com 1 segundo, mudar o modo no perfil do
+ * gestor aparece em todos os visitantes quase de imediato e o tráfego normal
+ * não paga a consulta extra em cada pedido.
  */
 let cache: { modo: ModoFestivo; em: number } | null = null;
 let ultimoConhecido: ModoFestivo | null = null;
-const VALIDADE_MS = 2000;
+const VALIDADE_MS = 1000;
 
 export async function lerModoFestivoProxy(): Promise<ModoFestivo> {
   const agora = Date.now();
