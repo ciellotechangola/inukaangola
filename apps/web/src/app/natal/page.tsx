@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Playfair_Display } from "next/font/google";
-import { MANUTENCAO_NATAL_ATIVA } from "@/lib/manutencao-natal";
+import { lerEcraFestivo } from "@/lib/ecra-festivo-server";
 import "./natal.css";
+
+export const dynamic = "force-dynamic";
 
 /**
  * Ecrã de Natal / manutenção temporária.
@@ -10,10 +13,11 @@ import "./natal.css";
  * Não tem ligações, botões, formulários nem pedidos à base de dados: quem
  * abre o site vê só esta página. O bloqueio de todas as rotas (páginas,
  * áreas privadas, APIs, ações de servidor) é feito no proxy
- * (`src/proxy.ts`) enquanto `MANUTENCAO_NATAL.ativa` for `true`.
+ * (`src/proxy.ts`) enquanto o modo escolhido pelo Gestor Máximo for `natal`.
  *
- * Quando a manutenção for levantada em `src/lib/manutencao-natal.ts`, esta
- * rota deixa de existir (404) — o ecrã desaparece por completo.
+ * O modo é escolhido pelo Gestor Máximo em `/gerente/perfil` (guardado em
+ * `platform_settings`, chave `ecra_festivo`). Fora do modo `natal` esta rota
+ * deixa de existir (404).
  */
 export const metadata: Metadata = {
   title: "Feliz Natal · INUKA Angola",
@@ -58,10 +62,11 @@ function brilho(x: number, y: number, s: number) {
   return `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`;
 }
 
-export default function NatalPage() {
-  // Fora do período de manutenção a rota não existe: 404, como qualquer página
-  // que não faz parte do site.
-  if (!MANUTENCAO_NATAL_ATIVA) notFound();
+export default async function NatalPage() {
+  // Só existe enquanto o ecrã de Natal for o escolhido; nos outros modos é
+  // 404, como qualquer página que não faz parte do site.
+  const { modo } = await lerEcraFestivo();
+  if (modo !== "natal") notFound();
 
   return (
     <main className={`${display.variable} natal-pagina`}>
@@ -282,7 +287,11 @@ export default function NatalPage() {
           </p>
         </section>
 
-        <p className="natal-rodape">© 2026 INUKA Angola · Sempre com você</p>
+        <p className="natal-rodape">
+          <Link href="/" title="INUKA Angola — página inicial">
+            © 2026 INUKA Angola · Sempre com você
+          </Link>
+        </p>
       </div>
     </main>
   );

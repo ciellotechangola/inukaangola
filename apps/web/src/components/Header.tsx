@@ -164,6 +164,9 @@ export default function Header() {
                 { href: "/gerente/pagamentos", label: "Pagamentos", secundario: true },
               ]
             : []),
+          // O perfil do gestor: dados dele e, para o Gestor Máximo, o controlo
+          // do ecrã de Natal / Ano Novo do site.
+          { href: "/gerente/perfil", label: "Perfil", secundario: true },
         ]
       : []),
     ...(profile?.role === "seller"

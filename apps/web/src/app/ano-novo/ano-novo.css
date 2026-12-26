@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Ecrã de Ano Novo 2027 / manutenção temporária — INUKA Angola
+   Página autónoma (sem Header, sem Footer, sem ligações para dentro do site):
+   só arte e a mensagem. O bloqueio do site é feito no proxy (src/proxy.ts).
+   ========================================================================== */
+
+.ano-pagina {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(1rem, 3.5vh, 2.75rem) 1.25rem calc(clamp(1rem, 2.5vh, 1.5rem) + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 85% at 50% -12%, #1c2c66 0%, #0f1a42 34%, #080d24 62%, #03050f 100%);
+  color: #f5f5f5;
+}
+
+/* ── Céu: brilho quente de festa + luzes azuis ───────────────────────────── */
+.ano-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 34% at 50% 32%, rgba(245, 201, 90, 0.2), transparent 70%),
+    radial-gradient(30% 26% at 8% 8%, rgba(224, 58, 78, 0.16), transparent 70%),
+    radial-gradient(32% 28% at 92% 10%, rgba(120, 160, 255, 0.18), transparent 70%),
+    radial-gradient(52% 36% at 50% 110%, rgba(245, 201, 90, 0.14), transparent 72%);
+  animation: ano-respirar 9s ease-in-out infinite alternate;
+}
+
+/* ── Estrelas: duas camadas em CSS puro (nenhuma imagem, nenhum script) ──── */
+.ano-estrelas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ano-camada {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-position: 0 0;
+  animation: ano-piscar ease-in-out infinite alternate;
+}
+
+.ano-camada:nth-child(1) {
+  opacity: 0.75;
+  background-size: 170px 170px;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 30px, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 92px 78px, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 140px 18px, rgba(255, 246, 213, 0.9) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 56px 136px, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 118px 154px, rgba(190, 214, 255, 0.85) 50%, transparent 100%);
+  animation-duration: 4.2s;
+}
+
+.ano-camada:nth-child(2) {
+  opacity: 0.55;
+  background-size: 260px 260px;
+  background-image:
+    radial-gradient(2px 2px at 36px 46px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 138px 116px, rgba(255, 243, 196, 0.8) 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 220px 28px, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 84px 204px, rgba(190, 214, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 182px 232px, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+  animation-duration: 6.4s;
+  animation-delay: -2.3s;
+}
+
+/* ── Fogos-de-artifício suspensos nos cantos ─────────────────────────────── */
+.ano-enfeite {
+  position: absolute;
+  top: clamp(0.5rem, 3vh, 2.5rem);
+  z-index: 0;
+  width: clamp(64px, 10vw, 112px);
+  height: auto;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ano-enfeite-esq {
+  left: clamp(6px, 5vw, 72px);
+}
+
+.ano-enfeite-dir {
+  right: clamp(6px, 5vw, 72px);
+}
+
+/* ── Conteúdo central ────────────────────────────────────────────────────── */
+.ano-conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 44rem;
+  text-align: center;
+}
+
+.ano-marca {
+  width: auto;
+  height: clamp(26px, 5.2vw, 38px);
+  filter: drop-shadow(0 2px 14px rgba(212, 160, 23, 0.4));
+}
+
+.ano-arte {
+  width: clamp(160px, min(48vw, 25vh), 250px);
+  margin-top: clamp(0.4rem, 1.6vh, 1rem);
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.5));
+}
+
+.ano-arte svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ano-epoca {
+  margin-top: clamp(0.5rem, 1.5vh, 1rem);
+  padding-left: 0.36em;
+  font-size: clamp(0.66rem, 2vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: #f5c95a;
+}
+
+.ano-titulo {
+  margin: 0.12em 0 0;
+  padding: 0 0.08em 0.14em;
+  font-family: var(--fonte-ano), Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(2.55rem, min(10.5vw, 8.6vh), 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  background: linear-gradient(
+    100deg,
+    #b8860b 0%,
+    #ffe9a8 20%,
+    #f5c95a 38%,
+    #fff8dc 50%,
+    #f5c95a 62%,
+    #ffe9a8 80%,
+    #b8860b 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(212, 160, 23, 0.35));
+  animation: ano-brilhar 7s linear infinite;
+}
+
+.ano-titulo em {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.ano-desejo {
+  max-width: 30rem;
+  margin-top: clamp(0.7rem, 2vh, 1rem);
+  color: #e6e8f5;
+  font-size: clamp(0.92rem, 2.4vw, 1.05rem);
+  line-height: 1.65;
+}
+
+.ano-separador {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(18rem, 72%);
+  margin: clamp(0.8rem, 2vh, 1.3rem) 0;
+  color: #f5c95a;
+}
+
+.ano-separador span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 201, 90, 0.7), transparent);
+}
+
+.ano-separador svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 0 8px rgba(245, 201, 90, 0.7));
+}
+
+/* ── Cartão «Estamos em manutenção» ──────────────────────────────────────── */
+.ano-aviso {
+  position: relative;
+  width: min(34rem, 100%);
+  padding: clamp(1rem, 2.6vh, 1.5rem) clamp(1.1rem, 4vw, 2rem);
+  border: 1px solid rgba(245, 201, 90, 0.3);
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ano-aviso::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 18%;
+  left: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe9a8, transparent);
+}
+
+.ano-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.95rem 0.42rem 0.8rem;
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  border-radius: 999px;
+  background: rgba(212, 160, 23, 0.12);
+  color: #ffd76a;
+  font-size: clamp(0.66rem, 2vw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ano-pulso {
+  position: relative;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ffd76a;
+  box-shadow: 0 0 12px rgba(255, 215, 106, 0.9);
+}
+
+.ano-pulso::after {
+  content: "";
+  position: absolute;
+  inset: -0.28rem;
+  border: 1px solid rgba(255, 215, 106, 0.75);
+  border-radius: 50%;
+  animation: ano-ondear 2s ease-out infinite;
+}
+
+.ano-aviso-texto {
+  margin-top: 0.85rem;
+  color: #f5f2e6;
+  font-size: clamp(0.95rem, 2.5vw, 1.06rem);
+  line-height: 1.6;
+}
+
+.ano-aviso-nota {
+  margin-top: 0.5rem;
+  color: #b3b6c4;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.ano-rodape {
+  margin-top: clamp(0.9rem, 2.4vh, 1.6rem);
+  color: #8a8fa3;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.ano-rodape a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ano-rodape a:hover,
+.ano-rodape a:focus-visible {
+  color: #f5c95a;
+  border-bottom-color: rgba(245, 201, 90, 0.55);
+  outline: none;
+}
+
+/* ── Animações ───────────────────────────────────────────────────────────── */
+@keyframes ano-respirar {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ano-piscar {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes ano-brilhar {
+  to {
+    background-position: 220% center;
+  }
+}
+
+@keyframes ano-ondear {
+  from {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes ano-explodir {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  32% {
+    transform: scale(1);
+  }
+  62% {
+    opacity: 0.9;
+    transform: scale(0.94);
+  }
+  86% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
+@keyframes ano-cintilar {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.55);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes ano-pulsar-halo {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ano-fogo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: ano-explodir;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+.ano-cintilar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ano-cintilar 2.8s ease-in-out infinite;
+}
+
+.ano-halo {
+  animation: ano-pulsar-halo 3.6s ease-in-out infinite;
+}
+
+/* Acessibilidade: quem pediu menos movimento vê o mesmo ecrã, quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .ano-pagina *,
+  .ano-pagina *::before,
+  .ano-pagina *::after {
+    animation: none !important;
+  }
+}

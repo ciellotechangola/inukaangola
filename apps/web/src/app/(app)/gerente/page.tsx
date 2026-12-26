@@ -148,10 +148,12 @@ export default async function ManagerDashboardPage() {
           <Action href="/gerente/perfis" title="Perfis e permissões" />
           {ehGestorMaximo(profile) && (
             <>
+              <Action href="/gerente/perfil#ecra-festivo" title="Ecrã de Natal / Ano Novo" />
               <Action href="/gerente/gestores" title="Gestão de Gestores" />
               <Action href="/gerente/pagamentos" title="Gestão de métodos de pagamento" />
             </>
           )}
+          <Action href="/gerente/perfil" title="Perfil do gestor" />
           <Action href="/gerente/provincias" title="Províncias e delegações" />
           <Action href="/gerente/categorias" title="Categorias" />
           {/* A central junta encomendas, mensagens e as duas candidaturas:/n              é por aqui que se atende, não por quatro ecrãs diferentes. */}

@@ -1,0 +1,41 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getProfile, getUser } from "@/lib/auth";
+import { ehGestorMaximo } from "@/lib/permissoes";
+import type { ModoFestivo } from "@/lib/ecra-festivo";
+import { gravarEcraFestivo } from "@/lib/ecra-festivo-server";
+
+export type ResultadoEcraFestivo = { ok: true; modo: ModoFestivo } | { ok: false; erro: string };
+
+const MODOS_VALIDOS: ModoFestivo[] = ["natal", "ano_novo", "desativado"];
+
+/**
+ * Altera o ecrã festivo do site (Natal / Ano Novo / Desativado).
+ *
+ * Só o Gestor Máximo (dono, +244 930 800 698) pode. A verificação é feita aqui
+ * pelo perfil real da sessão — não por nada que o browser envie — e o proxy
+ * também só deixa passar o dono enquanto o ecrã está ativo.
+ */
+export async function alterarEcraFestivo(modoEscolhido: string): Promise<ResultadoEcraFestivo> {
+  const perfil = await getProfile();
+  if (!ehGestorMaximo(perfil)) {
+    return { ok: false, erro: "Apenas o Gestor Máximo pode alterar o ecrã festivo." };
+  }
+
+  if (!MODOS_VALIDOS.includes(modoEscolhido as ModoFestivo)) {
+    return { ok: false, erro: "Opção inválida. Escolha Natal, Ano Novo ou Desativado." };
+  }
+  const modo = modoEscolhido as ModoFestivo;
+
+  const user = await getUser();
+  if (!user) return { ok: false, erro: "Sessão expirada. Volte a iniciar sessão." };
+
+  try {
+    await gravarEcraFestivo(modo, user.id);
+    revalidatePath("/gerente/perfil");
+    return { ok: true, modo };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : "Não foi possível guardar." };
+  }
+}

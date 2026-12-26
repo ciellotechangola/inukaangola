@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { MANUTENCAO_NATAL, MANUTENCAO_NATAL_ATIVA } from "./lib/manutencao-natal";
+import { ehRotaFestiva, rotaDoModo, type ModoFestivo } from "./lib/ecra-festivo";
+import { lerModoFestivoProxy } from "./lib/ecra-festivo-server";
+import { ehGestorMaximo } from "./lib/permissoes";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -60,49 +62,46 @@ function exigirConfiguracao() {
 }
 
 /**
- * Ecrã de Natal / manutenção temporária (`src/lib/manutencao-natal.ts`).
+ * Ecrã festivo (Natal 2026 / Ano Novo 2027) — `src/lib/ecra-festivo.ts`.
  *
- * Enquanto a manutenção estiver activa, TUDO passa por aqui antes de qualquer
- * verificação de sessão: nenhuma página abre, nenhuma API responde, nenhuma
- * escrita (formulário, ação de servidor, checkout) é executada — para
- * visitantes, clientes, colaboradores, gestores e dono, sem exceção.
+ * O modo vive em `platform_settings` (chave `ecra_festivo`) e é escolhido pelo
+ * Gestor Máximo no perfil dele (`/gerente/perfil`):
+ *   `natal` · `ano_novo` → o site fica fechado e mostra o ecrã escolhido;
+ *   `desativado`         → o site fica aberto, com todas as funcionalidades.
  *
- *  - Páginas: reescrita interna para `/natal` (o URL não muda) com estado
- *    HTTP 503 e `Retry-After`, para motores de busca e monitorização saberem
- *    que é temporário. O HTML nunca é guardado em cache.
- *  - APIs e pedidos de escrita: 503 em JSON, sem tocar na base de dados.
- *  - Recursos estáticos (logo, fontes, imagens) seguem pelo matcher do
- *    proxy e continuam a carregar, senão o próprio ecrã ficava sem arte.
+ * Enquanto há ecrã:
+ *  - visitantes, clientes, colaboradores e gestores provinciais não passam:
+ *    qualquer página é reescrita para o ecrã (o URL não muda) com HTTP 503,
+ *    `Retry-After` e sem cache; APIs e escritas levam 503 em JSON.
+ *  - o **Gestor Máximo** (dono, +244 930 800 698) passa: é ele que abre o
+ *    site, entra no perfil e desliga o ecrã. Também passa `/login`, para se
+ *    autenticar enquanto o site está fechado.
+ *  - os ecrãs (`/natal`, `/ano-novo`) e os estáticos (logo, fontes) passam.
  */
-function respostaDeManutencao(request: NextRequest): NextResponse {
-  const { pathname } = request.nextUrl;
+function mensagemDoModo(modo: ModoFestivo): string {
+  const festa = modo === "ano_novo" ? "Feliz Ano Novo 2027!" : "Feliz Natal!";
+  return `A plataforma INUKA Angola está em manutenção. Voltamos em breve. ${festa}`;
+}
 
-  // O próprio ecrã de Natal passa (e é a única coisa que passa).
-  if (pathname === MANUTENCAO_NATAL.rota || pathname.startsWith(`${MANUTENCAO_NATAL.rota}/`)) {
-    return NextResponse.next();
-  }
-
-  // APIs, formulários e ações de servidor: recusa imediata, sem sessão nem base.
-  if (pathname.startsWith("/api/") || (request.method !== "GET" && request.method !== "HEAD")) {
-    return NextResponse.json(
-      {
-        erro: "manutencao",
-        mensagem: "A plataforma INUKA Angola está em manutenção. Voltamos em breve. Feliz Natal!",
+function respostaJsonDeManutencao(modo: ModoFestivo): NextResponse {
+  return NextResponse.json(
+    { erro: "manutencao", mensagem: mensagemDoModo(modo) },
+    {
+      status: 503,
+      headers: {
+        "Retry-After": "3600",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
       },
-      {
-        status: 503,
-        headers: {
-          "Retry-After": "3600",
-          "Cache-Control": "no-store",
-          "X-Robots-Tag": "noindex, nofollow",
-        },
-      }
-    );
-  }
+    }
+  );
+}
 
-  // Qualquer página (pública ou privada): mostra o ecrã de Natal no mesmo URL.
+function reescreverParaEcra(request: NextRequest, modo: ModoFestivo): NextResponse {
+  const rota = rotaDoModo(modo);
+  if (!rota) return NextResponse.next({ request });
   const url = request.nextUrl.clone();
-  url.pathname = MANUTENCAO_NATAL.rota;
+  url.pathname = rota;
   return NextResponse.rewrite(url, {
     status: 503,
     headers: {
@@ -113,12 +112,76 @@ function respostaDeManutencao(request: NextRequest): NextResponse {
   });
 }
 
+/**
+ * O pedido traz sessão do Gestor Máximo?
+ *
+ * Cliente Supabase só de leitura (não renova cookies nem escreve resposta):
+ * serve apenas para saber quem é. Qualquer falha conta como «não é o dono» —
+ * na dúvida, a porta fica fechada.
+ */
+async function pedidoDoGestorMaximo(request: NextRequest): Promise<boolean> {
+  if (!URL_SUPABASE || !CHAVE_SUPABASE) return false;
+  try {
+    const supabase = createServerClient(URL_SUPABASE, CHAVE_SUPABASE, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll() {
+          // Leitura apenas.
+        },
+      },
+    });
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return false;
+    const { data: perfil } = await supabase
+      .from("profiles")
+      .select("role, phone")
+      .eq("id", user.id)
+      .single();
+    const p = perfil as { role?: string; phone?: string | null } | null;
+    return p?.role === "manager" && ehGestorMaximo({ role: "manager", phone: p.phone ?? null });
+  } catch {
+    return false;
+  }
+}
+
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Manutenção de Natal: porta fechada antes de qualquer outra coisa.
-  if (MANUTENCAO_NATAL_ATIVA) {
-    return respostaDeManutencao(request);
+  // Ecrã festivo: porta fechada antes de qualquer outra coisa.
+  const modoFestivo = await lerModoFestivoProxy();
+  if (modoFestivo !== "desativado" && !ehRotaFestiva(pathname)) {
+    const ehLeitura = request.method === "GET" || request.method === "HEAD";
+    const ehApi = pathname.startsWith("/api/");
+    // O login passa para o dono poder autenticar-se com o site fechado.
+    const ehLogin = !ehApi && ehLeitura && pathname === "/login";
+
+    if (!ehLogin && !(await pedidoDoGestorMaximo(request))) {
+      if (ehApi || !ehLeitura) return respostaJsonDeManutencao(modoFestivo);
+      return reescreverParaEcra(request, modoFestivo);
+    }
+  }
+
+  // Os ecrãs festivos são públicos e não pedem sessão.
+  if (ehRotaFestiva(pathname)) {
+    // Com o ecrã desligado as rotas deixam de existir: 404.
+    if (modoFestivo === "desativado") {
+      const inexistente = request.nextUrl.clone();
+      inexistente.pathname = "/ecra-inexistente";
+      return NextResponse.rewrite(inexistente, { status: 404 });
+    }
+    const rotaAtiva = rotaDoModo(modoFestivo)!;
+    if (pathname === rotaAtiva || pathname.startsWith(`${rotaAtiva}/`)) {
+      return NextResponse.next();
+    }
+    // Pediu o outro ecrã: mostra o que está ativo (o site está fechado de
+    // qualquer forma, e o URL /natal ou /ano-novo não abre nada diferente).
+    const ativo = request.nextUrl.clone();
+    ativo.pathname = rotaAtiva;
+    return NextResponse.rewrite(ativo);
   }
 
   // As rotas de API fazem a sua própria validação de autenticação.
