@@ -70,9 +70,9 @@ export default async function NatalPage() {
   const { modo } = await lerEcraFestivo();
   if (modo !== "natal") notFound();
 
-  // O rodapé só é clicável para o Gestor Máximo — é a pré-visualização
-  // administrativa do site normal, sem alterar o estado público. Para todos
-  // os outros visitantes é apenas texto: o ecrã não tem ligações nem opções.
+  // O rodapé abre o site normal: para o Gestor Máximo (sessão válida) vai
+  // direito à página inicial, que ele já vê; para os restantes vai ao login
+  // do site normal — depois de entrar como Gestor Máximo segue para «/».
   const dono = ehGestorMaximo(await getProfile());
 
   return (
@@ -295,13 +295,16 @@ export default async function NatalPage() {
         </section>
 
         <p className="natal-rodape">
-          {dono ? (
-            <Link href="/" title="Pré-visualizar o site normal (Gestor Máximo)">
-              © 2026 INUKA Angola · Sempre com você
-            </Link>
-          ) : (
-            <span>© 2026 INUKA Angola · Sempre com você</span>
-          )}
+          <Link
+            href={dono ? "/" : "/login?redirect=/"}
+            title={
+              dono
+                ? "Pré-visualizar o site normal (Gestor Máximo)"
+                : "Abrir o site INUKA Angola — iniciar sessão"
+            }
+          >
+            © 2026 INUKA Angola · Sempre com você
+          </Link>
         </p>
       </div>
     </main>

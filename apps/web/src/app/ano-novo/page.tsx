@@ -110,8 +110,9 @@ export default async function AnoNovoPage() {
   const { modo } = await lerEcraFestivo();
   if (modo !== "ano_novo") notFound();
 
-  // Rodapé clicável só para o Gestor Máximo (pré-visualização do site
-  // normal); para o público é apenas texto, sem ligações nem opções.
+  // O rodapé abre o site normal: para o Gestor Máximo (sessão válida) vai
+  // direito à página inicial, que ele já vê; para os restantes vai ao login
+  // do site normal — depois de entrar como Gestor Máximo segue para «/».
   const dono = ehGestorMaximo(await getProfile());
 
   return (
@@ -246,13 +247,16 @@ export default async function AnoNovoPage() {
         </section>
 
         <p className="ano-rodape">
-          {dono ? (
-            <Link href="/" title="Pré-visualizar o site normal (Gestor Máximo)">
-              © 2027 INUKA Angola · Sempre com você
-            </Link>
-          ) : (
-            <span>© 2027 INUKA Angola · Sempre com você</span>
-          )}
+          <Link
+            href={dono ? "/" : "/login?redirect=/"}
+            title={
+              dono
+                ? "Pré-visualizar o site normal (Gestor Máximo)"
+                : "Abrir o site INUKA Angola — iniciar sessão"
+            }
+          >
+            © 2027 INUKA Angola · Sempre com você
+          </Link>
         </p>
       </div>
     </main>
