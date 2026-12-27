@@ -76,6 +76,8 @@
 --    PARTE 55  MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
 --    PARTE 56  LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
 --    PARTE 57  LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
+--    PARTE 58  POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
+--    PARTE 59  ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -83,7 +85,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 57 — ESQUEMA
+-- ##  PARTE 1 de 59 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -904,7 +906,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 57 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 59 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1711,7 +1713,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 57 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 59 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3150,7 +3152,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 57 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 59 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3959,7 +3961,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 57 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 59 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5910,7 +5912,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 57 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 59 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7325,7 +7327,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 57 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 59 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8408,7 +8410,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 57 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 59 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -9048,7 +9050,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 57 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 59 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9419,7 +9421,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 57 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 59 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9725,7 +9727,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 57 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 59 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10060,7 +10062,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 57 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 59 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10112,7 +10114,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 57 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 59 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11169,7 +11171,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 57 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 59 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11450,7 +11452,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 57 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 59 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12886,7 +12888,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 57 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 59 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13131,7 +13133,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 57 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 59 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13558,7 +13560,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 57 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 59 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13962,7 +13964,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 57 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 59 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14276,7 +14278,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 57 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 59 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14662,7 +14664,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 57 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 59 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15845,7 +15847,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 57 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 59 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -16058,7 +16060,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 57 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 59 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16600,7 +16602,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 57 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 59 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17630,7 +17632,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 57 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 59 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18758,7 +18760,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 57 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 59 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19596,7 +19598,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 57 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 59 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19703,7 +19705,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 57 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 59 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19796,7 +19798,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 57 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 59 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20186,7 +20188,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 57 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 59 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20432,7 +20434,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 57 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 59 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21034,7 +21036,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 57 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 59 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21554,7 +21556,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 57 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 59 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -22032,7 +22034,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 57 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 59 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22686,7 +22688,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 57 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 59 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23282,7 +23284,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 57 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 59 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23790,7 +23792,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 57 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 59 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23881,7 +23883,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 57 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 59 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24838,7 +24840,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 57 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 59 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25181,7 +25183,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 57 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 59 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25474,7 +25476,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 41 de 57 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ##  PARTE 41 de 59 — PREÇO EDITÁVEL POR QUEM VENDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -25734,7 +25736,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 42 de 57 — VALIDAÇÃO DA VENDA PELA GESTÃO
+-- ##  PARTE 42 de 59 — VALIDAÇÃO DA VENDA PELA GESTÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -29006,7 +29008,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 43 de 57 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
+-- ##  PARTE 43 de 59 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -30708,7 +30710,7 @@ GRANT EXECUTE ON FUNCTION public.definir_taxa_venda(uuid, numeric, text)  TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 44 de 57 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- ##  PARTE 44 de 59 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -32815,7 +32817,7 @@ GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 45 de 57 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
+-- ##  PARTE 45 de 59 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -32920,7 +32922,7 @@ COMMENT ON FUNCTION public.diagnostico_rls() IS
 
 
 -- ###########################################################################
--- ##  PARTE 46 de 57 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
+-- ##  PARTE 46 de 59 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -33782,7 +33784,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 47 de 57 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
+-- ##  PARTE 47 de 59 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -35049,7 +35051,7 @@ GRANT EXECUTE ON FUNCTION public.historico_gestor_provincial(uuid) TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 48 de 57 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
+-- ##  PARTE 48 de 59 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -35839,7 +35841,7 @@ CREATE POLICY order_status_history_insert ON public.order_status_history
 
 
 -- ###########################################################################
--- ##  PARTE 49 de 57 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
+-- ##  PARTE 49 de 59 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -36981,7 +36983,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_total_encomenda(uuid) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 50 de 57 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
+-- ##  PARTE 50 de 59 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -37392,7 +37394,7 @@ GRANT EXECUTE ON FUNCTION public.autorizar_pagamento_combinado(
 
 
 -- ###########################################################################
--- ##  PARTE 51 de 57 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
+-- ##  PARTE 51 de 59 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -37612,7 +37614,7 @@ CREATE INDEX IF NOT EXISTS idx_reseller_applications_status_created
 
 
 -- ###########################################################################
--- ##  PARTE 52 de 57 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
+-- ##  PARTE 52 de 59 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38042,7 +38044,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 53 de 57 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
+-- ##  PARTE 53 de 59 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -38501,7 +38503,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 54 de 57 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
+-- ##  PARTE 54 de 59 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38856,7 +38858,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 55 de 57 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
+-- ##  PARTE 55 de 59 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
 -- ###########################################################################
 
 -- =============================================================================
@@ -39487,7 +39489,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 56 de 57 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
+-- ##  PARTE 56 de 59 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -41005,7 +41007,7 @@ GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 57 de 57 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
+-- ##  PARTE 57 de 59 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -41986,3 +41988,602 @@ GRANT EXECUTE ON FUNCTION public.place_order(
 GRANT EXECUTE ON FUNCTION public.update_order_status(
   uuid, public.order_status, text, text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
+
+
+-- ###########################################################################
+-- ##  PARTE 58 de 59 — POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
+-- ###########################################################################
+
+-- =============================================================================
+-- 0058 — POLÍTICAS DE STORAGE REPOSTAS (fotografias de produto, avatares, etc.)
+-- =============================================================================
+-- PROBLEMA
+-- A 0002_rls.sql tem os `DROP POLICY` de `storage.objects` FORA do bloco DO e os
+-- `CREATE POLICY` DENTRO. O gerador do REPARAR_RLS.sql extrai apenas instruções
+-- de topo: apanhava os DROP e não apanhava os CREATE. Quem correu
+-- `supabase/REPARAR_RLS.sql` ficou sem políticas de escrita nos buckets
+-- `product-images`, `avatars`, `post-attachments` e `message-attachments`.
+-- Sintoma na aplicação: ao acrescentar uma fotografia a um produto (Gerente →
+-- Produtos e stock → Fotos) aparecia
+--   «new row violates row-level security policy»
+-- porque a escrita em `storage.objects` passou a ser recusada a todos.
+--
+-- O QUE ESTA MIGRAÇÃO FAZ
+-- Recria, no topo (fora de blocos DO), as políticas dos quatro buckets — iguais
+-- às da 0002 — para que fiquem registadas e o REPARAR_RLS.sql as volte a incluir.
+-- Não apaga dados nem altera ficheiros já guardados. É idempotente.
+-- =============================================================================
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES
+  ('product-images',      'product-images',      true),
+  ('avatars',             'avatars',             true),
+  ('post-attachments',    'post-attachments',    true),
+  ('message-attachments', 'message-attachments', false)
+ON CONFLICT (id) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Fotografias de produto: leitura pública, escrita da gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_product_images_read" ON storage.objects;
+CREATE POLICY "inuka_product_images_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "inuka_product_images_write" ON storage.objects;
+CREATE POLICY "inuka_product_images_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (bucket_id = 'product-images' AND public.is_manager())
+  WITH CHECK (bucket_id = 'product-images' AND public.is_manager());
+
+-- -----------------------------------------------------------------------------
+-- Avatares: leitura pública, escrita na própria pasta ou pela gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_avatars_read" ON storage.objects;
+CREATE POLICY "inuka_avatars_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'avatars');
+
+DROP POLICY IF EXISTS "inuka_avatars_write" ON storage.objects;
+CREATE POLICY "inuka_avatars_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (
+    bucket_id = 'avatars'
+    AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_manager())
+  )
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_manager())
+  );
+
+-- -----------------------------------------------------------------------------
+-- Anexos de publicações: leitura pública, escrita da gestão
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_post_attachments_read" ON storage.objects;
+CREATE POLICY "inuka_post_attachments_read" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'post-attachments');
+
+DROP POLICY IF EXISTS "inuka_post_attachments_write" ON storage.objects;
+CREATE POLICY "inuka_post_attachments_write" ON storage.objects
+  FOR ALL TO authenticated
+  USING (bucket_id = 'post-attachments' AND public.is_manager())
+  WITH CHECK (bucket_id = 'post-attachments' AND public.is_manager());
+
+-- -----------------------------------------------------------------------------
+-- Anexos de conversa: só membros da conversa indicada na pasta
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS "inuka_msg_attachments_read" ON storage.objects;
+CREATE POLICY "inuka_msg_attachments_read" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (
+    bucket_id = 'message-attachments'
+    AND (
+      public.is_manager()
+      OR public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+    )
+  );
+
+DROP POLICY IF EXISTS "inuka_msg_attachments_write" ON storage.objects;
+CREATE POLICY "inuka_msg_attachments_write" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'message-attachments'
+    AND public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+  );
+
+
+-- ###########################################################################
+-- ##  PARTE 59 de 59 — ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
+-- ###########################################################################
+
+-- =============================================================================
+-- 0059 — ESTATÍSTICAS E VISITAS DO SITE (analytics interno, sem dados pessoais)
+-- =============================================================================
+-- O QUE ESTA MIGRAÇÃO FAZ
+-- 1. Cria `public.site_visits`: uma linha por visualização efectiva de página
+--    (site normal, ecrã Feliz Natal ou ecrã Feliz Ano Novo 2027). Guarda só
+--    identificadores anónimos (UUID aleatórios do visitante e da sessão), o
+--    caminho, a origem, o dispositivo, o navegador e a localização aproximada
+--    que o alojamento (Vercel) indica por cabeçalho. NUNCA guarda IP, e-mail,
+--    telefone nem qualquer dado pessoal.
+-- 2. Fecha a tabela: RLS ligada e SEM políticas — `anon` e `authenticated` não
+--    lêem nem escrevem nada. Só a chave de serviço (usada pelo servidor Next)
+--    chega aos dados, através das funções abaixo.
+-- 3. Cria as funções (SECURITY DEFINER, executáveis só por `service_role`):
+--      · registar_visita_site(...)  — regista uma visita, ignorando repetições
+--        da mesma sessão no mesmo caminho em menos de 5 s (recarregamentos e
+--        eventos duplicados);
+--      · estatisticas_visitas(inicio, fim) — devolve um JSON com todos os
+--        indicadores reais do período (totais, por dia, por ecrã, por
+--        dispositivo, navegador, país, localização, origem, páginas e
+--        actividade recente anonimizada);
+--      · visitas_site_exportar(inicio, fim, limite) — linhas para o CSV;
+--      · limpar_visitas_antigas(dias) — retenção (por omissão 730 dias).
+-- 4. O dia estatístico é o dia de Luanda (UTC+1, sem horário de verão):
+--    `((criado_em AT TIME ZONE 'UTC') + interval '1 hour')`.
+--
+-- É idempotente: pode ser corrida mais de uma vez sem estragar nada.
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS public.site_visits (
+  id            bigserial PRIMARY KEY,
+  criado_em     timestamptz NOT NULL DEFAULT now(),
+  visitante_id  uuid        NOT NULL,
+  sessao_id     uuid        NOT NULL,
+  caminho       text        NOT NULL,
+  ecra          text        NOT NULL DEFAULT 'site',
+  referenciador text,
+  origem        text        NOT NULL DEFAULT 'Direto',
+  dispositivo   text        NOT NULL DEFAULT 'Computador',
+  navegador     text        NOT NULL DEFAULT 'Outro',
+  pais          text,
+  regiao        text,
+  cidade        text,
+  CONSTRAINT site_visits_caminho_check CHECK (left(caminho, 1) = '/'),
+  CONSTRAINT site_visits_ecra_check CHECK (ecra IN ('site', 'natal', 'ano_novo'))
+);
+
+CREATE INDEX IF NOT EXISTS site_visits_criado_em_idx
+  ON public.site_visits (criado_em DESC);
+
+-- Pesquisa do anti-duplicado: mesma sessão + mesmo caminho nos últimos segundos.
+CREATE INDEX IF NOT EXISTS site_visits_dedupe_idx
+  ON public.site_visits (sessao_id, caminho, criado_em DESC);
+
+CREATE INDEX IF NOT EXISTS site_visits_visitante_idx
+  ON public.site_visits (visitante_id, criado_em);
+
+CREATE INDEX IF NOT EXISTS site_visits_ecra_idx
+  ON public.site_visits (ecra, criado_em DESC);
+
+-- -----------------------------------------------------------------------------
+-- Segurança: ninguém entra por PostgREST directo. A tabela fica com RLS ligada
+-- e sem políticas (nem `anon` nem `authenticated` vêem uma única linha) e os
+-- privilégios de tabela são retirados. A `service_role` continua a poder ler e
+-- escrever (bypass de RLS) para as funções e para o servidor Next.
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.site_visits ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.site_visits FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SEQUENCE public.site_visits_id_seq FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.site_visits TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.site_visits_id_seq TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Registar uma visita (com anti-duplicado de 5 segundos)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.registar_visita_site(
+  p_visitante    uuid,
+  p_sessao       uuid,
+  p_caminho      text,
+  p_ecra         text DEFAULT 'site',
+  p_referenciador text DEFAULT NULL,
+  p_origem       text DEFAULT 'Direto',
+  p_dispositivo  text DEFAULT 'Computador',
+  p_navegador    text DEFAULT 'Outro',
+  p_pais         text DEFAULT NULL,
+  p_regiao       text DEFAULT NULL,
+  p_cidade       text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_ecra     text;
+  v_caminho  text;
+  v_repetida bigint;
+BEGIN
+  IF p_visitante IS NULL OR p_sessao IS NULL THEN
+    RETURN jsonb_build_object('registada', false, 'motivo', 'invalido');
+  END IF;
+
+  v_caminho := btrim(coalesce(p_caminho, ''));
+  IF v_caminho = '' OR left(v_caminho, 1) <> '/' THEN
+    RETURN jsonb_build_object('registada', false, 'motivo', 'invalido');
+  END IF;
+  v_caminho := left(v_caminho, 300);
+
+  v_ecra := lower(btrim(coalesce(p_ecra, 'site')));
+  IF v_ecra NOT IN ('site', 'natal', 'ano_novo') THEN
+    v_ecra := 'site';
+  END IF;
+
+  -- Recarregar a página ou um evento repetido do mesmo separador não conta
+  -- duas vezes: mesma sessão, mesmo caminho, dentro de 5 segundos.
+  SELECT id INTO v_repetida
+    FROM public.site_visits
+   WHERE sessao_id = p_sessao
+     AND caminho = v_caminho
+     AND criado_em > now() - interval '5 seconds'
+   LIMIT 1;
+
+  IF v_repetida IS NOT NULL THEN
+    RETURN jsonb_build_object('registada', false, 'motivo', 'duplicada');
+  END IF;
+
+  INSERT INTO public.site_visits (
+    visitante_id, sessao_id, caminho, ecra, referenciador, origem,
+    dispositivo, navegador, pais, regiao, cidade
+  ) VALUES (
+    p_visitante,
+    p_sessao,
+    v_caminho,
+    v_ecra,
+    left(nullif(btrim(coalesce(p_referenciador, '')), ''), 300),
+    coalesce(nullif(btrim(coalesce(p_origem, '')), ''), 'Direto'),
+    coalesce(nullif(btrim(coalesce(p_dispositivo, '')), ''), 'Computador'),
+    coalesce(nullif(btrim(coalesce(p_navegador, '')), ''), 'Outro'),
+    nullif(btrim(coalesce(p_pais, '')), ''),
+    nullif(btrim(coalesce(p_regiao, '')), ''),
+    nullif(btrim(coalesce(p_cidade, '')), '')
+  );
+
+  RETURN jsonb_build_object('registada', true);
+END;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Indicadores do período (tudo calculado a partir das linhas reais)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.estatisticas_visitas(
+  p_inicio timestamptz,
+  p_fim    timestamptz
+)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+WITH base AS (
+  SELECT *
+    FROM public.site_visits
+   WHERE criado_em >= p_inicio
+     AND criado_em < p_fim
+),
+tot AS (
+  SELECT count(*)::bigint AS visualizacoes,
+         count(DISTINCT visitante_id)::bigint AS visitantes,
+         count(DISTINCT sessao_id)::bigint AS sessoes
+    FROM base
+),
+primeira AS (
+  SELECT visitante_id, min(criado_em) AS primeiro
+    FROM public.site_visits
+   GROUP BY visitante_id
+),
+novos AS (
+  SELECT count(*)::bigint AS n
+    FROM primeira
+   WHERE primeiro >= p_inicio
+     AND primeiro < p_fim
+),
+recorrentes AS (
+  SELECT count(DISTINCT b.visitante_id)::bigint AS n
+    FROM base b
+    JOIN primeira p ON p.visitante_id = b.visitante_id
+   WHERE p.primeiro < p_inicio
+),
+online AS (
+  SELECT count(DISTINCT visitante_id)::bigint AS n
+    FROM public.site_visits
+   WHERE criado_em > now() - interval '5 minutes'
+),
+dias AS (
+  SELECT generate_series(
+           ((p_inicio AT TIME ZONE 'UTC') + interval '1 hour')::date,
+           (((p_fim - interval '1 millisecond') AT TIME ZONE 'UTC') + interval '1 hour')::date,
+           interval '1 day'
+         )::date AS dia
+),
+base_dia AS (
+  SELECT ((criado_em AT TIME ZONE 'UTC') + interval '1 hour')::date AS dia,
+         count(*)::bigint AS visualizacoes,
+         count(DISTINCT visitante_id)::bigint AS visitantes,
+         count(DISTINCT sessao_id)::bigint AS sessoes
+    FROM base
+   GROUP BY 1
+),
+por_dia AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object(
+               'dia', to_char(d.dia, 'YYYY-MM-DD'),
+               'visualizacoes', coalesce(b.visualizacoes, 0),
+               'visitantes', coalesce(b.visitantes, 0),
+               'sessoes', coalesce(b.sessoes, 0)
+             )
+             ORDER BY d.dia
+           ), '[]'::jsonb
+         ) AS itens
+    FROM dias d
+    LEFT JOIN base_dia b ON b.dia = d.dia
+),
+por_ecra AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object(
+               'chave', t.ecra,
+               'visualizacoes', t.visualizacoes,
+               'visitantes', t.visitantes,
+               'sessoes', t.sessoes
+             )
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT ecra,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes,
+             count(DISTINCT sessao_id)::bigint AS sessoes
+        FROM base
+       GROUP BY ecra
+    ) t
+),
+por_dispositivo AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object('chave', t.chave, 'visualizacoes', t.visualizacoes, 'visitantes', t.visitantes)
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT dispositivo AS chave,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes
+        FROM base
+       GROUP BY dispositivo
+    ) t
+),
+por_navegador AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object('chave', t.chave, 'visualizacoes', t.visualizacoes, 'visitantes', t.visitantes)
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT navegador AS chave,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes
+        FROM base
+       GROUP BY navegador
+    ) t
+),
+por_pais AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object('chave', t.chave, 'visualizacoes', t.visualizacoes, 'visitantes', t.visitantes)
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT coalesce(nullif(pais, ''), 'Desconhecido') AS chave,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes
+        FROM base
+       GROUP BY 1
+    ) t
+),
+por_localizacao AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object('chave', t.chave, 'visualizacoes', t.visualizacoes, 'visitantes', t.visitantes)
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT coalesce(
+               nullif(concat_ws(', ', nullif(cidade, ''), nullif(regiao, ''), nullif(pais, '')), ''),
+               'Desconhecido'
+             ) AS chave,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes
+        FROM base
+       GROUP BY 1
+    ) t
+),
+por_origem AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object('chave', t.chave, 'visualizacoes', t.visualizacoes, 'visitantes', t.visitantes)
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT origem AS chave,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes
+        FROM base
+       GROUP BY origem
+    ) t
+),
+por_pagina AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object(
+               'caminho', t.caminho,
+               'ecra', t.ecra,
+               'visualizacoes', t.visualizacoes,
+               'visitantes', t.visitantes,
+               'percentagem', t.percentagem
+             )
+             ORDER BY t.visualizacoes DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT caminho,
+             ecra,
+             count(*)::bigint AS visualizacoes,
+             count(DISTINCT visitante_id)::bigint AS visitantes,
+             round(100.0 * count(*) / nullif((SELECT count(*) FROM base), 0), 1) AS percentagem
+        FROM base
+       GROUP BY caminho, ecra
+       ORDER BY visualizacoes DESC
+       LIMIT 25
+    ) t
+),
+recentes AS (
+  SELECT coalesce(
+           jsonb_agg(
+             jsonb_build_object(
+               'quando', to_char((r.criado_em AT TIME ZONE 'UTC') + interval '1 hour', 'YYYY-MM-DD"T"HH24:MI:SS'),
+               'visitante', left(r.visitante_id::text, 8),
+               'caminho', r.caminho,
+               'ecra', r.ecra,
+               'dispositivo', r.dispositivo,
+               'navegador', r.navegador,
+               'origem', r.origem,
+               'local', coalesce(
+                 nullif(concat_ws(', ', nullif(r.cidade, ''), nullif(r.regiao, ''), nullif(r.pais, '')), ''),
+                 '—'
+               )
+             )
+             ORDER BY r.criado_em DESC
+           ), '[]'::jsonb
+         ) AS itens
+    FROM (
+      SELECT *
+        FROM base
+       ORDER BY criado_em DESC
+       LIMIT 30
+    ) r
+)
+SELECT jsonb_build_object(
+  'gerado_em', to_char((now() AT TIME ZONE 'UTC') + interval '1 hour', 'YYYY-MM-DD"T"HH24:MI:SS'),
+  'inicio', p_inicio,
+  'fim', p_fim,
+  'totais', jsonb_build_object(
+    'visualizacoes', (SELECT visualizacoes FROM tot),
+    'visitantes', (SELECT visitantes FROM tot),
+    'sessoes', (SELECT sessoes FROM tot),
+    'online', (SELECT n FROM online),
+    'novos', (SELECT n FROM novos),
+    'recorrentes', (SELECT n FROM recorrentes)
+  ),
+  'por_dia', (SELECT itens FROM por_dia),
+  'por_ecra', (SELECT itens FROM por_ecra),
+  'por_dispositivo', (SELECT itens FROM por_dispositivo),
+  'por_navegador', (SELECT itens FROM por_navegador),
+  'por_pais', (SELECT itens FROM por_pais),
+  'por_localizacao', (SELECT itens FROM por_localizacao),
+  'por_origem', (SELECT itens FROM por_origem),
+  'por_pagina', (SELECT itens FROM por_pagina),
+  'recentes', (SELECT itens FROM recentes)
+);
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Exportação CSV: linhas individuais anonimizadas (visitante/sessão truncados)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.visitas_site_exportar(
+  p_inicio  timestamptz,
+  p_fim     timestamptz,
+  p_limite  integer DEFAULT 5000
+)
+RETURNS TABLE (
+  criado_em     timestamptz,
+  ecra          text,
+  caminho       text,
+  dispositivo   text,
+  navegador     text,
+  origem        text,
+  referenciador text,
+  pais          text,
+  regiao        text,
+  cidade        text,
+  visitante     text,
+  sessao        text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT v.criado_em,
+         v.ecra,
+         v.caminho,
+         v.dispositivo,
+         v.navegador,
+         v.origem,
+         v.referenciador,
+         v.pais,
+         v.regiao,
+         v.cidade,
+         left(v.visitante_id::text, 8) AS visitante,
+         left(v.sessao_id::text, 8) AS sessao
+    FROM public.site_visits v
+   WHERE v.criado_em >= p_inicio
+     AND v.criado_em < p_fim
+   ORDER BY v.criado_em DESC
+   LIMIT greatest(1, least(coalesce(p_limite, 5000), 20000));
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Retenção: apaga visitas com mais de N dias (mínimo 30, por omissão 730)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.limpar_visitas_antigas(
+  p_dias integer DEFAULT 730
+)
+RETURNS bigint
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_dias     integer;
+  v_apagadas bigint;
+BEGIN
+  v_dias := coalesce(p_dias, 730);
+  IF v_dias < 30 THEN
+    v_dias := 30;
+  END IF;
+
+  DELETE FROM public.site_visits
+   WHERE criado_em < now() - make_interval(days => v_dias);
+
+  GET DIAGNOSTICS v_apagadas = ROW_COUNT;
+  RETURN v_apagadas;
+END;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Permissões: só o servidor (chave de serviço) executa estas funções.
+-- -----------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION public.registar_visita_site(uuid, uuid, text, text, text, text, text, text, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.estatisticas_visitas(timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.visitas_site_exportar(timestamptz, timestamptz, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.limpar_visitas_antigas(integer) FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.registar_visita_site(uuid, uuid, text, text, text, text, text, text, text, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.estatisticas_visitas(timestamptz, timestamptz) TO service_role;
+GRANT EXECUTE ON FUNCTION public.visitas_site_exportar(timestamptz, timestamptz, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.limpar_visitas_antigas(integer) TO service_role;
+
+-- Diagnóstico rápido: depois de aplicar, o painel em /gerente/estatisticas
+-- começa a contar visitas reais. As visitas anteriores a esta migração não
+-- existem (não se inventam números).
+NOTIFY pgrst, 'reload schema';

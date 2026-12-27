@@ -178,8 +178,13 @@ export default async function proxy(request: NextRequest) {
     const ehApi = pathname.startsWith("/api/");
     // O login passa para o dono poder autenticar-se com o site fechado.
     const ehLogin = !ehApi && ehLeitura && pathname === "/login";
+    // A recolha de visitas passa sempre: o bloqueio público dos ecrãs festivos
+    // não pode impedir contar as visitas ao próprio ecrã. Esta rota só aceita
+    // POST e só escreve uma visita anónima — não devolve dados nem abre nada.
+    const ehRegistoVisita =
+      pathname === "/api/estatisticas/visita" && request.method === "POST";
 
-    if (!ehLogin && !(await gestorMaximo())) {
+    if (!ehLogin && !ehRegistoVisita && !(await gestorMaximo())) {
       if (ehApi || !ehLeitura) return respostaJsonDeManutencao(modoFestivo);
       return reescreverParaEcra(request, modoFestivo);
     }

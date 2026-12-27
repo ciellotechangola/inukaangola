@@ -160,6 +160,7 @@ export default function Header() {
           // nem sabe que existe; escrever o URL não lhe dá dados (0047).
           ...(ehGestorMaximo(profile)
             ? [
+                { href: "/gerente/estatisticas", label: "Estatísticas e visitas", secundario: true },
                 { href: "/gerente/gestores", label: "Gestores", secundario: true },
                 { href: "/gerente/pagamentos", label: "Pagamentos", secundario: true },
               ]

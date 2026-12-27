@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { CartProvider } from "@/components/cart-context";
 import AvisoCarrinho from "@/components/carrinho/AvisoCarrinho";
+import RegistadorVisitas from "@/components/estatisticas/RegistadorVisitas";
 import "./globals.css";
 
 const inter = Inter({
@@ -108,6 +109,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           {children}
           <AvisoCarrinho />
+          {/* Recolha anónima de visitas para o painel «Estatísticas e visitas». */}
+          <RegistadorVisitas />
         </CartProvider>
       </body>
     </html>

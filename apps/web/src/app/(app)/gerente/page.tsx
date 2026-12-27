@@ -148,6 +148,7 @@ export default async function ManagerDashboardPage() {
           <Action href="/gerente/perfis" title="Perfis e permissões" />
           {ehGestorMaximo(profile) && (
             <>
+              <Action href="/gerente/estatisticas" title="Estatísticas e visitas" />
               <Action href="/gerente/perfil#ecra-festivo" title="Ecrã de Natal / Ano Novo" />
               <Action href="/gerente/gestores" title="Gestão de Gestores" />
               <Action href="/gerente/pagamentos" title="Gestão de métodos de pagamento" />

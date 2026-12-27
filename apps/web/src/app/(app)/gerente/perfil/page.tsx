@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BarChart3 } from "lucide-react";
 import { getProfile } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import { lerEcraFestivo } from "@/lib/ecra-festivo-server";
@@ -74,6 +75,32 @@ export default async function PerfilGestorPage() {
           </div>
         </dl>
       </section>
+
+      {dono && (
+        <Link
+          href="/gerente/estatisticas"
+          className="mb-6 flex items-center gap-4 rounded-2xl border border-[#262626] bg-[#1A1A1A] p-6 transition hover:border-[#D4A017]/50"
+        >
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4A017]/30 bg-[#111111] text-[#D4A017]"
+            aria-hidden="true"
+          >
+            <BarChart3 className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-medium text-[#F5F5F5]">
+              Estatísticas e Visitas
+            </span>
+            <span className="mt-0.5 block text-sm text-[#A3A3A3]">
+              Visualizações, visitantes únicos, sessões, origem do tráfego e páginas mais visitadas —
+              dados reais do site, incluindo os ecrãs de Natal e Ano Novo.
+            </span>
+          </span>
+          <span className="shrink-0 text-sm text-[#D4A017]" aria-hidden="true">
+            Abrir →
+          </span>
+        </Link>
+      )}
 
       {dono && estado ? (
         <ControloEcraFestivo modoInicial={estado.modo} atualizadoEm={estado.atualizadoEm} />
