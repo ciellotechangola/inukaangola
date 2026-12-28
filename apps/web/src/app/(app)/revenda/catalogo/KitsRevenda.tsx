@@ -32,8 +32,8 @@ export default function KitsRevenda({ kits }: { kits: KitRevenda[] }) {
             KITS DE REVENDA INUKA 2027
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#A3A3A3]">
-            Comece pelo seu nível: escolha o kit, receba uma selecção de referências reais
-            dentro de cada categoria e veja exactamente quanto investe e quanto pode ganhar.
+            Comece pelo seu nível: escolha o kit, escolha as referências reais dentro de cada
+            categoria e veja exactamente quanto investe e quanto pode ganhar.
           </p>
         </div>
       </div>

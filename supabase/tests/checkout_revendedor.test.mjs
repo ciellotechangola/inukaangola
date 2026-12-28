@@ -122,6 +122,11 @@ await exec(`
   VALUES ('${PROD}',6500)
   ON CONFLICT (product_id) DO UPDATE SET preco=6500;
 
+  -- 0062: o produto novo entra sozinho no catálogo de revenda com preço
+  -- automático. Para testar «produto sem preço de revenda», retira-se a
+  -- linha como se a gestão o tivesse tirado do grosso.
+  DELETE FROM public.precos_revenda WHERE product_id='${PROD_SEM_PRECO}';
+
   INSERT INTO public.inventory (product_id, quantity, reserved_quantity, provincia_id)
   VALUES
     ('${PROD}',1000,0,'${LDA}'),('${PROD}',1000,0,'${UIG}'),('${PROD}',1000,0,'${BGL}'),

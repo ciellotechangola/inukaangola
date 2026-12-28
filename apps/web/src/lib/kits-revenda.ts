@@ -94,6 +94,32 @@ export interface KitPendente {
   itens: ItemKitSelecionado[];
 }
 
+/** Referência real que pode substituir outra dentro da mesma categoria do kit. */
+export interface ReferenciaKit {
+  product_id: string;
+  nome: string;
+  sku: string | null;
+  categoria: string | null;
+  categoria_kit: CategoriaKit;
+  imagem: string | null;
+  /** Unidades disponíveis (stock nacional menos reservado). */
+  stock: number;
+  preco_loja: number;
+  preco_revenda: number;
+}
+
+/** `revenda_kit_referencias(p_kit_id, p_categoria)` → referências disponíveis. */
+export interface ReferenciasKit {
+  ok: boolean;
+  kit_id: string;
+  kit_slug: string;
+  categoria: CategoriaKit;
+  rotulo: string;
+  rotulo_plural: string;
+  quantidade: number;
+  itens: ReferenciaKit[];
+}
+
 /** Rótulo curto de cada categoria do kit (para listas de itens de encomenda). */
 export const ROTULO_CATEGORIA_KIT: Record<CategoriaKit, string> = {
   creme: "Creme",
@@ -202,6 +228,40 @@ export function normalizarSelecaoKit(bruto: unknown): SelecaoKit | null {
             em_falta: numero(x.em_falta),
           };
         })
+      : [],
+  };
+}
+
+/** Normaliza a resposta de `revenda_kit_referencias`. */
+export function normalizarReferenciasKit(bruto: unknown): ReferenciasKit | null {
+  if (!bruto || typeof bruto !== "object") return null;
+  const r = bruto as Record<string, unknown>;
+  if (!r.kit_id || !r.categoria) return null;
+  return {
+    ok: r.ok === true,
+    kit_id: String(r.kit_id),
+    kit_slug: String(r.kit_slug ?? ""),
+    categoria: String(r.categoria) as CategoriaKit,
+    rotulo: String(r.rotulo ?? ""),
+    rotulo_plural: String(r.rotulo_plural ?? r.rotulo ?? ""),
+    quantidade: numero(r.quantidade),
+    itens: Array.isArray(r.itens)
+      ? (r.itens as unknown[])
+          .map((linha) => {
+            const x = (linha ?? {}) as Record<string, unknown>;
+            return {
+              product_id: String(x.product_id ?? ""),
+              nome: String(x.nome ?? ""),
+              sku: texto(x.sku),
+              categoria: texto(x.categoria),
+              categoria_kit: String(x.categoria_kit ?? r.categoria) as CategoriaKit,
+              imagem: texto(x.imagem),
+              stock: numero(x.stock),
+              preco_loja: numero(x.preco_loja),
+              preco_revenda: numero(x.preco_revenda),
+            };
+          })
+          .filter((i) => i.product_id !== "")
       : [],
   };
 }

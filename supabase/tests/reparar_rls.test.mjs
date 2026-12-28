@@ -111,7 +111,11 @@ await q(
   [PEDIDO_ID, PRODUTO]
 );
 
-await q(`INSERT INTO public.precos_revenda (product_id, preco) VALUES ($1, 6500)`, [PRODUTO]);
+await q(
+  `INSERT INTO public.precos_revenda (product_id, preco) VALUES ($1, 6500)
+   ON CONFLICT (product_id) DO UPDATE SET preco = EXCLUDED.preco`,
+  [PRODUTO]
+);
 
 // As tabelas que a primeira versão do ficheiro de reparação deixou sem
 // política: tinham o DROP mas não o CREATE, porque a instrução vinha precedida

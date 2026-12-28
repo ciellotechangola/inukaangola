@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronRight,
   Package,
   RefreshCw,
   ShieldCheck,
@@ -23,26 +24,45 @@ import {
   selecaoParaPendente,
   type ItemKitSelecionado,
   type KitRevenda,
+  type ReferenciaKit,
   type SelecaoKit,
 } from "@/lib/kits-revenda";
+import EscolherReferencia from "./EscolherReferencia";
 
 interface Props {
   kit: KitRevenda;
   revendedor: { id: string; nome: string; activo: boolean };
 }
 
+/** Uma referência do kit em edição, com a sua origem para poder voltar atrás. */
+interface LinhaKit extends ItemKitSelecionado {
+  linhaId: string;
+  original: ItemKitSelecionado;
+}
+
+function linhasIniciais(itens: ItemKitSelecionado[]): LinhaKit[] {
+  return itens.map((item, i) => ({
+    ...item,
+    linhaId: `${item.categoria_kit}-${item.product_id}-${i}`,
+    original: { ...item },
+  }));
+}
+
 /**
- * Ecrã de selecção do kit: mostra a composição oficial, sorteia as
- * referências reais dentro de cada categoria e apresenta o resumo financeiro
- * antes de confirmar. O botão «CONFIRMAR KIT» guarda a proposta no dispositivo
- * e abre o checkout, onde a encomenda é criada e o stock reservado.
+ * Ecrã de selecção do kit: mostra a composição oficial, as referências reais
+ * com stock e o resumo financeiro. Clicar numa referência abre a janela para
+ * escolher outra da mesma categoria (activa, com stock real) ou voltar à
+ * original. O preço fixo, as quantidades e o lucro do kit não mudam com a
+ * escolha. «CONFIRMAR KIT» guarda a proposta no dispositivo e abre o checkout,
+ * onde a encomenda é criada e o stock reservado.
  */
 export default function SelecaoKit({ kit, revendedor }: Props) {
   const router = useRouter();
   const [selecao, setSelecao] = useState<SelecaoKit | null>(null);
+  const [linhas, setLinhas] = useState<LinhaKit[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
-  const [aSortear, setASortear] = useState(false);
+  const [escolhaId, setEscolhaId] = useState<string | null>(null);
 
   const selecionar = useCallback(async () => {
     setErro("");
@@ -60,18 +80,23 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
           setErro(error.message);
         }
         setSelecao(null);
+        setLinhas([]);
         return;
       }
       const lida = normalizarSelecaoKit(data);
       if (!lida) {
         setErro("Não foi possível ler a selecção do kit.");
         setSelecao(null);
+        setLinhas([]);
         return;
       }
       setSelecao(lida);
+      setLinhas(lida.ok ? linhasIniciais(lida.itens) : []);
+      setEscolhaId(null);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível seleccionar o kit.");
       setSelecao(null);
+      setLinhas([]);
     }
   }, [kit.id]);
 
@@ -86,27 +111,90 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
     };
   }, [selecionar]);
 
-  async function sortearNovamente() {
-    setASortear(true);
-    await selecionar();
-    setASortear(false);
-  }
-
   const grupos = useMemo(() => {
-    const itens = selecao?.ok ? selecao.itens : [];
     return kit.componentes
       .map((c) => ({
         ...c,
-        itens: itens.filter((i) => i.categoria_kit === c.categoria),
+        linhas: linhas.filter((l) => l.categoria_kit === c.categoria),
       }))
-      .filter((g) => g.itens.length > 0);
-  }, [kit.componentes, selecao]);
+      .filter((g) => g.linhas.length > 0);
+  }, [kit.componentes, linhas]);
 
-  const totalSelecionado = (selecao?.itens ?? []).reduce((s, i) => s + i.quantidade, 0);
+  const totalSelecionado = linhas.reduce((s, i) => s + i.quantidade, 0);
+
+  const linhaEmEscolha = escolhaId ? linhas.find((l) => l.linhaId === escolhaId) ?? null : null;
+
+  /** Quantas unidades de cada produto já estão noutras linhas da mesma categoria. */
+  const ocupados = useMemo(() => {
+    const mapa: Record<string, number> = {};
+    if (!linhaEmEscolha) return mapa;
+    for (const l of linhas) {
+      if (l.linhaId === linhaEmEscolha.linhaId) continue;
+      if (l.categoria_kit !== linhaEmEscolha.categoria_kit) continue;
+      mapa[l.product_id] = (mapa[l.product_id] ?? 0) + l.quantidade;
+    }
+    return mapa;
+  }, [linhas, linhaEmEscolha]);
+
+  /** Troca a referência da linha; se o produto já estiver noutra linha, junta as quantidades. */
+  function aplicarReferencia(linhaId: string, ref: ReferenciaKit) {
+    setLinhas((prev) => {
+      const alvo = prev.find((l) => l.linhaId === linhaId);
+      if (!alvo) return prev;
+
+      const existente = prev.find(
+        (l) =>
+          l.linhaId !== alvo.linhaId &&
+          l.categoria_kit === alvo.categoria_kit &&
+          l.product_id === ref.product_id
+      );
+
+      if (existente) {
+        return prev
+          .filter((l) => l.linhaId !== alvo.linhaId)
+          .map((l) =>
+            l.linhaId === existente.linhaId
+              ? {
+                  ...l,
+                  quantidade: l.quantidade + alvo.quantidade,
+                  stock_disponivel: ref.stock,
+                }
+              : l
+          );
+      }
+
+      return prev.map((l) =>
+        l.linhaId === alvo.linhaId
+          ? {
+              ...l,
+              product_id: ref.product_id,
+              nome: ref.nome,
+              sku: ref.sku,
+              categoria: ref.categoria,
+              imagem: ref.imagem,
+              stock_disponivel: ref.stock,
+            }
+          : l
+      );
+    });
+    setEscolhaId(null);
+  }
 
   function confirmarKit() {
-    if (!selecao?.ok || selecao.itens.length === 0 || !revendedor.activo) return;
-    gravarKitPendente(revendedor.id, selecaoParaPendente(selecao));
+    if (!selecao?.ok || linhas.length === 0 || !revendedor.activo) return;
+    const itens: ItemKitSelecionado[] = linhas.map((l) => ({
+      product_id: l.product_id,
+      nome: l.nome,
+      sku: l.sku,
+      categoria: l.categoria,
+      categoria_kit: l.categoria_kit,
+      categoria_rotulo: l.categoria_rotulo,
+      categoria_rotulo_plural: l.categoria_rotulo_plural,
+      quantidade: l.quantidade,
+      stock_disponivel: l.stock_disponivel,
+      imagem: l.imagem,
+    }));
+    gravarKitPendente(revendedor.id, selecaoParaPendente({ ...selecao, itens }));
     router.push(`/revenda/checkout?kit=${encodeURIComponent(kit.slug)}`);
   }
 
@@ -128,7 +216,7 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
         <div className="mt-6 rounded-2xl border border-[#262626] bg-[#161616] p-8 text-center">
           <RefreshCw className="mx-auto mb-3 h-6 w-6 animate-spin text-[#D4A017]" />
           <p className="text-sm text-[#A3A3A3]">
-            A escolher as referências para o kit <strong className="text-[#F5F5F5]">{kit.nome}</strong>…
+            A preparar as referências do kit <strong className="text-[#F5F5F5]">{kit.nome}</strong>…
           </p>
         </div>
       </div>
@@ -280,28 +368,14 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
             </div>
           </section>
 
-          {/* Referências sorteadas */}
+          {/* Referências do kit — clicáveis para substituir */}
           <section className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-base font-medium text-[#F5F5F5]">
-                  Referências seleccionadas para o seu kit
-                </h2>
-                <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#8A8A8A]">
-                  Escolhidas ao acaso dentro de cada categoria, entre produtos reais e com stock.
-                  Pode sortear outras referências antes de confirmar — o preço do kit é fixo e não
-                  muda com a escolha.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={sortearNovamente}
-                disabled={aSortear}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#404040] px-3 py-2 text-xs font-medium text-[#E5E5E5] transition hover:border-[#D4A017] hover:text-[#D4A017] disabled:opacity-50"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${aSortear ? "animate-spin" : ""}`} />
-                Sortear outras
-              </button>
+            <div className="min-w-0">
+              <h2 className="text-base font-medium text-[#F5F5F5]">Referências do seu kit</h2>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#8A8A8A]">
+                Toque num produto para escolher outra referência da mesma categoria — só aparecem
+                referências activas com stock real. O preço do kit é fixo e não muda com a escolha.
+              </p>
             </div>
 
             <div className="mt-4 space-y-5">
@@ -312,37 +386,62 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
                       {g.rotulo_plural}
                     </h3>
                     <span className="text-[11px] text-[#8A8A8A]">
-                      {g.itens.reduce((s, i) => s + i.quantidade, 0)} de {g.quantidade}
+                      {g.linhas.reduce((s, i) => s + i.quantidade, 0)} de {g.quantidade}
                     </span>
                   </div>
                   <ul className="space-y-2">
-                    {g.itens.map((item: ItemKitSelecionado) => (
-                      <li
-                        key={item.product_id}
-                        className="flex items-center gap-3 rounded-xl border border-[#2A2A2A] bg-[#141414] p-2.5 sm:p-3"
-                      >
-                        <FotoProduto
-                          src={item.imagem}
-                          alt={item.nome}
-                          raio="md"
-                          respiro="curto"
-                          className="h-16 w-16 shrink-0"
-                          vazio={<Package className="h-4 w-4 text-[#B8B8B8]" />}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium leading-snug text-[#F5F5F5]">
-                            {item.nome}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[#8A8A8A]">
-                            {item.sku ?? "sem SKU"}
-                            {item.categoria ? ` · ${item.categoria}` : ""}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 px-2.5 py-1 text-sm font-bold text-[#FFD76A]">
-                          {item.quantidade}×
-                        </span>
-                      </li>
-                    ))}
+                    {g.linhas.map((item) => {
+                      const substituida = item.product_id !== item.original.product_id;
+                      return (
+                        <li key={item.linhaId}>
+                          <button
+                            type="button"
+                            onClick={() => setEscolhaId(item.linhaId)}
+                            aria-label={`Substituir ${item.nome} por outra referência de ${g.rotulo_plural}`}
+                            className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#2A2A2A] bg-[#141414] p-2.5 text-left transition hover:border-[#D4A017]/70 hover:bg-[#17150D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017] sm:p-3"
+                          >
+                            <FotoProduto
+                              src={item.imagem}
+                              alt={item.nome}
+                              raio="md"
+                              respiro="curto"
+                              className="h-16 w-16 shrink-0"
+                              vazio={<Package className="h-4 w-4 text-[#B8B8B8]" />}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium leading-snug text-[#F5F5F5]">
+                                {item.nome}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-[#8A8A8A]">
+                                {item.sku ?? "sem SKU"}
+                                {item.categoria ? ` · ${item.categoria}` : ""}
+                              </p>
+                              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+                                <span className="inline-flex items-center gap-1 text-[#4ADE80]">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
+                                  {item.stock_disponivel}{" "}
+                                  {item.stock_disponivel === 1 ? "disponível" : "disponíveis"}
+                                </span>
+                                {substituida && (
+                                  <span className="rounded-full border border-[#D4A017]/50 bg-[#D4A017]/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#FFD76A]">
+                                    Substituída
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 flex-col items-end gap-1.5">
+                              <span className="rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 px-2.5 py-1 text-sm font-bold text-[#FFD76A]">
+                                {item.quantidade}×
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#D4A017]/80 transition group-hover:text-[#D4A017]">
+                                Trocar
+                                <ChevronRight className="h-3 w-3" />
+                              </span>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}
@@ -358,8 +457,8 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
           </p>
 
           <ul className="mt-3 max-h-56 space-y-1.5 overflow-y-auto pr-1 text-[12px] text-[#C9C9C9]">
-            {(selecao.itens ?? []).map((item) => (
-              <li key={item.product_id} className="flex items-start justify-between gap-2">
+            {linhas.map((item) => (
+              <li key={item.linhaId} className="flex items-start justify-between gap-2">
                 <span className="min-w-0 flex-1 truncate">
                   <span className="font-semibold text-[#E8C766]">{item.quantidade}×</span>{" "}
                   {item.nome}
@@ -409,7 +508,7 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
           <button
             type="button"
             onClick={confirmarKit}
-            disabled={!revendedor.activo || selecao.itens.length === 0}
+            disabled={!revendedor.activo || linhas.length === 0}
             className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4A017] px-4 py-3 text-sm font-bold uppercase tracking-wide text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Confirmar kit
@@ -431,6 +530,24 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
           </div>
         </aside>
       </div>
+
+      {linhaEmEscolha && (
+        <EscolherReferencia
+          kitId={kit.id}
+          kitNome={kit.nome}
+          linha={{
+            linhaId: linhaEmEscolha.linhaId,
+            product_id: linhaEmEscolha.product_id,
+            nome: linhaEmEscolha.nome,
+            quantidade: linhaEmEscolha.quantidade,
+            categoria_kit: linhaEmEscolha.categoria_kit,
+            original: linhaEmEscolha.original,
+          }}
+          ocupados={ocupados}
+          onEscolher={(ref) => aplicarReferencia(linhaEmEscolha.linhaId, ref)}
+          onFechar={() => setEscolhaId(null)}
+        />
+      )}
     </div>
   );
 }

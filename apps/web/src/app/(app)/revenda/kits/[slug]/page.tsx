@@ -11,10 +11,11 @@ export const dynamic = "force-dynamic";
 /**
  * Selecção de um kit de revenda INUKA Business Partners 2027 (0060).
  *
- * O servidor só transporta o kit (sem custos internos) e o revendedor. A
- * escolha das referências é feita pela RPC `revenda_kit_selecionar`, já no
- * browser, para que cada confirmação possa sortear de novo sem recarregar a
- * página. Nada aqui reserva stock: a reserva acontece no checkout.
+ * O servidor só transporta o kit (sem custos internos) e o revendedor. As
+ * referências são carregadas pela RPC `revenda_kit_selecionar` e podem ser
+ * substituídas no browser, por outra da mesma categoria, com
+ * `revenda_kit_referencias` — sem recarregar a página. Nada aqui reserva
+ * stock: a reserva acontece no checkout.
  */
 export default async function KitRevendaPage({
   params,

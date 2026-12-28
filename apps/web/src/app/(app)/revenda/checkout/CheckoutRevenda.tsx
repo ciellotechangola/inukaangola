@@ -529,7 +529,7 @@ export default function CheckoutRevenda({
               </ul>
 
               <p className="mt-4 rounded-lg border border-[#D4A017]/25 bg-[#0F0F0F] p-3 text-xs leading-relaxed text-[#C9B37A]">
-                Referências escolhidas ao acaso dentro de cada categoria do kit. O preço do kit é
+                Referências escolhidas por si dentro de cada categoria do kit. O preço do kit é
                 fixo e não muda com as referências.
               </p>
             </div>
