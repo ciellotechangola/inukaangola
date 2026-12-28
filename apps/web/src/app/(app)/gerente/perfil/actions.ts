@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { getProfile } from "@/lib/auth";
+import { getProfile, getSimulacaoAtiva } from "@/lib/auth";
 import { ehGestorMaximo } from "@/lib/permissoes";
 import {
   COOKIE_ECRA_FESTIVO,
@@ -115,6 +115,10 @@ export async function alterarEcraFestivo(modoEscolhido: string): Promise<Resulta
   const perfil = await getProfile();
   if (!ehGestorMaximo(perfil)) {
     return { ok: false, erro: "Apenas o Gestor Máximo pode alterar o ecrã festivo." };
+  }
+  // Modo de simulação: nenhuma alteração real é gravada.
+  if (await getSimulacaoAtiva()) {
+    return { ok: false, erro: "Operação indisponível em modo de simulação." };
   }
 
   if (!MODOS_VALIDOS.includes(modoEscolhido as ModoFestivo)) {

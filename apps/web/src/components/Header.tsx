@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { Menu, X, ShoppingBag, User, LogOut, MessageSquare, ClipboardList, ChevronDown } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import { ehGestorMaximo } from "@/lib/permissoes";
+import { COOKIE_SIMULACAO, aplicarSimulacao, lerSimulacaoNoBrowser } from "@/lib/simulacao";
+import { limparDadosSimulados } from "@/lib/simulacao-store";
 import { useCart } from "@/components/cart-context";
 import { useNotificacoes } from "@/lib/notificacoes";
 import type { Profile, Provincia } from "@/types";
@@ -62,7 +64,11 @@ export default function Header() {
           const linha = data as (Profile & { provincia: Provincia | null }) | null;
           if (linha) {
             const { provincia: prov, ...resto } = linha;
-            setProfile(resto as Profile);
+            // Simulação de perfis: o gestor real vê o menu e o nome do perfil
+            // simulado (o servidor já faz o mesmo em `getProfile`).
+            const sim = lerSimulacaoNoBrowser();
+            const perfil = resto as Profile;
+            setProfile(sim && perfil.role === "manager" ? aplicarSimulacao(perfil, sim) : perfil);
             setProvincia(prov ?? null);
           }
           setLoading(false);
@@ -78,6 +84,11 @@ export default function Header() {
   async function handleSignOut() {
     const supabase = createClientBrowser();
     await supabase.auth.signOut();
+    // Terminar sessão encerra também qualquer simulação em curso.
+    if (typeof document !== "undefined") {
+      document.cookie = `${COOKIE_SIMULACAO}=; path=/; max-age=0; samesite=lax`;
+    }
+    limparDadosSimulados();
     setProfile(null);
     setProvincia(null);
     router.push("/");

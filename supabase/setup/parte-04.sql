@@ -1,5 +1,5 @@
 -- =============================================================================
---  INUKA ANGOLA — BASE DE DADOS · PARTE 04 DE 05
+--  INUKA ANGOLA — BASE DE DADOS · PARTE 04 DE 06
 -- =============================================================================
 --  COMO USAR
 --  1. Supabase -> SQL Editor -> New query

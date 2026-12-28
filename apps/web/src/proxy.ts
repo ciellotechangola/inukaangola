@@ -9,6 +9,7 @@ import {
 } from "./lib/ecra-festivo";
 import { lerEcraFestivo, lerModoFestivoProxy } from "./lib/ecra-festivo-server";
 import { ehGestorMaximo } from "./lib/permissoes";
+import { COOKIE_SIMULACAO, lerSimulacaoDoValor } from "./lib/simulacao";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -125,8 +126,10 @@ function reescreverParaEcra(request: NextRequest, modo: ModoFestivo): NextRespon
  * serve apenas para saber quem é. Qualquer falha conta como «não é o dono» —
  * na dúvida, a porta fica fechada.
  */
-async function pedidoDoGestorMaximo(request: NextRequest): Promise<boolean> {
-  if (!URL_SUPABASE || !CHAVE_SUPABASE) return false;
+async function perfilDoPedido(
+  request: NextRequest
+): Promise<{ role: string; phone: string | null } | null> {
+  if (!URL_SUPABASE || !CHAVE_SUPABASE) return null;
   try {
     const supabase = createServerClient(URL_SUPABASE, CHAVE_SUPABASE, {
       cookies: {
@@ -141,17 +144,22 @@ async function pedidoDoGestorMaximo(request: NextRequest): Promise<boolean> {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return false;
+    if (!user) return null;
     const { data: perfil } = await supabase
       .from("profiles")
       .select("role, phone")
       .eq("id", user.id)
       .single();
     const p = perfil as { role?: string; phone?: string | null } | null;
-    return p?.role === "manager" && ehGestorMaximo({ role: "manager", phone: p.phone ?? null });
+    return p?.role ? { role: p.role, phone: p.phone ?? null } : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+async function pedidoDoGestorMaximo(request: NextRequest): Promise<boolean> {
+  const perfil = await perfilDoPedido(request);
+  return !!perfil && perfil.role === "manager" && ehGestorMaximo({ role: "manager", phone: perfil.phone });
 }
 
 export default async function proxy(request: NextRequest) {
@@ -213,9 +221,30 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.rewrite(ativo);
   }
 
+  // Simulação de perfis: o cookie só vale para sessões reais de gestor. Um
+  // cookie forjado por outro perfil é ignorado (e limpo mais abaixo).
+  const simulacao = lerSimulacaoDoValor(request.cookies.get(COOKIE_SIMULACAO)?.value);
+
   // As rotas de API fazem a sua própria validação de autenticação.
   // Redireccioná-las para /login devolveria HTML a um cliente que espera JSON.
   if (pathname.startsWith("/api/")) {
+    // Em modo de simulação nenhuma escrita chega às rotas de API: mensagens,
+    // comprovativos, candidaturas, visitas e restantes operações ficam
+    // bloqueadas (a rota /api/simulacao é a única que pode escrever o cookie).
+    const escrita = request.method !== "GET" && request.method !== "HEAD";
+    if (simulacao && escrita && pathname !== "/api/simulacao") {
+      const perfil = await perfilDoPedido(request);
+      if (perfil?.role === "manager") {
+        return NextResponse.json(
+          {
+            erro: "simulacao",
+            mensagem:
+              "Modo de simulação de perfil: esta operação é fictícia e não é enviada para a base de dados.",
+          },
+          { status: 403, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
     return NextResponse.next({ request });
   }
 
@@ -260,7 +289,15 @@ export default async function proxy(request: NextRequest) {
       .eq("id", user.id)
       .single();
 
-    const role = profile?.role || "customer";
+    const roleReal = profile?.role || "customer";
+    // Simulação: só um gestor autêntico pode vestir outro papel. A partir
+    // daqui — guardas de área, destino e menu — vale o papel simulado.
+    const emSimulacao = !!simulacao && roleReal === "manager";
+    const role = emSimulacao ? simulacao!.papel : roleReal;
+    if (simulacao && !emSimulacao) {
+      // Cookie antigo de outra conta: limpa-se para não bloquear nada.
+      response.cookies.set(COOKIE_SIMULACAO, "", { path: "/", maxAge: 0 });
+    }
 
     // Cada perfil tem a sua área. Em vez de mandar toda a gente para a home
     // (o que parece um erro), encaminhamos para o painel que lhe pertence.

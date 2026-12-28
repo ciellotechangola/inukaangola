@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { CartProvider } from "@/components/cart-context";
 import AvisoCarrinho from "@/components/carrinho/AvisoCarrinho";
 import RegistadorVisitas from "@/components/estatisticas/RegistadorVisitas";
+import BannerSimulacao from "@/components/simulacao/BannerSimulacao";
 import "./globals.css";
 
 const inter = Inter({
@@ -107,6 +108,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full flex flex-col bg-[#111111] text-[#F5F5F5]">
         <CartProvider>
+          {/* Faixa «MODO DE SIMULAÇÃO» + botão «TERMINAR SIMULAÇÃO». Não
+              aparece nada quando não há simulação activa. */}
+          <BannerSimulacao />
           {children}
           <AvisoCarrinho />
           {/* Recolha anónima de visitas para o painel «Estatísticas e visitas». */}

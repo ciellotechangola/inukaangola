@@ -52,6 +52,9 @@ interface OrderRow {
   customer_id: string;
   /** 0050: cliente final ou revendedor. Linhas antigas são sempre cliente. */
   tipo_conta?: "cliente" | "revendedor";
+  /** 0060: kit de revenda, quando a encomenda é de um kit. */
+  kit_id?: string | null;
+  kit_nome?: string | null;
   contact_phone: string | null;
   seller: { full_name: string } | null;
   customer: { full_name: string; phone: string | null } | null;
@@ -111,6 +114,7 @@ export default function ManagerOrdersPage() {
          taxa_observacao, taxa_descricao, taxa_confirmada_por, pickup_store_id,
          shipping_carrier, shipping_reference,
          internal_notes, created_at, customer_id, tipo_conta, contact_phone,
+         kit_id, kit_nome,
          seller:profiles!orders_seller_id_fkey(full_name)`
       )
       .order("created_at", { ascending: false })
@@ -414,6 +418,11 @@ export default function ManagerOrdersPage() {
                       >
                         {order.tipo_conta === "revendedor" ? "Revendedor" : "Cliente"}
                       </span>
+                      {order.kit_nome && (
+                        <span className="rounded-full border border-[#D4A017]/60 bg-[#D4A017]/15 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#FFD76A]">
+                          Kit · {order.kit_nome}
+                        </span>
+                      )}
                     </p>
                     <p className="mt-0.5 text-xs text-[#6F6F6F]">
                       {modalidade === "delivery"
@@ -677,6 +686,20 @@ export default function ManagerOrdersPage() {
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                    )}
+
+                    {order.kit_nome && (
+                      <div className="rounded-lg border border-[#D4A017]/30 bg-[#171308] p-3 text-[11px] leading-relaxed text-[#C9B37A]">
+                        <span className="font-semibold uppercase tracking-wider text-[#D4A017]">
+                          Kit de revenda:
+                        </span>{" "}
+                        {order.kit_nome}. As referências escolhidas e as quantidades estão nas
+                        linhas da encomenda — detalhe completo em{" "}
+                        <Link href="/gerente/kits" className="text-[#FFD76A] underline">
+                          Gestão de kits
+                        </Link>
+                        .
+                      </div>
                     )}
 
                     {order.tipo_conta === "revendedor" && order.customer && (

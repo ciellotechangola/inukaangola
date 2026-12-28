@@ -13,6 +13,7 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
+import { NOTA_LUCRO_POTENCIAL, lerKitPendente, limparKitPendente, type KitPendente } from "@/lib/kits-revenda";
 import FotoProduto from "@/components/produto/FotoProduto";
 import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
 import { createClientBrowser } from "@/lib/supabase-browser";
@@ -48,6 +49,11 @@ interface Props {
   semMigracao: boolean;
   /** `orders.tipo_conta` em falta: a 0050 ainda não foi aplicada na base. */
   sem0050?: boolean;
+  /**
+   * 0060: slug do kit quando o checkout foi aberto a partir de «CONFIRMAR KIT».
+   * A proposta de referências está guardada no dispositivo, por revendedor.
+   */
+  kitSlug?: string | null;
 }
 
 interface Sucesso {
@@ -59,6 +65,8 @@ interface Sucesso {
   pendente: boolean;
   estado: EstadoFinanceiro | null;
   lojaNome?: string | null;
+  /** 0060: nome do kit, quando a encomenda é de um kit de revenda. */
+  kitNome?: string | null;
 }
 
 /**
@@ -76,6 +84,7 @@ export default function CheckoutRevenda({
   clienteNome,
   semMigracao,
   sem0050 = false,
+  kitSlug = null,
 }: Props) {
   const router = useRouter();
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
@@ -100,12 +109,18 @@ export default function CheckoutRevenda({
   const [pickupLojaId, setPickupLojaId] = useState("");
   const [pickupDisponivel, setPickupDisponivel] = useState(false);
   const [pickupLegado, setPickupLegado] = useState(false);
+  // 0060: kit escolhido no catálogo (proposta ainda sem reserva de stock).
+  const [kitPendente, setKitPendente] = useState<KitPendente | null>(null);
+  const [kitLido, setKitLido] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- ler localStorage na montagem
     setCarrinho(lerCarrinhoRevenda(revendedor.id));
+    const pendente = lerKitPendente(revendedor.id);
+    setKitPendente(pendente && kitSlug && pendente.kit_slug === kitSlug ? pendente : null);
+    setKitLido(true);
     setReady(true);
-  }, [revendedor.id]);
+  }, [revendedor.id, kitSlug]);
 
   useEffect(() => {
     if (ready) gravarCarrinhoRevenda(revendedor.id, carrinho);
@@ -165,17 +180,30 @@ export default function CheckoutRevenda({
     [carrinho, produtos]
   );
 
-  const unidades = linhas.reduce((soma, l) => soma + l.quantidade, 0);
-  const total = linhas.reduce((soma, l) => soma + l.produto.preco_grosso * l.quantidade, 0);
-  const faltam = Math.max(0, minimo - unidades);
-  const podeFinalizar =
-    linhas.length > 0 &&
-    faltam === 0 &&
+  // 0060: modo kit — a encomenda leva as referências sorteadas e o preço
+  // fixo do kit; o mínimo de unidades do grosso não se aplica.
+  const kitModo = !!kitSlug;
+  const kit = kitModo ? kitPendente : null;
+  const linhasKit = kit?.itens ?? [];
+  const itensEnvio = kitModo
+    ? linhasKit.map((i) => ({ product_id: i.product_id, quantity: i.quantidade }))
+    : linhas.map((l) => ({ product_id: l.produto.product_id, quantity: l.quantidade }));
+  const unidades = kitModo
+    ? linhasKit.reduce((soma, i) => soma + i.quantidade, 0)
+    : linhas.reduce((soma, l) => soma + l.quantidade, 0);
+  const total = kitModo
+    ? (kit?.preco_revendedor ?? 0)
+    : linhas.reduce((soma, l) => soma + l.produto.preco_grosso * l.quantidade, 0);
+  const faltam = kitModo ? 0 : Math.max(0, minimo - unidades);
+  const entregaPronta =
     revendedor.activo &&
     !!deliveryMethod &&
     (deliveryMethod !== "pickup" ||
       pickupLegado ||
       (pickupDisponivel && !!pickupLojaId));
+  const podeFinalizar = kitModo
+    ? !!kit && kit.itens.length > 0 && entregaPronta
+    : linhas.length > 0 && faltam === 0 && entregaPronta;
 
   // A taxa de entrega é sempre definida manualmente pela gestão (0056).
   const taxaPorDefinir = deliveryMethod === "delivery";
@@ -202,13 +230,20 @@ export default function CheckoutRevenda({
       setError("A sua ficha de revendedor não está activa. Fale com a gestão INUKA.");
       return;
     }
-    if (linhas.length === 0) {
-      setError("Adicione produtos ao carrinho de revenda antes de finalizar.");
-      return;
-    }
-    if (faltam > 0) {
-      setError(`As encomendas de revenda exigem ${minimo} unidades. Faltam ${faltam}.`);
-      return;
+    if (kitModo) {
+      if (!kit || kit.itens.length === 0) {
+        setError("Nenhum kit seleccionado. Volte ao catálogo e escolha o kit.");
+        return;
+      }
+    } else {
+      if (linhas.length === 0) {
+        setError("Adicione produtos ao carrinho de revenda antes de finalizar.");
+        return;
+      }
+      if (faltam > 0) {
+        setError(`As encomendas de revenda exigem ${minimo} unidades. Faltam ${faltam}.`);
+        return;
+      }
     }
     if (!deliveryMethod) {
       setError("Escolha o método de recebimento: retirada na loja ou entrega ao cliente.");
@@ -244,17 +279,15 @@ export default function CheckoutRevenda({
 
     setSubmitting(true);
     try {
-      const result = await placeOrder(
-        linhas.map((l) => ({ product_id: l.produto.product_id, quantity: l.quantidade })),
-        {
-          deliveryMethod,
-          contactPhone: phone || undefined,
-          notes: notes || undefined,
-          entrega: deliveryMethod === "delivery" ? destino : undefined,
-          tipoConta: "revendedor",
-          pickupStoreId: deliveryMethod === "pickup" ? pickupLojaId : undefined,
-        }
-      );
+      const result = await placeOrder(itensEnvio, {
+        deliveryMethod,
+        contactPhone: phone || undefined,
+        notes: notes || undefined,
+        entrega: deliveryMethod === "delivery" ? destino : undefined,
+        tipoConta: "revendedor",
+        pickupStoreId: deliveryMethod === "pickup" ? pickupLojaId : undefined,
+        kitId: kitModo ? kit?.kit_id : undefined,
+      });
       const estado = await estadoFinanceiroEncomenda(result.order_id).catch(() => null);
       setSuccess({
         orderId: result.order_id,
@@ -265,8 +298,14 @@ export default function CheckoutRevenda({
         pendente: result.delivery_fee_pendente === true,
         estado,
         lojaNome: result.pickup_store_nome ?? null,
+        kitNome: result.kit_nome ?? kit?.kit_nome ?? null,
       });
-      limparCarrinhoRevenda(revendedor.id);
+      if (kitModo) {
+        limparKitPendente(revendedor.id);
+        setKitPendente(null);
+      } else {
+        limparCarrinhoRevenda(revendedor.id);
+      }
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível concluir a encomenda.");
@@ -286,9 +325,18 @@ export default function CheckoutRevenda({
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#262626] bg-[#1A1A1A] p-10">
           <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-[#D4A017]">
-            Revenda INUKA · encomenda registada
+            {success.kitNome ? "Kit de revenda INUKA 2027 · encomenda registada" : "Revenda INUKA · encomenda registada"}
           </p>
-          <h1 className="mb-6 text-2xl font-light text-[#D4A017]">Encomenda de revenda registada</h1>
+          <h1
+            className={`text-2xl font-light text-[#D4A017] ${success.kitNome ? "mb-3" : "mb-6"}`}
+          >
+            {success.kitNome ? "Encomenda do kit registada" : "Encomenda de revenda registada"}
+          </h1>
+          {success.kitNome && (
+            <p className="mb-6 inline-flex rounded-full border border-[#D4A017]/40 bg-[#D4A017]/5 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-[#FFD76A]">
+              {success.kitNome} · kit de revenda
+            </p>
+          )}
           <p className="mb-2 text-[#A3A3A3]">Código de rastreio</p>
           <p className="mb-1 text-3xl font-medium tracking-wider text-[#F5F5F5]">
             {success.tracking}
@@ -345,15 +393,35 @@ export default function CheckoutRevenda({
     );
   }
 
-  if (!ready) {
+  if (!ready || (kitModo && !kitLido)) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16">
-        <p className="text-[#A3A3A3]">A carregar carrinho de revenda...</p>
+        <p className="text-[#A3A3A3]">
+          {kitModo ? "A carregar o kit de revenda..." : "A carregar carrinho de revenda..."}
+        </p>
       </main>
     );
   }
 
-  if (linhas.length === 0) {
+  if (kitModo && !kit) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h1 className="mb-3 text-2xl font-light text-[#F5F5F5]">Nenhum kit seleccionado</h1>
+        <p className="mb-8 text-[#A3A3A3]">
+          Escolha um kit de revenda no catálogo, veja as referências sorteadas e confirme o kit
+          para continuar para o checkout.
+        </p>
+        <Link
+          href="/revenda/catalogo"
+          className="inline-flex rounded-lg bg-[#D4A017] px-6 py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A]"
+        >
+          Ver catálogo e kits
+        </Link>
+      </main>
+    );
+  }
+
+  if (!kitModo && linhas.length === 0) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="mb-3 text-2xl font-light text-[#F5F5F5]">
@@ -380,14 +448,17 @@ export default function CheckoutRevenda({
             ← Catálogo de grosso
           </Link>
           <h1 className="mt-2 text-2xl font-light text-[#F5F5F5] sm:text-3xl">
-            Checkout de revenda
+            {kitModo ? "Checkout do kit de revenda" : "Checkout de revenda"}
           </h1>
           <p className="mt-1 text-xs text-[#7A7A7A] sm:text-sm">
-            {revendedor.nome} · preço de aquisição da tabela oficial 2026
+            {revendedor.nome} ·{" "}
+            {kitModo && kit
+              ? `${kit.kit_nome} · ${kit.kit_nivel}`
+              : "preço de aquisição da tabela oficial 2026"}
           </p>
         </div>
         <span className="rounded-full border border-[#D4A017]/40 bg-[#D4A017]/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#D4A017]">
-          Mínimo: {minimo} unidades
+          {kitModo && kit ? `Kit de revenda · ${kit.total_unidades} unidades` : `Mínimo: ${minimo} unidades`}
         </span>
       </div>
 
@@ -412,7 +483,58 @@ export default function CheckoutRevenda({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-8">
         <div className="space-y-3">
-          {linhas.map(({ produto, quantidade }) => (
+          {kitModo && kit ? (
+            <div className="rounded-xl border border-[#D4A017]/35 bg-[#171308] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4A017]">
+                  Kit de revenda INUKA 2027
+                </p>
+                <span className="rounded-full border border-[#D4A017]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFD76A]">
+                  {kit.total_unidades} unidades
+                </span>
+              </div>
+              <h2 className="mt-1 text-xl font-bold leading-tight text-[#F5F5F5]">
+                {kit.kit_nome}
+              </h2>
+              <p className="text-xs text-[#8A8A8A]">{kit.kit_nivel}</p>
+
+              <ul className="mt-4 space-y-2">
+                {kit.itens.map((item) => (
+                  <li
+                    key={item.product_id}
+                    className="flex items-center gap-3 rounded-xl border border-[#2A2A2A] bg-[#141414] p-2.5 sm:p-3"
+                  >
+                    <FotoProduto
+                      src={item.imagem}
+                      alt={item.nome}
+                      raio="md"
+                      respiro="curto"
+                      className="h-16 w-16 shrink-0"
+                      vazio={<span className="text-xs tracking-[0.3em] text-[#D4A017]/35">INUKA</span>}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium leading-snug text-[#F5F5F5]">
+                        {item.nome}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#8A8A8A]">
+                        {item.categoria_rotulo}
+                        {item.sku ? ` · ${item.sku}` : ""}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/10 px-2.5 py-1 text-sm font-bold text-[#FFD76A]">
+                      {item.quantidade}×
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-4 rounded-lg border border-[#D4A017]/25 bg-[#0F0F0F] p-3 text-xs leading-relaxed text-[#C9B37A]">
+                Referências escolhidas ao acaso dentro de cada categoria do kit. O preço do kit é
+                fixo e não muda com as referências.
+              </p>
+            </div>
+          ) : (
+            linhas.map(({ produto, quantidade }) => (
             <div
               key={produto.product_id}
               className="rounded-xl border border-[#262626] bg-[#1A1A1A] p-3 sm:p-4"
@@ -487,12 +609,22 @@ export default function CheckoutRevenda({
                 </div>
               </div>
             </div>
-          ))}
+            ))
+          )}
 
           <div className="rounded-xl border border-[#D4A017]/30 bg-[#171308] p-4 text-xs leading-relaxed text-[#C9B37A]">
-            <strong className="font-semibold text-[#D4A017]">Condição de revenda.</strong> O valor
-            acima é o que paga à INUKA. O preço a que vende ao cliente é decisão sua e não altera
-            esta encomenda.
+            {kitModo ? (
+              <>
+                <strong className="font-semibold text-[#D4A017]">Kit de revenda.</strong>{" "}
+                {NOTA_LUCRO_POTENCIAL}
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold text-[#D4A017]">Condição de revenda.</strong> O
+                valor acima é o que paga à INUKA. O preço a que vende ao cliente é decisão sua e
+                não altera esta encomenda.
+              </>
+            )}
           </div>
         </div>
 
@@ -554,10 +686,7 @@ export default function CheckoutRevenda({
                 setPickupProvincia(id);
                 setPickupLojaId("");
               }}
-              itens={linhas.map((l) => ({
-                product_id: l.produto.product_id,
-                quantity: l.quantidade,
-              }))}
+              itens={itensEnvio}
               lojaId={pickupLojaId}
               onLoja={setPickupLojaId}
               onDisponivel={setPickupDisponivel}
@@ -635,25 +764,48 @@ export default function CheckoutRevenda({
             className="mb-4 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
 
-          <div className="mb-3 rounded-lg border border-[#2F6B45] bg-[#0F2A18] px-3 py-2 text-[11px] text-[#4ADE80]">
-            {faltam === 0
-              ? `Mínimo atingido — ${unidades} ${unidades === 1 ? "unidade" : "unidades"}.`
-              : `Faltam ${faltam} ${faltam === 1 ? "unidade" : "unidades"} para o mínimo de ${minimo}.`}
-          </div>
-          <div className="mb-4 h-1 overflow-hidden rounded-full bg-[#262626]">
-            <div
-              className={`h-full rounded-full transition-all ${faltam === 0 ? "bg-[#4ADE80]" : "bg-[#D4A017]"}`}
-              style={{
-                width: `${Math.min(100, Math.round((unidades / Math.max(1, minimo)) * 100))}%`,
-              }}
-            />
-          </div>
+          {kitModo ? (
+            <div className="mb-4 rounded-lg border border-[#2F6B45] bg-[#0F2A18] px-3 py-2 text-[11px] text-[#4ADE80]">
+              Kit completo — {unidades} {unidades === 1 ? "unidade" : "unidades"} em{" "}
+              {linhasKit.length} {linhasKit.length === 1 ? "referência" : "referências"}.
+            </div>
+          ) : (
+            <>
+              <div className="mb-3 rounded-lg border border-[#2F6B45] bg-[#0F2A18] px-3 py-2 text-[11px] text-[#4ADE80]">
+                {faltam === 0
+                  ? `Mínimo atingido — ${unidades} ${unidades === 1 ? "unidade" : "unidades"}.`
+                  : `Faltam ${faltam} ${faltam === 1 ? "unidade" : "unidades"} para o mínimo de ${minimo}.`}
+              </div>
+              <div className="mb-4 h-1 overflow-hidden rounded-full bg-[#262626]">
+                <div
+                  className={`h-full rounded-full transition-all ${faltam === 0 ? "bg-[#4ADE80]" : "bg-[#D4A017]"}`}
+                  style={{
+                    width: `${Math.min(100, Math.round((unidades / Math.max(1, minimo)) * 100))}%`,
+                  }}
+                />
+              </div>
+            </>
+          )}
 
           <div className="mb-4 space-y-1.5 border-t border-[#262626] pt-4 text-sm">
             <div className="flex items-center justify-between text-[#A3A3A3]">
-              <span>Subtotal (preço de grosso)</span>
+              <span>{kitModo ? "Investimento do kit" : "Subtotal (preço de grosso)"}</span>
               <span className="text-[#E5E5E5]">{formatCurrency(total)}</span>
             </div>
+            {kitModo && kit && (
+              <>
+                <div className="flex items-center justify-between text-[#A3A3A3]">
+                  <span>Venda final potencial</span>
+                  <span className="text-[#E5E5E5]">{formatCurrency(kit.venda_final)}</span>
+                </div>
+                <div className="flex items-center justify-between text-[#A3A3A3]">
+                  <span>Lucro potencial</span>
+                  <span className="font-semibold text-[#4ADE80]">
+                    {formatCurrency(kit.lucro_revendedor)}
+                  </span>
+                </div>
+              </>
+            )}
             <div className="flex items-center justify-between text-[#A3A3A3]">
               <span>Entrega</span>
               {deliveryMethod === "pickup" ? (
@@ -665,7 +817,9 @@ export default function CheckoutRevenda({
               )}
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#262626] pt-2.5">
-              <span className="text-[#F5F5F5]">Total {taxaPorDefinir ? "dos produtos" : ""}</span>
+              <span className="text-[#F5F5F5]">
+                {kitModo ? "Investimento no kit" : `Total ${taxaPorDefinir ? "dos produtos" : ""}`}
+              </span>
               <span className="text-lg font-medium text-[#D4A017]">
                 {formatCurrency(totalComEntrega)}
               </span>
@@ -695,7 +849,11 @@ export default function CheckoutRevenda({
             disabled={submitting || !podeFinalizar}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4A017] py-3 font-medium text-[#111111] transition hover:bg-[#FFD76A] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? "A processar..." : "Confirmar encomenda de revenda"}
+            {submitting
+              ? "A processar..."
+              : kitModo
+                ? "Confirmar encomenda do kit"
+                : "Confirmar encomenda de revenda"}
             {!submitting && <ArrowRight className="h-4 w-4" />}
           </button>
 

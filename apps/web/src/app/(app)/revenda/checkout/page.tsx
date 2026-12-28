@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClientServer } from "@/lib/supabase-server";
-import { getProfile } from "@/lib/auth";
+import { getProfile, getSimulacaoAtiva } from "@/lib/auth";
 import { normalizarCatalogo, normalizarMinhaRevenda } from "@/lib/revenda";
+import { painelRevendaSimulado } from "@/lib/simulacao";
 import { ordenarCatalogo } from "@/lib/ordenacao-catalogo";
 import CheckoutRevenda from "./CheckoutRevenda";
 
@@ -15,9 +16,20 @@ export const dynamic = "force-dynamic";
  * no preço — sempre `preco_grosso`, nunca o preço de balcão — e no mínimo de
  * unidades da ficha do revendedor. A base congele esses valores na RPC.
  */
-export default async function CheckoutRevendaPage() {
+export default async function CheckoutRevendaPage({
+  searchParams,
+}: {
+  /** `?kit=<slug>` = checkout de um kit INUKA Business Partners 2027 (0060). */
+  searchParams?: Promise<{ kit?: string | string[] }>;
+}) {
+  const params = (await searchParams) ?? {};
+  const kitParam = Array.isArray(params.kit) ? params.kit[0] : params.kit;
+  const kitSlug = kitParam && /^[a-z0-9-]+$/i.test(kitParam) ? kitParam : null;
+
   const profile = await getProfile();
-  if (!profile) redirect("/login?redirect=/revenda/checkout");
+  if (!profile) {
+    redirect(`/login?redirect=/revenda/checkout${kitSlug ? `?kit=${kitSlug}` : ""}`);
+  }
   if (profile.role === "manager") redirect("/gerente/revendedores");
   if (profile.role !== "reseller") redirect("/");
 
@@ -30,7 +42,9 @@ export default async function CheckoutRevendaPage() {
     supabase.from("orders").select("tipo_conta").limit(1),
   ]);
 
-  const painel = normalizarMinhaRevenda(painelRaw);
+  const sim = await getSimulacaoAtiva();
+  let painel = normalizarMinhaRevenda(painelRaw);
+  if (!painel.revendedor && sim) painel = painelRevendaSimulado(profile);
   if (!painel.revendedor) redirect("/revendedor");
 
   const produtos = ordenarCatalogo(
@@ -57,6 +71,7 @@ export default async function CheckoutRevendaPage() {
         clienteNome={profile.full_name}
         semMigracao={semMigracao}
         sem0050={sem0050}
+        kitSlug={kitSlug}
       />
     </main>
   );

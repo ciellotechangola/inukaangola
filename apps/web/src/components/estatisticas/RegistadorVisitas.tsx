@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { simulacaoAtivaNoBrowser } from "@/lib/simulacao";
 
 /**
  * Registo de visitas do site (analytics interno anónimo).
@@ -129,6 +130,8 @@ export default function RegistadorVisitas() {
 
   useEffect(() => {
     if (pediuParaNaoSerSeguido()) return;
+    // Modo de simulação: não conta visitas reais.
+    if (simulacaoAtivaNoBrowser()) return;
 
     const temporizador = window.setTimeout(() => {
       try {

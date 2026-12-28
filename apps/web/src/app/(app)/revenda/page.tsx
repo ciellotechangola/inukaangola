@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClientServer } from "@/lib/supabase-server";
-import { getProfile } from "@/lib/auth";
+import { getProfile, getSimulacaoAtiva } from "@/lib/auth";
 import { normalizarMinhaRevenda, normalizarPedido } from "@/lib/revenda";
+import { painelRevendaSimulado } from "@/lib/simulacao";
 import PainelRevenda from "./PainelRevenda";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,11 @@ export default async function RevendaPage() {
 
   const supabase = await createClientServer();
   const { data, error } = await supabase.rpc("minha_revenda");
-  const painel = normalizarMinhaRevenda(data);
+  const sim = await getSimulacaoAtiva();
+  // Em simulação o gestor não tem ficha de grosso: usa-se uma ficha fictícia
+  // para a área abrir exactamente como para um revendedor real.
+  let painel = normalizarMinhaRevenda(data);
+  if (!painel.revendedor && sim) painel = painelRevendaSimulado(profile);
 
   // Sem ficha (ou com a migração por aplicar) não há painel: manda-se para a
   // candidatura em vez de mostrar um ecrã vazio.

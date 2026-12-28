@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { simulacaoAtivaNoBrowser } from "@/lib/simulacao";
+import { CHAVE_CARRINHO_SIMULACAO } from "@/lib/simulacao-store";
 
 export interface CartItem {
   product_id: string;
@@ -26,6 +28,15 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "inuka.cart.v1";
 
+/**
+ * Em modo de simulação o carrinho vive numa chave à parte: o gestor pode
+ * encher o carrinho à vontade sem misturar com o carrinho real do dispositivo,
+ * e ao terminar a simulação o carrinho fictício é apagado.
+ */
+function chaveDoCarrinho(): string {
+  return simulacaoAtivaNoBrowser() ? CHAVE_CARRINHO_SIMULACAO : STORAGE_KEY;
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -34,7 +45,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Carrega do armazenamento local (funciona offline)
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(chaveDoCarrinho());
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- ler localStorage na montagem
       if (raw) setItems(JSON.parse(raw));
     } catch {
       // ignora dados corrompidos
@@ -46,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(chaveDoCarrinho(), JSON.stringify(items));
     } catch {
       // armazenamento cheio ou bloqueado
     }

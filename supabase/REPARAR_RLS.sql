@@ -2763,6 +2763,38 @@ CREATE POLICY "inuka_msg_attachments_write" ON storage.objects
   );
 
 -- ===========================================================================
+-- 0059_estatisticas_visitas.sql  (1 instruções de visibilidade)
+-- ===========================================================================
+
+-- -----------------------------------------------------------------------------
+-- Segurança: ninguém entra por PostgREST directo. A tabela fica com RLS ligada
+-- e sem políticas (nem `anon` nem `authenticated` vêem uma única linha) e os
+-- privilégios de tabela são retirados. A `service_role` continua a poder ler e
+-- escrever (bypass de RLS) para as funções e para o servidor Next.
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.site_visits ENABLE ROW LEVEL SECURITY;
+
+-- ===========================================================================
+-- 0060_kits_revenda_inuka_2027.sql  (8 instruções de visibilidade)
+-- ===========================================================================
+
+-- -----------------------------------------------------------------------------
+-- 7. RLS — CUSTOS INTERNOS NUNCA LEGÍVEIS PELO REVENDEDOR
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.revenda_kits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.revenda_kit_componentes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS revenda_kits_gestao_select ON public.revenda_kits;
+DROP POLICY IF EXISTS revenda_kits_gestao_select ON public.revenda_kits;
+CREATE POLICY revenda_kits_gestao_select ON public.revenda_kits
+  FOR SELECT TO authenticated
+  USING (public.is_manager());
+DROP POLICY IF EXISTS revenda_kit_componentes_gestao_select ON public.revenda_kit_componentes;
+DROP POLICY IF EXISTS revenda_kit_componentes_gestao_select ON public.revenda_kit_componentes;
+CREATE POLICY revenda_kit_componentes_gestao_select ON public.revenda_kit_componentes
+  FOR SELECT TO authenticated
+  USING (public.is_manager());
+
+-- ===========================================================================
 -- 0045 — DIAGNÓSTICO DE VISIBILIDADE (função de leitura, para a gestão)
 -- ===========================================================================
 

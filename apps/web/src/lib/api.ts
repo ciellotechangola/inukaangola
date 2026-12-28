@@ -1,4 +1,6 @@
 import { createClientBrowser } from "./supabase-browser";
+import { simulacaoAtivaNoBrowser } from "./simulacao";
+import { gravarEncomendaSimulada, referenciaSimulada } from "./simulacao-store";
 
 export type OrderStatus =
   | "pending"
@@ -177,6 +179,10 @@ export interface PlaceOrderResult {
   pickup_store_id?: string | null;
   pickup_store_nome?: string | null;
   pickup_provincia_id?: string | null;
+  /** 0060: kit de revenda, quando a encomenda é de um kit. */
+  kit_id?: string | null;
+  kit_nome?: string | null;
+  kit_slug?: string | null;
   duplicated: boolean;
 }
 
@@ -247,8 +253,21 @@ export async function placeOrder(
     tipoConta?: "cliente" | "revendedor";
     /** 0056: loja validada onde o cliente levanta (obrigatório na retirada). */
     pickupStoreId?: string;
+    /**
+     * 0060: kit de revenda INUKA Business Partners 2027. O servidor valida a
+     * composição, aplica o preço fixo do kit e reserva as referências.
+     */
+    kitId?: string;
   } = {}
 ): Promise<PlaceOrderResult> {
+  // Simulação de perfil: a encomenda é fictícia. Calcula-se o total com os
+  // preços reais (só leitura) para o ecrã de sucesso mostrar valores
+  // coerentes, guarda-se no dispositivo e nunca se chama `place_order` — o
+  // stock, as vendas e as comissões reais ficam intactos.
+  if (simulacaoAtivaNoBrowser()) {
+    return placeOrderSimulado(items, options);
+  }
+
   const supabase = createClientBrowser();
   // `p_tipo_conta` só viaja no checkout de revenda. O PostgREST **não ignora**
   // argumentos desconhecidos: numa base que ainda não tenha a 0050 responde
@@ -257,6 +276,8 @@ export async function placeOrder(
   // duas situações.
   // `p_pickup_store_id` (0056) segue a mesma regra: só é enviado quando há
   // loja escolhida, para o checkout continuar a funcionar em bases antigas.
+  // `p_kit_id` (0060) só viaja em encomendas de kit — as encomendas normais
+  // continuam a usar a assinatura sem o argumento.
   const { data, error } = await supabase.rpc("place_order", {
     p_items: items,
     p_delivery_method: options.deliveryMethod ?? "pickup",
@@ -271,9 +292,168 @@ export async function placeOrder(
     p_delivery_ponto_referencia: options.entrega?.pontoReferencia ?? null,
     ...(options.tipoConta ? { p_tipo_conta: options.tipoConta } : {}),
     ...(options.pickupStoreId ? { p_pickup_store_id: options.pickupStoreId } : {}),
+    ...(options.kitId ? { p_kit_id: options.kitId } : {}),
   });
   rpcError(error);
   return data as PlaceOrderResult;
+}
+
+async function placeOrderSimulado(
+  items: CartLine[],
+  options: {
+    deliveryMethod?: "pickup" | "delivery";
+    entrega?: DadosEntrega;
+    tipoConta?: "cliente" | "revendedor";
+    pickupStoreId?: string;
+    kitId?: string;
+  }
+): Promise<PlaceOrderResult> {
+  const supabase = createClientBrowser();
+  const tipoConta = options.tipoConta === "revendedor" ? "revendedor" : "cliente";
+  const ids = [...new Set(items.map((i) => i.product_id))];
+
+  const { data: produtosRaw } = ids.length
+    ? await supabase.from("products").select("id, name, sku, official_price").in("id", ids)
+    : { data: [] as unknown[] };
+  const produtos = new Map<string, { nome: string; sku: string | null; preco: number }>();
+  for (const p of (produtosRaw ?? []) as {
+    id: string;
+    name?: string;
+    sku?: string | null;
+    official_price?: number | string | null;
+  }[]) {
+    produtos.set(p.id, {
+      nome: p.name ?? "Produto",
+      sku: p.sku ?? null,
+      preco: Number(p.official_price ?? 0) || 0,
+    });
+  }
+
+  // Preço de grosso real (só leitura) para o total fictício ser coerente.
+  let precosGrosso: Map<string, number> | null = null;
+  if (tipoConta === "revendedor" && !options.kitId) {
+    try {
+      const { data } = await supabase.rpc("revendedor_catalogo");
+      const mapa = new Map<string, number>();
+      for (const l of (data ?? []) as { product_id: string; preco_grosso?: number | string }[]) {
+        mapa.set(l.product_id, Number(l.preco_grosso ?? 0) || 0);
+      }
+      precosGrosso = mapa;
+    } catch {
+      precosGrosso = null;
+    }
+  }
+
+  // Kit de revenda: preço fixo do kit, como na base.
+  let kit: { id: string; nome: string; slug: string; preco: number } | null = null;
+  if (options.kitId) {
+    const { data } = await supabase
+      .from("revenda_kits")
+      .select("id, nome, slug, preco_revendedor")
+      .eq("id", options.kitId)
+      .maybeSingle();
+    const k = data as {
+      id: string;
+      nome: string;
+      slug: string;
+      preco_revendedor?: number | string | null;
+    } | null;
+    if (k) {
+      kit = { id: k.id, nome: k.nome, slug: k.slug, preco: Number(k.preco_revendedor ?? 0) || 0 };
+    }
+  }
+
+  const linhas = items.map((i) => {
+    const prod = produtos.get(i.product_id);
+    const preco = kit
+      ? (prod?.preco ?? 0)
+      : tipoConta === "revendedor"
+        ? (precosGrosso?.get(i.product_id) ?? prod?.preco ?? 0)
+        : (prod?.preco ?? 0);
+    return {
+      product_id: i.product_id,
+      nome: prod?.nome ?? "Produto",
+      sku: prod?.sku ?? null,
+      quantity: i.quantity,
+      unit_price: preco,
+      total_price: preco * i.quantity,
+    };
+  });
+
+  let total = linhas.reduce((soma, l) => soma + l.total_price, 0);
+  let itensFinais = linhas;
+  if (kit) {
+    total = kit.preco;
+    const precoKit = kit.preco;
+    const somaPeso = linhas.reduce((soma, l) => soma + l.unit_price * l.quantity, 0) || 1;
+    let acumulado = 0;
+    itensFinais = linhas.map((l, idx) => {
+      const parte =
+        idx === linhas.length - 1
+          ? precoKit - acumulado
+          : Math.round((precoKit * (l.unit_price * l.quantity)) / somaPeso);
+      acumulado += parte;
+      return { ...l, total_price: parte };
+    });
+  }
+
+  const { id, reference, tracking } = referenciaSimulada();
+  const modalidade = options.deliveryMethod === "delivery" ? "delivery" : "pickup";
+  gravarEncomendaSimulada({
+    id,
+    reference,
+    tracking_code: tracking,
+    created_at: new Date().toISOString(),
+    total,
+    delivery_fee: 0,
+    delivery_method: modalidade,
+    tipo_conta: tipoConta,
+    status: "pending",
+    financial_status: "PAGAMENTO_DISPENSADO",
+    pickup_store_nome: null,
+    kit_nome: kit?.nome ?? null,
+    kit_slug: kit?.slug ?? null,
+    delivery_municipio: options.entrega?.municipio ?? null,
+    delivery_bairro: options.entrega?.bairro ?? null,
+    delivery_rua: options.entrega?.rua ?? null,
+    items: itensFinais,
+  });
+
+  return {
+    order_id: id,
+    reference,
+    tracking_code: tracking,
+    total,
+    delivery_fee: 0,
+    delivery_fee_pendente: false,
+    modalidade,
+    tipo_conta: tipoConta,
+    financial_status: "PAGAMENTO_DISPENSADO",
+    payment_policy: "pagamento_combinado",
+    pickup_store_id: options.pickupStoreId ?? null,
+    pickup_store_nome: null,
+    pickup_provincia_id: null,
+    kit_id: kit?.id ?? null,
+    kit_nome: kit?.nome ?? null,
+    kit_slug: kit?.slug ?? null,
+    duplicated: false,
+  };
+}
+
+async function totalSimulado(itens: CartLine[]): Promise<number> {
+  try {
+    const supabase = createClientBrowser();
+    const ids = [...new Set(itens.map((i) => i.product_id))];
+    if (!ids.length) return 0;
+    const { data } = await supabase.from("products").select("id, official_price").in("id", ids);
+    const precos = new Map<string, number>();
+    for (const p of (data ?? []) as { id: string; official_price?: number | string | null }[]) {
+      precos.set(p.id, Number(p.official_price ?? 0) || 0);
+    }
+    return itens.reduce((soma, i) => soma + (precos.get(i.product_id) ?? 0) * (Number(i.quantity) || 0), 0);
+  } catch {
+    return 0;
+  }
 }
 
 export interface ResultadoMudancaEstado {
@@ -398,6 +578,16 @@ export async function registerSale(
     estado?: EstadoNoRegisto;
   } = {}
 ): Promise<SaleResult> {
+  if (simulacaoAtivaNoBrowser()) {
+    const total = await totalSimulado(items);
+    return {
+      sale_id: crypto.randomUUID(),
+      reference: referenciaSimulada().reference.replace("SIM-", "SIM-VND-"),
+      total,
+      duplicated: false,
+      estado: options.estado === "pago" ? "pago" : "pendente_validacao",
+    };
+  }
   const supabase = createClientBrowser();
   const { data, error } = await supabase.rpc("register_sale", {
     p_items: items,
@@ -452,6 +642,21 @@ export async function registerSaleByPhone(
     reservado: boolean;
   }
 > {
+  if (simulacaoAtivaNoBrowser()) {
+    const total = await totalSimulado(items);
+    return {
+      sale_id: crypto.randomUUID(),
+      reference: referenciaSimulada().reference.replace("SIM-", "SIM-VND-"),
+      total,
+      duplicated: false,
+      estado: options.estado === "pago" ? "pago" : "pendente_validacao",
+      customer_phone: phone,
+      customer_id: null,
+      customer_name: options.customerName ?? "Cliente (simulação)",
+      conquistado: false,
+      reservado: true,
+    };
+  }
   const supabase = createClientBrowser();
   const { data, error } = await supabase.rpc("register_sale_by_phone", {
     p_items: items,
@@ -573,6 +778,19 @@ export async function criarClienteNaCarteira(entrada: {
   neighborhood?: string;
   notes?: string;
 }): Promise<RespostaNovoCliente> {
+  // Simulação: não cria reservas reais nem mexe na carteira de ninguém.
+  if (simulacaoAtivaNoBrowser()) {
+    return {
+      ok: true,
+      existente: false,
+      reservado: true,
+      id: crypto.randomUUID(),
+      nome: entrada.full_name,
+      telefone: entrada.phone,
+      provincia: null,
+    };
+  }
+
   const res = await fetch("/api/vendedor/clientes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -760,6 +978,23 @@ export async function submeterComprovativo(
   ficheiro: File,
   metodoPagamentoId?: string | null
 ): Promise<Comprovativo> {
+  // Simulação: nenhum ficheiro sobe para o bucket nem é registado na base.
+  if (simulacaoAtivaNoBrowser()) {
+    return {
+      id: crypto.randomUUID(),
+      order_id: orderId,
+      file_name: ficheiro.name || "comprovativo-simulacao.pdf",
+      file_type: ficheiro.type || "application/pdf",
+      file_size: ficheiro.size || 0,
+      status: "em_validacao",
+      rejection_reason: null,
+      submitted_at: new Date().toISOString(),
+      reviewed_at: null,
+      validated_amount: null,
+      metodo_pagamento_id: metodoPagamentoId ?? null,
+      metodo_pagamento_nome: null,
+    };
+  }
   const corpo = new FormData();
   corpo.append("order_id", orderId);
   corpo.append("ficheiro", ficheiro);
@@ -939,6 +1174,12 @@ export async function eliminarMetodoPagamento(id: string): Promise<void> {
 
 /** Sobe a imagem/logo do método para o bucket público `payment-methods`. */
 export async function uploadImagemMetodo(ficheiro: File): Promise<string> {
+  if (simulacaoAtivaNoBrowser()) {
+    // Imagem fictícia (placeholder) — nada é enviado para o bucket.
+    const svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23222'/><text x='60' y='35' font-size='11' text-anchor='middle' fill='%23D4A017'>SIMULAÇÃO</text></svg>";
+    return `data:image/svg+xml,${svg}`;
+  }
   const supabase = createClientBrowser();
   const extensao = ficheiro.name.includes(".")
     ? ficheiro.name.split(".").pop()!.toLowerCase().replace(/[^a-z0-9]/g, "")

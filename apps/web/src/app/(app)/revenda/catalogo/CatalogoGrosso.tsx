@@ -20,6 +20,8 @@ import FotoProduto from "@/components/produto/FotoProduto";
 import { formatCurrency } from "@/lib/utils";
 import { gravarCarrinhoRevenda, lerCarrinhoRevenda } from "@/lib/revenda-carrinho";
 import type { ProdutoGrosso } from "@/lib/revenda";
+import type { KitRevenda } from "@/lib/kits-revenda";
+import KitsRevenda from "./KitsRevenda";
 
 interface LinhaCarrinho {
   produto: ProdutoGrosso;
@@ -57,11 +59,14 @@ const CHAVE_PRECOS = "inuka:revenda:precos-venda";
  */
 export default function CatalogoGrosso({
   produtos,
+  kits = [],
   minimo,
   revendedor,
   semMigracao,
 }: {
   produtos: ProdutoGrosso[];
+  /** Kits INUKA Business Partners 2027 (0060), pela ordem oficial. */
+  kits?: KitRevenda[];
   /** Unidades mínimas **do pedido inteiro**, não de cada linha. */
   minimo: number;
   revendedor: { id: string; nome: string };
@@ -350,6 +355,11 @@ export default function CatalogoGrosso({
           Falta aplicar a migração 0026 (`PATCH_REVENDEDORES.sql`) nesta base.
         </div>
       )}
+
+      {/* ------------------------------------------- KITS DE REVENDA 2027 */}
+      {/* Primeira secção do catálogo: os cinco kits oficiais, pela ordem
+          Small → Senior. Os produtos individuais ficam abaixo, intactos. */}
+      <KitsRevenda kits={kits} />
 
       {/* ------------------------------------------------------------ FILTROS */}
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">

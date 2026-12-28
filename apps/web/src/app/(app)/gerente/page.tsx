@@ -33,6 +33,55 @@ interface Dashboard {
   top_products: { name: string; units: number; value: number }[];
 }
 
+type AcaoPainel = {
+  href: string;
+  title: string;
+  /** Só aparece para o Gestor Máximo (ecrã festivo, estatísticas, etc.). */
+  gestorMaximo?: boolean;
+  /** Atalho para o simulador de perfis (destacado no painel). */
+  simulacao?: boolean;
+};
+
+const ACOES_PAINEL: AcaoPainel[] = [
+  { href: "/gerente/vendas/registar", title: "Registar venda" },
+  { href: "/gerente/vendas", title: "Vendas e saldos" },
+  { href: "/gerente/produtos", title: "Produtos e stock" },
+  { href: "/gerente/promocoes", title: "Promoções por província" },
+  { href: "/gerente/levantamentos", title: "Levantamentos de comissões" },
+  { href: "/gerente/comissoes", title: "Comissões, escalões e parcerias" },
+  { href: "/gerente/premios", title: "Bónus e prémios da equipa" },
+  { href: "/gerente/despesas", title: "Despesas e investimento" },
+  { href: "/gerente/empresa", title: "Painel financeiro e empresa" },
+  { href: "/gerente/lojas", title: "Gerenciamento de lojas (lojas, stock, caixa e saldo)" },
+  { href: "/loja", title: "Loja (stock e balcão)" },
+  { href: "/gerente/perfis", title: "Perfis e permissões" },
+  { href: "/gerente/estatisticas", title: "Estatísticas e visitas", gestorMaximo: true },
+  { href: "/gerente/perfil#ecra-festivo", title: "Ecrã de Natal / Ano Novo", gestorMaximo: true },
+  { href: "/gerente/gestores", title: "Gestão de Gestores", gestorMaximo: true },
+  { href: "/gerente/pagamentos", title: "Gestão de métodos de pagamento", gestorMaximo: true },
+  { href: "/gerente/perfil", title: "Perfil do gestor" },
+  { href: "/gerente/provincias", title: "Províncias e delegações" },
+  { href: "/gerente/categorias", title: "Categorias" },
+  // A central junta encomendas, mensagens e as duas candidaturas:
+  // é por aqui que se atende, não por quatro ecrãs diferentes.
+  { href: "/gerente/pedidos", title: "Central de pedidos" },
+  { href: "/gerente/encomendas", title: "Encomendas de clientes" },
+  { href: "/gerente/descontos", title: "Descontos" },
+  { href: "/gerente/clientes", title: "Clientes" },
+  { href: "/gerente/colaboradores", title: "Colaboradores" },
+  { href: "/gerente/candidaturas", title: "Candidaturas a colaborador" },
+  { href: "/gerente/revendedores", title: "Revendedores e grosso" },
+  { href: "/gerente/kits", title: "Kits de revenda 2027" },
+  { href: "/gerente/rede", title: "Rede de vendedores" },
+  { href: "/gerente/conversas", title: "Mensagens" },
+  { href: "/gerente/relatorios", title: "Relatórios" },
+  { href: "/gerente/conteudos", title: "Conteúdos publicados" },
+  { href: "/gerente/formacao", title: "Formação INUKA" },
+  { href: "/gerente/definicoes", title: "Definições e aplicações" },
+  { href: "/designer", title: "Estúdio de design" },
+  { href: "/gerente/simulador", title: "Modo de simulação", simulacao: true },
+];
+
 const STATUS_LABEL: Record<string, string> = {
   pending: "Pendentes",
   confirmed: "Confirmadas",
@@ -132,46 +181,21 @@ export default async function ManagerDashboardPage() {
         </div>
 
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Registar venda fica à frente de tudo: é o que a gestão faz com o
-              cliente à frente, e a venda pode ser atribuída a um colaborador. */}
-          <Action href="/gerente/vendas/registar" title="Registar venda" />
-          <Action href="/gerente/vendas" title="Vendas e saldos" />
-          <Action href="/gerente/produtos" title="Produtos e stock" />
-          <Action href="/gerente/promocoes" title="Promoções por província" />
-          <Action href="/gerente/levantamentos" title="Levantamentos de comissões" />
-          <Action href="/gerente/comissoes" title="Comissões, escalões e parcerias" />
-          <Action href="/gerente/premios" title="Bónus e prémios da equipa" />
-          <Action href="/gerente/despesas" title="Despesas e investimento" />
-          <Action href="/gerente/empresa" title="Painel financeiro e empresa" />
-          <Action href="/gerente/lojas" title="Gerenciamento de lojas (lojas, stock, caixa e saldo)" />
-          <Action href="/loja" title="Loja (stock e balcão)" />
-          <Action href="/gerente/perfis" title="Perfis e permissões" />
-          {ehGestorMaximo(profile) && (
-            <>
-              <Action href="/gerente/estatisticas" title="Estatísticas e visitas" />
-              <Action href="/gerente/perfil#ecra-festivo" title="Ecrã de Natal / Ano Novo" />
-              <Action href="/gerente/gestores" title="Gestão de Gestores" />
-              <Action href="/gerente/pagamentos" title="Gestão de métodos de pagamento" />
-            </>
-          )}
-          <Action href="/gerente/perfil" title="Perfil do gestor" />
-          <Action href="/gerente/provincias" title="Províncias e delegações" />
-          <Action href="/gerente/categorias" title="Categorias" />
-          {/* A central junta encomendas, mensagens e as duas candidaturas:/n              é por aqui que se atende, não por quatro ecrãs diferentes. */}
-          <Action href="/gerente/pedidos" title="Central de pedidos" />
-          <Action href="/gerente/encomendas" title="Encomendas de clientes" />
-          <Action href="/gerente/descontos" title="Descontos" />
-          <Action href="/gerente/clientes" title="Clientes" />
-          <Action href="/gerente/colaboradores" title="Colaboradores" />
-          <Action href="/gerente/candidaturas" title="Candidaturas a colaborador" />
-          <Action href="/gerente/revendedores" title="Revendedores e grosso" />
-          <Action href="/gerente/rede" title="Rede de vendedores" />
-          <Action href="/gerente/conversas" title="Mensagens" />
-          <Action href="/gerente/relatorios" title="Relatórios" />
-          <Action href="/gerente/conteudos" title="Conteúdos publicados" />
-          <Action href="/gerente/formacao" title="Formação INUKA" />
-          <Action href="/gerente/definicoes" title="Definições e aplicações" />
-          <Action href="/designer" title="Estúdio de design" />
+          {/* Atalhos do painel por ordem alfabética (pt-PT, sem distinguir
+              acentos). «Modo de simulação» fica destacado para se identificar
+              de imediato entre as restantes opções. */}
+          {ACOES_PAINEL.filter((a) => !a.gestorMaximo || ehGestorMaximo(profile))
+            .sort((a, b) =>
+              a.title.localeCompare(b.title, "pt", { sensitivity: "base" })
+            )
+            .map((a) => (
+              <Action
+                key={a.href}
+                href={a.href}
+                title={a.title}
+                simulacao={a.simulacao}
+              />
+            ))}
         </div>
 
         {rede && (
@@ -485,7 +509,28 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Action({ href, title }: { href: string; title: string }) {
+function Action({
+  href,
+  title,
+  simulacao,
+}: {
+  href: string;
+  title: string;
+  simulacao?: boolean;
+}) {
+  if (simulacao) {
+    return (
+      <Link
+        href={href}
+        className="relative rounded-xl border border-[#D4A017] bg-[#1A1608] p-5 text-sm font-medium text-[#FFD76A] transition hover:bg-[#D4A017] hover:text-[#111111]"
+      >
+        <span className="absolute right-3 top-3 rounded-full bg-[#D4A017] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#111111]">
+          Simulação
+        </span>
+        {title}
+      </Link>
+    );
+  }
   return (
     <Link
       href={href}

@@ -18,7 +18,9 @@ import {
   podeConfirmarRecebimento,
 } from "@/lib/estados-encomenda";
 import SeguirEncomendas from "@/app/(app)/cliente/encomendas/SeguirEncomendas";
+import EncomendasSimuladas from "@/components/simulacao/EncomendasSimuladas";
 import type { EstadoFinanceiro } from "@/lib/api";
+import { ROTULO_CATEGORIA_KIT, type CategoriaKit } from "@/lib/kits-revenda";
 import type { Profile } from "@/types";
 
 /**
@@ -165,6 +167,9 @@ export default async function EncomendasDoPerfil({
 
         <SeguirEncomendas clienteId={profile.id} />
 
+        {/* Encomendas fictícias do modo de simulação (localStorage). */}
+        <EncomendasSimuladas tipoConta={tipoConta} />
+
         {error && (
           <div className="mb-6 rounded-xl border border-[#7A5A20] bg-[#201A0C] p-4 text-sm text-[#FFD76A]">
             {/tipo_conta/.test(error.message)
@@ -273,6 +278,11 @@ export default async function EncomendasDoPerfil({
                             REVENDEDOR
                           </span>
                         )}
+                        {order.kit_nome && (
+                          <span className="rounded-full border border-[#D4A017]/60 bg-[#D4A017]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#FFD76A]">
+                            Kit de revenda · {order.kit_nome}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 text-[11px] text-[#525252]">
                         Ref. interna {order.reference} ·{" "}
@@ -367,19 +377,36 @@ export default async function EncomendasDoPerfil({
                     </p>
                   </div>
 
+                  {order.kit_nome && (
+                    <p className="mb-2 text-[11px] uppercase tracking-wider text-[#9C8A5E]">
+                      Composição do kit · {order.kit_nome}
+                    </p>
+                  )}
                   <ul className="mb-4 space-y-1 text-sm text-[#A3A3A3]">
                     {order.items?.map(
                       (item: {
                         id: string;
                         quantity: number;
                         unit_price: number;
+                        total_price?: number;
+                        kit_categoria?: string | null;
                         product?: { name: string };
                       }) => (
-                        <li key={item.id} className="flex justify-between">
-                          <span>
+                        <li key={item.id} className="flex justify-between gap-3">
+                          <span className="min-w-0">
                             {item.quantity} × {item.product?.name ?? "Produto"}
+                            {item.kit_categoria && (
+                              <span className="ml-1.5 text-[10px] uppercase tracking-wide text-[#6F6F6F]">
+                                {ROTULO_CATEGORIA_KIT[item.kit_categoria as CategoriaKit] ??
+                                  item.kit_categoria}
+                              </span>
+                            )}
                           </span>
-                          <span>{formatCurrency(Number(item.unit_price) * item.quantity)}</span>
+                          <span className="shrink-0">
+                            {formatCurrency(
+                              Number(item.total_price ?? Number(item.unit_price) * item.quantity)
+                            )}
+                          </span>
                         </li>
                       )
                     )}

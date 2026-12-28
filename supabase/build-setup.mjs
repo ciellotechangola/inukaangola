@@ -74,6 +74,8 @@ const PARTES = [
   { ficheiro: "migrations/0057_lojas_stock_nacional.sql", titulo: "LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO" },
   { ficheiro: "migrations/0058_storage_politicas.sql", titulo: "POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)" },
   { ficheiro: "migrations/0059_estatisticas_visitas.sql", titulo: "ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)" },
+  { ficheiro: "migrations/0060_kits_revenda_inuka_2027.sql", titulo: "KITS DE REVENDA INUKA BUSINESS PARTNERS 2027" },
+  { ficheiro: "migrations/0061_simulacao_perfis_bloqueio_escritas.sql", titulo: "SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS" },
 ];
 
 const cabecalho = `-- =============================================================================

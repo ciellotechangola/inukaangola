@@ -5,6 +5,7 @@ import { lerDefinicoes } from "@/lib/definicoes-server";
 import { lerEntrega, nomesProvinciasGratis } from "@/lib/entrega-server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import FormularioDefinicoes from "./FormularioDefinicoes";
+import SimuladorPerfis from "./SimuladorPerfis";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,8 @@ export default async function DefinicoesPage() {
         entregaInicial={entrega}
         provincias={provincias}
       />
+
+      <SimuladorPerfis />
 
       <p className="mt-8 text-xs leading-relaxed text-[#525252]">
         Os valores ficam em <code className="text-[#6F6F6F]">platform_settings</code>, chaves{" "}
