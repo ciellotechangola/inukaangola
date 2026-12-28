@@ -24,7 +24,7 @@ function dataHora(iso: string): string {
 }
 
 /**
- * Painel de gestão dos cinco kits INUKA Business Partners 2027.
+ * Painel de gestão dos nove kits INUKA Business Partners 2027.
  *
  * Tudo o que aqui aparece (custo INUKA, margens internas, stock para
  * montagem, referências por encomenda) vem de `gestao_kits_revenda()`, que só
@@ -190,7 +190,7 @@ export default function GestaoKits({
                 <p className="mt-1 text-lg font-bold text-[#F5F5F5]">
                   {formatCurrency(kit.lucro_revendedor)}
                 </p>
-                <p className="text-[10px] text-[#6F6F6F]">margem {pct(kit.margem_revendedor_pct)}</p>
+                <p className="text-[10px] text-[#6F6F6F]">ROI {pct(kit.margem_revendedor_pct)}</p>
               </div>
             </div>
 

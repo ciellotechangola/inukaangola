@@ -16,7 +16,7 @@
  *     e o preço fixo; categoria errada, duplicados e unidades a mais são
  *     recusados;
  *  7. reserva, cancelamento e entrada de stock actualizam todos os canais;
- *  8. os cinco kits mantêm composições, preços e margens aprovados;
+ *  8. os nove kits mantêm composições, preços e margens aprovados;
  *  9. idempotência: aplicar a 0062 outra vez não estraga nada.
  *
  *   node catalogo_integrado.test.mjs ..
@@ -441,24 +441,34 @@ if (ultimo1.ok?.order_id) {
 }
 
 /* ====================================================================== 8 */
-console.log("\n--- 8. os cinco kits mantêm composições, preços e margens aprovados ---");
+console.log("\n--- 8. os nove kits mantêm composições, preços e margens aprovados ---");
 const kits = await q(`SELECT slug, total_unidades, custo_inukha, preco_revendedor, venda_final, lucro_inukha, lucro_revendedor FROM public.revenda_kits ORDER BY ordem`);
 const oficial = {
   "small-partner": [5, 28656, 45828, 63000, 17172, 17172],
+  "starter-partner": [7, 53956, 79978, 106000, 26022, 26022],
+  "growth-partner": [9, 65836, 99918, 134000, 34082, 34082],
   "medium-partner": [12, 79369, 120686, 162000, 41317, 41314],
   "large-partner": [20, 139082, 210044, 281000, 70962, 70956],
   "junior-online-partner": [26, 193263, 292632, 392000, 99369, 99368],
   "senior-online-partner": [41, 323094, 484048, 645000, 160954, 160952],
+  "elite-online-partner": [50, 412004, 618502, 825000, 206498, 206498],
+  "premium-online-partner": [60, 510272, 766636, 1023000, 256364, 256364],
 };
-check("8. continuam cinco kits", kits.length === 5, String(kits.length));
+check("8. continuam nove kits", kits.length === 9, String(kits.length));
+check("8. ordem final 1 SMALL → 9 PREMIUM ONLINE",
+  kits.map((k) => k.slug).join("|") === "small-partner|starter-partner|growth-partner|medium-partner|large-partner|junior-online-partner|senior-online-partner|elite-online-partner|premium-online-partner",
+  kits.map((k) => k.slug).join("|"));
 for (const k of kits) {
   const esperado = oficial[k.slug];
   const actual = [k.total_unidades, num(k.custo_inukha), num(k.preco_revendedor), num(k.venda_final), num(k.lucro_inukha), num(k.lucro_revendedor)];
   check(`8. ${k.slug} inalterado`, JSON.stringify(actual) === JSON.stringify(esperado), JSON.stringify(actual));
 }
 const comps = await q(`SELECT kit_id, count(*)::int n, sum(quantidade)::int q FROM public.revenda_kit_componentes GROUP BY kit_id`);
-check("8. composições continuam com 28 linhas no total",
-  comps.reduce((s, c) => s + c.n, 0) === 28, String(comps.reduce((s, c) => s + c.n, 0)));
+check("8. composições com 51 linhas no total",
+  comps.reduce((s, c) => s + c.n, 0) === 51, String(comps.reduce((s, c) => s + c.n, 0)));
+const compTotais = await q(`SELECT k.slug, COALESCE(SUM(c.quantidade),0)::int q FROM public.revenda_kits k LEFT JOIN public.revenda_kit_componentes c ON c.kit_id=k.id GROUP BY k.slug`);
+check("8. soma das composições = total de unidades em cada kit",
+  compTotais.every((r) => r.q === oficial[r.slug][0]), JSON.stringify(compTotais.map((r) => [r.slug, r.q])));
 
 /* ====================================================================== 9 */
 console.log("\n--- 9. idempotência da migração 0062 ---");

@@ -1,8 +1,8 @@
 /**
- * KITS DE REVENDA INUKA BUSINESS PARTNERS 2027 (0060).
+ * KITS DE REVENDA INUKA BUSINESS PARTNERS 2027 (0060 + 0063 — NOVE NÍVEIS).
  *
  * Sobre PostgreSQL real (PGlite), com as migrações todas aplicadas:
- *  1. os cinco kits oficiais, pela ordem certa, antes do catálogo individual;
+ *  1. os nove kits oficiais, pela ordem certa (1 SMALL … 9 PREMIUM ONLINE);
  *  2. composição exacta de cada kit;
  *  3. preços, lucros e margens oficiais (Kz);
  *  4. selecção aleatória de referências reais dentro da categoria certa;
@@ -209,15 +209,24 @@ await exec(`
 const KITS = [
   { slug: "small-partner", ordem: 1, nome: "SMALL PARTNER", total: 5, custo: 28656, rev: 45828, venda: 63000, lucroI: 17172, lucroR: 17172,
     comp: { creme: 1, classic: 2, miniaturas: 2 } },
-  { slug: "medium-partner", ordem: 2, nome: "MEDIUM PARTNER", total: 12, custo: 79369, rev: 120686, venda: 162000, lucroI: 41317, lucroR: 41314,
+  { slug: "starter-partner", ordem: 2, nome: "STARTER PARTNER", total: 7, custo: 53956, rev: 79978, venda: 106000, lucroI: 26022, lucroR: 26022,
+    comp: { creme: 1, classic: 3, exclusive: 1, miniaturas: 2 } },
+  { slug: "growth-partner", ordem: 3, nome: "GROWTH PARTNER", total: 9, custo: 65836, rev: 99918, venda: 134000, lucroI: 34082, lucroR: 34082,
+    comp: { creme: 2, classic: 3, exclusive: 1, oleo_capilar: 1, miniaturas: 2 } },
+  { slug: "medium-partner", ordem: 4, nome: "MEDIUM PARTNER", total: 12, custo: 79369, rev: 120686, venda: 162000, lucroI: 41317, lucroR: 41314,
     comp: { creme: 2, classic: 4, exclusive: 1, oleo_capilar: 1, miniaturas: 4 } },
-  { slug: "large-partner", ordem: 3, nome: "LARGE PARTNER", total: 20, custo: 139082, rev: 210044, venda: 281000, lucroI: 70962, lucroR: 70956,
+  { slug: "large-partner", ordem: 5, nome: "LARGE PARTNER", total: 20, custo: 139082, rev: 210044, venda: 281000, lucroI: 70962, lucroR: 70956,
     comp: { creme: 4, classic: 6, exclusive: 2, oleo_capilar: 1, oleo_estrias: 1, miniaturas: 6 } },
-  { slug: "junior-online-partner", ordem: 4, nome: "JUNIOR ONLINE PARTNER", total: 26, custo: 193263, rev: 292632, venda: 392000, lucroI: 99369, lucroR: 99368,
+  { slug: "junior-online-partner", ordem: 6, nome: "JUNIOR ONLINE PARTNER", total: 26, custo: 193263, rev: 292632, venda: 392000, lucroI: 99369, lucroR: 99368,
     comp: { creme: 4, classic: 8, exclusive: 2, signature: 1, oleo_capilar: 2, oleo_estrias: 1, miniaturas: 8 } },
-  { slug: "senior-online-partner", ordem: 5, nome: "SENIOR ONLINE PARTNER", total: 41, custo: 323094, rev: 484048, venda: 645000, lucroI: 160954, lucroR: 160952,
+  { slug: "senior-online-partner", ordem: 7, nome: "SENIOR ONLINE PARTNER", total: 41, custo: 323094, rev: 484048, venda: 645000, lucroI: 160954, lucroR: 160952,
     comp: { creme: 6, classic: 12, exclusive: 4, signature: 2, oleo_capilar: 3, oleo_estrias: 2, miniaturas: 12 } },
+  { slug: "elite-online-partner", ordem: 8, nome: "ELITE ONLINE PARTNER", total: 50, custo: 412004, rev: 618502, venda: 825000, lucroI: 206498, lucroR: 206498,
+    comp: { creme: 8, classic: 15, exclusive: 5, signature: 3, oleo_capilar: 4, oleo_estrias: 2, miniaturas: 13 } },
+  { slug: "premium-online-partner", ordem: 9, nome: "PREMIUM ONLINE PARTNER", total: 60, custo: 510272, rev: 766636, venda: 1023000, lucroI: 256364, lucroR: 256364,
+    comp: { creme: 10, classic: 18, exclusive: 6, signature: 4, oleo_capilar: 5, oleo_estrias: 3, miniaturas: 14 } },
 ];
+const NOVOS = ["starter-partner", "growth-partner", "elite-online-partner", "premium-online-partner"];
 
 const kitId = (slug) => um(`SELECT id FROM public.revenda_kits WHERE slug='${slug}'`).then((r) => r.id);
 const reservado = async (pid) => num((await um(
@@ -235,11 +244,11 @@ const criarNormal = (user, items, extra = {}) => rpc(user, `SELECT public.place_
   '${extra.ref ?? crypto.randomUUID()}', NULL, NULL, NULL, NULL, NULL,
   '${extra.tipo ?? "revendedor"}', '${LOJA_LDA}') AS r`);
 
-/* =================================================== 1. OS CINCO KITS */
-console.log("\n--- 1. catálogo de kits: cinco, pela ordem oficial ---");
+/* =================================================== 1. OS NOVE KITS */
+console.log("\n--- 1. catálogo de kits: nove, pela ordem oficial ---");
 const cat = await rpc(REV, `SELECT public.revenda_kits_catalogo() AS r`);
 check("1. revendedor lê o catálogo de kits", Array.isArray(cat.ok), cat.erro);
-check("1. são exactamente cinco", cat.ok?.length === 5, String(cat.ok?.length));
+check("1. são exactamente nove", cat.ok?.length === 9, String(cat.ok?.length));
 KITS.forEach((k, i) => {
   const c = cat.ok?.[i] ?? {};
   check(`1. #${i + 1} ${k.nome} (ordem ${k.ordem})`, c.slug === k.slug && c.ordem === k.ordem && c.nome === k.nome, JSON.stringify({ slug: c.slug, ordem: c.ordem }));
@@ -275,11 +284,11 @@ console.log("\n--- 3. custos internos: só a gestão ---");
 const revVe = await asUser(REV, () => q(`SELECT * FROM public.revenda_kits`));
 check("3. revendedor não lê a tabela revenda_kits (RLS)", revVe.length === 0, `linhas=${revVe.length}`);
 const gerVe = await asUser(GER, () => q(`SELECT * FROM public.revenda_kits`));
-check("3. gestor lê os cinco kits com custos", gerVe.length === 5, `linhas=${gerVe.length}`);
+check("3. gestor lê os nove kits com custos", gerVe.length === 9, `linhas=${gerVe.length}`);
 const gestRev = await rpc(REV, `SELECT public.gestao_kits_revenda() AS r`);
 check("3. revendedor não chama a gestão dos kits", /Só a gestão/i.test(gestRev.erro ?? ""), gestRev.erro);
 const gest = await rpc(GER, `SELECT public.gestao_kits_revenda() AS r`);
-check("3. gestor lê a gestão dos kits", Array.isArray(gest.ok?.kits) && gest.ok.kits.length === 5, gest.erro);
+check("3. gestor lê a gestão dos kits", Array.isArray(gest.ok?.kits) && gest.ok.kits.length === 9, gest.erro);
 KITS.forEach((k, i) => {
   const g = gest.ok?.kits?.[i] ?? {};
   check(`3. ${k.slug}: custo INUKA ${k.custo} Kz`, num(g.custo_inukha) === k.custo, String(g.custo_inukha));
@@ -586,8 +595,9 @@ check("9. SENIOR: linhas somam exactamente o total", Math.abs(senSoma - 484048) 
 check("9. SENIOR: inclui Signature sem preço escrito (peso pela tabela de loja)", (await reservado(P.sig1)) === totalSeniorAntes + 1 || (await reservado(P.sig2)) === 1, `linhas=${senLinhas}`);
 const senItensDb = await q(`SELECT kit_categoria, SUM(quantity)::int q FROM public.order_items WHERE order_id='${oSenior.ok?.order_id}' GROUP BY kit_categoria`);
 const senMap = Object.fromEntries(senItensDb.map((r) => [r.kit_categoria, r.q]));
+const senComp = KITS.find((k) => k.slug === "senior-online-partner").comp;
 check("9. SENIOR: composição gravada na encomenda",
-  JSON.stringify(Object.keys(senMap).sort().map((c) => [c, senMap[c]])) === JSON.stringify(Object.keys(KITS[4].comp).sort().map((c) => [c, KITS[4].comp[c]])),
+  JSON.stringify(Object.keys(senMap).sort().map((c) => [c, senMap[c]])) === JSON.stringify(Object.keys(senComp).sort().map((c) => [c, senComp[c]])),
   JSON.stringify(senMap));
 
 /* ============================== 10. DUPLICADO NÃO CRIA OUTRA ENCOMENDA */
@@ -635,7 +645,7 @@ check("12. SENIOR: 1 encomenda vendida", gSenior.vendidos === 1, String(gSenior.
 const encSen = (gSenior.encomendas ?? [])[0] ?? {};
 const encSenCats = new Set((encSen.itens ?? []).map((it) => it.categoria_kit));
 check("12. SENIOR: referências das 7 categorias ligadas à encomenda", encSenCats.size === 7, [...encSenCats].join(","));
-check("12. totais gerais: 5 kits e 4 vendas não canceladas", gest2.ok?.totais?.kits === 5 && gest2.ok?.totais?.vendidos === 4, JSON.stringify(gest2.ok?.totais));
+check("12. totais gerais: 9 kits e 4 vendas não canceladas", gest2.ok?.totais?.kits === 9 && gest2.ok?.totais?.vendidos === 4, JSON.stringify(gest2.ok?.totais));
 check("12. valor vendido = soma dos kits não cancelados (45.828 + 120.686×2 + 484.048 = 771.248)",
   num(gest2.ok?.totais?.valor_vendido) === 45828 + 120686 * 2 + 484048, String(gest2.ok?.totais?.valor_vendido));
 
@@ -669,7 +679,37 @@ check("14. nenhuma encomenda tem o mesmo produto em duas linhas", dupLinhas.leng
 const dupMov = await q(`SELECT reference, product_id, count(*)::int n FROM public.inventory_movements WHERE type='reservation' GROUP BY 1,2 HAVING count(*) > 1`);
 check("14. nenhuma reserva repetida para a mesma referência", dupMov.length === 0, JSON.stringify(dupMov));
 const kitsNaBase = await um(`SELECT count(*)::int n FROM public.revenda_kits`);
-check("14. continuam a existir exactamente cinco kits", kitsNaBase.n === 5, String(kitsNaBase.n));
+check("14. continuam a existir exactamente nove kits", kitsNaBase.n === 9, String(kitsNaBase.n));
+
+/* ============================== 15. NOVOS KITS: ROI, 50/50 E ORDEM */
+console.log("\n--- 15. kits novos: ordem, ROI oficial e divisão de lucro ~50/50 ---");
+const ordemFinal = (cat.ok ?? []).map((k) => `${k.ordem}:${k.slug}`);
+check("15. ordem final 1 SMALL → 9 PREMIUM ONLINE",
+  ordemFinal.join("|") === "1:small-partner|2:starter-partner|3:growth-partner|4:medium-partner|5:large-partner|6:junior-online-partner|7:senior-online-partner|8:elite-online-partner|9:premium-online-partner",
+  ordemFinal.join("|"));
+const ROI_OFICIAL = {
+  "small-partner": 37.5, "starter-partner": 32.5, "growth-partner": 34.1, "medium-partner": 34.2, "large-partner": 33.8,
+  "junior-online-partner": 34.0, "senior-online-partner": 33.3, "elite-online-partner": 33.4, "premium-online-partner": 33.4,
+};
+for (const k of KITS) {
+  const c = cat.ok?.find((x) => x.slug === k.slug) ?? {};
+  check(`15. ${k.slug}: ROI = lucro potencial / investimento = ${ROI_OFICIAL[k.slug]}%`,
+    Math.abs(num(c.margem_revendedor_pct) - ROI_OFICIAL[k.slug]) < 0.11, String(c.margem_revendedor_pct));
+  check(`15. ${k.slug}: venda final - investimento = lucro potencial`, k.venda - k.rev === k.lucroR, String(k.venda - k.rev));
+}
+for (const slug of NOVOS) {
+  const k = KITS.find((x) => x.slug === slug);
+  const g = gest.ok?.kits?.find((x) => x.slug === slug) ?? {};
+  check(`15. ${slug}: lucro INUKA = lucro do revendedor (divisão 50/50)`, num(g.lucro_inukha) === num(g.lucro_revendedor) && num(g.lucro_inukha) === k.lucroI, `${g.lucro_inukha}/${g.lucro_revendedor}`);
+  check(`15. ${slug}: lucro INUKA + lucro revendedor = lucro bruto total`,
+    Math.abs((num(g.lucro_inukha) + num(g.lucro_revendedor)) - (k.venda - k.custo)) < 0.01, String(k.venda - k.custo));
+}
+const gElite = gest.ok?.kits?.find((x) => x.slug === "elite-online-partner") ?? {};
+check("15. ELITE ONLINE: 7 categorias na montagem", (gElite.montagem ?? []).length === 7, String(gElite.montagem?.length));
+const gPremium = gest.ok?.kits?.find((x) => x.slug === "premium-online-partner") ?? {};
+check("15. PREMIUM ONLINE: 7 categorias na montagem", (gPremium.montagem ?? []).length === 7, String(gPremium.montagem?.length));
+check("15. catálogo do revendedor nunca expõe custos internos dos novos kits",
+  !/custo_inukha|lucro_inukha|margem_inukha/.test(JSON.stringify(cat.ok?.filter((k) => NOVOS.includes(k.slug)) ?? [])));
 
 console.log(failures === 0 ? "\nTODOS OS CENÁRIOS DOS KITS PASSARAM" : `\n${failures} VERIFICAÇÃO(ÕES) FALHARAM`);
 process.exit(failures === 0 ? 0 : 1);

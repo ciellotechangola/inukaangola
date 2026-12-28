@@ -76,6 +76,8 @@ const PARTES = [
   { ficheiro: "migrations/0059_estatisticas_visitas.sql", titulo: "ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)" },
   { ficheiro: "migrations/0060_kits_revenda_inuka_2027.sql", titulo: "KITS DE REVENDA INUKA BUSINESS PARTNERS 2027" },
   { ficheiro: "migrations/0061_simulacao_perfis_bloqueio_escritas.sql", titulo: "SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS" },
+  { ficheiro: "migrations/0062_catalogo_integrado_referencias_kit.sql", titulo: "CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS" },
+  { ficheiro: "migrations/0063_kits_revenda_nove_niveis.sql", titulo: "KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS" },
 ];
 
 const cabecalho = `-- =============================================================================

@@ -357,8 +357,8 @@ export default function CatalogoGrosso({
       )}
 
       {/* ------------------------------------------- KITS DE REVENDA 2027 */}
-      {/* Primeira secção do catálogo: os cinco kits oficiais, pela ordem
-          Small → Senior. Os produtos individuais ficam abaixo, intactos. */}
+      {/* Primeira secção do catálogo: os nove kits oficiais, pela ordem
+          Small → Premium Online. Os produtos individuais ficam abaixo, intactos. */}
       <KitsRevenda kits={kits} />
 
       {/* ------------------------------------------------------------ FILTROS */}

@@ -128,9 +128,23 @@ export default function KitsRevenda({ kits }: { kits: KitRevenda[] }) {
                       {formatCurrency(kit.lucro_revendedor)}
                     </p>
                   </div>
+                  <div className="col-span-2 flex items-center justify-between gap-2 border-t border-[#242424] pt-2.5">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-[#8A8A8A]">
+                      ROI potencial
+                    </span>
+                    <span className="text-sm font-bold text-[#E8C766]">
+                      {kit.margem_revendedor_pct.toLocaleString("pt-PT", {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                      })}
+                      %
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-2 text-[11px] text-[#6F6F6F]">
-                  Margem potencial de {kit.margem_revendedor_pct.toLocaleString("pt-PT", {
+                <p className="mt-2 text-[11px] leading-relaxed text-[#6F6F6F]">
+                  ROI = lucro potencial ÷ investimento. Retorno potencial de{" "}
+                  {kit.margem_revendedor_pct.toLocaleString("pt-PT", {
+                    minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                   })}
                   % sobre o investimento.

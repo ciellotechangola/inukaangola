@@ -499,6 +499,16 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
                 {formatCurrency(kit.lucro_revendedor)}
               </span>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-[#A3A3A3]">ROI potencial</span>
+              <span className="text-sm font-bold text-[#E8C766]">
+                {kit.margem_revendedor_pct.toLocaleString("pt-PT", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+                %
+              </span>
+            </div>
           </div>
 
           <p className="mt-3 rounded-lg border border-[#3A3118] bg-[#201A0C]/60 px-3 py-2 text-[11px] leading-relaxed text-[#C9B37A]">

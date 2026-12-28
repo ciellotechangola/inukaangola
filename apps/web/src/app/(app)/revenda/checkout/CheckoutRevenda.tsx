@@ -804,6 +804,16 @@ export default function CheckoutRevenda({
                     {formatCurrency(kit.lucro_revendedor)}
                   </span>
                 </div>
+                <div className="flex items-center justify-between text-[#A3A3A3]">
+                  <span>ROI potencial</span>
+                  <span className="font-semibold text-[#E8C766]">
+                    {((kit.lucro_revendedor / Math.max(1, kit.preco_revendedor)) * 100).toLocaleString(
+                      "pt-PT",
+                      { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+                    )}
+                    %
+                  </span>
+                </div>
               </>
             )}
             <div className="flex items-center justify-between text-[#A3A3A3]">
