@@ -10,7 +10,7 @@
 --  APLICAR POR ORDEM. Este ficheiro cobre:
 --     SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
 --     … até …
---     KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
+--     MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
 --
 --  É idempotente: repetir uma parte não estraga nada.
 --
@@ -597,3 +597,24 @@ JOIN public.revenda_kits k ON k.slug = c.slug;
 
 -- Índice da ordem continua a servir a escada inteira; nada mais a alterar:
 -- RPCs de catálogo, selecção, gestão, encomenda e stock lêem a tabela.
+
+
+-- ###########################################################################
+-- ##  MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
+-- ###########################################################################
+
+-- =============================================================================
+--  0064 — MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
+-- =============================================================================
+--  Os acordos antigos com mínimo de 4 unidades passam a exigir 5 unidades
+--  no total do pedido, no catálogo a grosso, na selecção de kits e no checkout.
+--
+--  Não baixa a regra global (10 unidades, fixada na 0044) nem altera acordos
+--  já mais exigentes: só corrige fichas abaixo de 5.
+--  Idempotente.
+-- =============================================================================
+
+UPDATE public.revendedores
+   SET minimo_unidades = 5,
+       updated_at = now()
+ WHERE minimo_unidades < 5;

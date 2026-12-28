@@ -82,6 +82,7 @@
 --    PARTE 61  SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
 --    PARTE 62  CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS
 --    PARTE 63  KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
+--    PARTE 64  MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -89,7 +90,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 63 — ESQUEMA
+-- ##  PARTE 1 de 64 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -910,7 +911,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 63 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 64 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1717,7 +1718,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 63 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 64 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3156,7 +3157,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 63 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 64 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3965,7 +3966,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 63 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 64 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5916,7 +5917,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 63 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 64 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7331,7 +7332,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 63 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 64 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8414,7 +8415,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 63 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 64 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -9054,7 +9055,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 63 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 64 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9425,7 +9426,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 63 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 64 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9731,7 +9732,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 63 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 64 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10066,7 +10067,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 63 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 64 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10118,7 +10119,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 63 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 64 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11175,7 +11176,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 63 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 64 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11456,7 +11457,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 63 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 64 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12892,7 +12893,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 63 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 64 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13137,7 +13138,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 63 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 64 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13564,7 +13565,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 63 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 64 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13968,7 +13969,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 63 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 64 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14282,7 +14283,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 63 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 64 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14668,7 +14669,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 63 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 64 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15851,7 +15852,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 63 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 64 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -16064,7 +16065,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 63 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 64 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16606,7 +16607,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 63 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 64 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17636,7 +17637,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 63 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 64 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18764,7 +18765,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 63 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 64 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19602,7 +19603,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 63 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 64 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19709,7 +19710,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 63 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 64 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19802,7 +19803,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 63 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 64 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20192,7 +20193,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 63 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 64 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20438,7 +20439,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 63 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 64 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21040,7 +21041,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 63 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 64 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21560,7 +21561,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 63 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 64 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -22038,7 +22039,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 63 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 64 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22692,7 +22693,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 63 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 64 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23288,7 +23289,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 63 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 64 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23796,7 +23797,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 63 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 64 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23887,7 +23888,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 63 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 64 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24844,7 +24845,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 63 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 64 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25187,7 +25188,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 63 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 64 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25480,7 +25481,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 41 de 63 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ##  PARTE 41 de 64 — PREÇO EDITÁVEL POR QUEM VENDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -25740,7 +25741,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 42 de 63 — VALIDAÇÃO DA VENDA PELA GESTÃO
+-- ##  PARTE 42 de 64 — VALIDAÇÃO DA VENDA PELA GESTÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -29012,7 +29013,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 43 de 63 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
+-- ##  PARTE 43 de 64 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -30714,7 +30715,7 @@ GRANT EXECUTE ON FUNCTION public.definir_taxa_venda(uuid, numeric, text)  TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 44 de 63 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- ##  PARTE 44 de 64 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -32821,7 +32822,7 @@ GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 45 de 63 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
+-- ##  PARTE 45 de 64 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -32926,7 +32927,7 @@ COMMENT ON FUNCTION public.diagnostico_rls() IS
 
 
 -- ###########################################################################
--- ##  PARTE 46 de 63 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
+-- ##  PARTE 46 de 64 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -33788,7 +33789,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 47 de 63 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
+-- ##  PARTE 47 de 64 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -35055,7 +35056,7 @@ GRANT EXECUTE ON FUNCTION public.historico_gestor_provincial(uuid) TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 48 de 63 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
+-- ##  PARTE 48 de 64 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -35845,7 +35846,7 @@ CREATE POLICY order_status_history_insert ON public.order_status_history
 
 
 -- ###########################################################################
--- ##  PARTE 49 de 63 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
+-- ##  PARTE 49 de 64 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -36987,7 +36988,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_total_encomenda(uuid) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 50 de 63 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
+-- ##  PARTE 50 de 64 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -37398,7 +37399,7 @@ GRANT EXECUTE ON FUNCTION public.autorizar_pagamento_combinado(
 
 
 -- ###########################################################################
--- ##  PARTE 51 de 63 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
+-- ##  PARTE 51 de 64 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -37618,7 +37619,7 @@ CREATE INDEX IF NOT EXISTS idx_reseller_applications_status_created
 
 
 -- ###########################################################################
--- ##  PARTE 52 de 63 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
+-- ##  PARTE 52 de 64 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38048,7 +38049,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 53 de 63 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
+-- ##  PARTE 53 de 64 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -38507,7 +38508,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 54 de 63 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
+-- ##  PARTE 54 de 64 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38862,7 +38863,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 55 de 63 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
+-- ##  PARTE 55 de 64 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
 -- ###########################################################################
 
 -- =============================================================================
@@ -39493,7 +39494,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 56 de 63 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
+-- ##  PARTE 56 de 64 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -41011,7 +41012,7 @@ GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 57 de 63 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
+-- ##  PARTE 57 de 64 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -41995,7 +41996,7 @@ GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 58 de 63 — POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
+-- ##  PARTE 58 de 64 — POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -42098,7 +42099,7 @@ CREATE POLICY "inuka_msg_attachments_write" ON storage.objects
 
 
 -- ###########################################################################
--- ##  PARTE 59 de 63 — ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
+-- ##  PARTE 59 de 64 — ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -42594,7 +42595,7 @@ NOTIFY pgrst, 'reload schema';
 
 
 -- ###########################################################################
--- ##  PARTE 60 de 63 — KITS DE REVENDA INUKA BUSINESS PARTNERS 2027
+-- ##  PARTE 60 de 64 — KITS DE REVENDA INUKA BUSINESS PARTNERS 2027
 -- ###########################################################################
 
 -- =============================================================================
@@ -43718,7 +43719,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(
 
 
 -- ###########################################################################
--- ##  PARTE 61 de 63 — SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
+-- ##  PARTE 61 de 64 — SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -43850,7 +43851,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 62 de 63 — CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS
+-- ##  PARTE 62 de 64 — CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS
 -- ###########################################################################
 
 -- =============================================================================
@@ -44181,7 +44182,7 @@ GRANT EXECUTE ON FUNCTION public.revenda_kit_referencias(uuid, text) TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 63 de 63 — KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
+-- ##  PARTE 63 de 64 — KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -44296,3 +44297,24 @@ JOIN public.revenda_kits k ON k.slug = c.slug;
 
 -- Índice da ordem continua a servir a escada inteira; nada mais a alterar:
 -- RPCs de catálogo, selecção, gestão, encomenda e stock lêem a tabela.
+
+
+-- ###########################################################################
+-- ##  PARTE 64 de 64 — MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
+-- ###########################################################################
+
+-- =============================================================================
+--  0064 — MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
+-- =============================================================================
+--  Os acordos antigos com mínimo de 4 unidades passam a exigir 5 unidades
+--  no total do pedido, no catálogo a grosso, na selecção de kits e no checkout.
+--
+--  Não baixa a regra global (10 unidades, fixada na 0044) nem altera acordos
+--  já mais exigentes: só corrige fichas abaixo de 5.
+--  Idempotente.
+-- =============================================================================
+
+UPDATE public.revendedores
+   SET minimo_unidades = 5,
+       updated_at = now()
+ WHERE minimo_unidades < 5;

@@ -178,7 +178,7 @@ export function aplicarSimulacao(real: Profile, sim: SimulacaoSessao): Profile {
  * A base devolve `revendedor: null` para quem não é revendedor (o gestor não
  * tem ficha de grosso), e as páginas de revenda redireccionavam para a
  * candidatura. Em simulação usa-se esta ficha — com os valores por omissão da
- * casa (mínimo 4 unidades) — para o catálogo, os kits e o checkout abrirem
+ * casa (mínimo 5 unidades) — para o catálogo, os kits e o checkout abrirem
  * exactamente como para um revendedor real.
  */
 export function painelRevendaSimulado(profile: Profile): MinhaRevenda {
@@ -194,12 +194,12 @@ export function painelRevendaSimulado(profile: Profile): MinhaRevenda {
       provincia: null,
       loja_id: null,
       desconto: null,
-      minimo_unidades: 4,
+      minimo_unidades: 5,
       status: "activo",
       nota: "Ficha fictícia — modo de simulação.",
     },
     regras: {
-      minimo_unidades: 4,
+      minimo_unidades: 5,
       minimo_produtos: 1,
       reducoes: [],
       margem_alvo: 0.2,

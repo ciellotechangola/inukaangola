@@ -54,7 +54,7 @@ export interface MinhaRevenda {
   /**
    * As regras do grosso, calculadas na base.
    *
-   * `minimo_unidades` é o mínimo **do pedido inteiro** (4 por regra da casa):
+   * `minimo_unidades` é o mínimo **do pedido inteiro** (5 por regra da casa):
    * cada linha pode levar 1 unidade, e quem soma é o carrinho. Desde a 0035
    * deixou de existir um mínimo por linha.
    *
@@ -161,7 +161,7 @@ export function normalizarMinhaRevenda(bruto: unknown): MinhaRevenda {
           loja_id: (rev.loja_id as string | null) ?? null,
           // `null` é informação: sem acordo próprio, manda a tabela.
           desconto: rev.desconto === null || rev.desconto === undefined ? null : numero(rev.desconto),
-          minimo_unidades: numero(rev.minimo_unidades) || 4,
+          minimo_unidades: numero(rev.minimo_unidades) || 5,
           status:
             rev.status === "suspenso" || rev.status === "encerrado" ? rev.status : "activo",
           nota: (rev.nota as string | null) ?? null,
@@ -170,7 +170,7 @@ export function normalizarMinhaRevenda(bruto: unknown): MinhaRevenda {
     // Sem `regras` (migração 0031/0032 por aplicar) ficam os valores antigos:
     // só o mínimo de unidades, sem mínimo de produtos nem tabela.
     regras: {
-      minimo_unidades: numero(regras.minimo_unidades) || numero(rev?.minimo_unidades) || 4,
+      minimo_unidades: numero(regras.minimo_unidades) || numero(rev?.minimo_unidades) || 5,
       minimo_produtos: numero(regras.minimo_produtos) || 1,
       reducoes: Array.isArray(regras.reducoes)
         ? (regras.reducoes as unknown[]).map(numero).filter((n) => n > 0)
@@ -210,7 +210,7 @@ export function normalizarCatalogo(linhas: unknown[]): ProdutoGrosso[] {
           : numero(l.lucro_unidade),
       margem_pct: numero(l.margem_pct),
       desconto_pct: numero(l.desconto_pct),
-      minimo: numero(l.minimo) || 4,
+      minimo: numero(l.minimo) || 5,
       stock: l.stock === null || l.stock === undefined ? null : numero(l.stock),
     };
   });

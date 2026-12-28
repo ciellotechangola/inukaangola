@@ -58,7 +58,7 @@ export default function NovoRevendedor({
   const [email, setEmail] = useState("");
   const [provincia, setProvincia] = useState(provinciaFixa ?? "");
   const [desconto, setDesconto] = useState("35");
-  const [minimo, setMinimo] = useState("4");
+  const [minimo, setMinimo] = useState("5");
   const [password, setPassword] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [ver, setVer] = useState(false);
@@ -136,7 +136,7 @@ export default function NovoRevendedor({
             Number.isFinite(descontoNum) && String(desconto).trim() !== ""
               ? descontoNum / 100
               : null,
-          minimo: Number.isFinite(minimoNum) && minimoNum > 0 ? Math.max(4, minimoNum) : 4,
+          minimo: Number.isFinite(minimoNum) && minimoNum > 0 ? Math.max(5, minimoNum) : 5,
         }),
       });
 

@@ -289,7 +289,7 @@ export default async function RevendedoresPage() {
     const lista = (bruto.produtos ?? []) as Record<string, unknown>[];
 
     catalogo = {
-      minimo_unidades: Number(bruto.minimo_unidades) || 4,
+      minimo_unidades: Number(bruto.minimo_unidades) || 5,
       desconto: Number(bruto.desconto) || descontoEmpresa,
       reducoes: Array.isArray(bruto.reducoes)
         ? (bruto.reducoes as unknown[]).map(Number).filter((n) => n > 0)
@@ -333,7 +333,7 @@ export default async function RevendedoresPage() {
     }[];
 
     catalogo = {
-      minimo_unidades: 4,
+      minimo_unidades: 5,
       desconto: descontoEmpresa,
       reducoes: [3500, 4000, 5000],
       margem_alvo: 0.2,

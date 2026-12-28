@@ -51,7 +51,7 @@ export default function AprovarCandidatura({
     provinciaFixa ?? candidatura.provincia_id ?? ""
   );
   const [desconto, setDesconto] = useState("");
-  const [minimo, setMinimo] = useState("4");
+  const [minimo, setMinimo] = useState("5");
   const [ver, setVer] = useState(false);
   const [erro, setErro] = useState("");
   const [aGuardar, setAGuardar] = useState(false);
@@ -111,7 +111,7 @@ export default function AprovarCandidatura({
             Number.isFinite(descontoNum) && String(desconto).trim() !== ""
               ? descontoNum / 100
               : null,
-          minimo: Number.isFinite(minimoNum) && minimoNum > 0 ? Math.max(4, minimoNum) : 4,
+          minimo: Number.isFinite(minimoNum) && minimoNum > 0 ? Math.max(5, minimoNum) : 5,
         }),
       });
 

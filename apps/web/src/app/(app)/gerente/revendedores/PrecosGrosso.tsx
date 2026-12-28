@@ -156,7 +156,7 @@ export default function PrecosGrosso({
     setMinimoGravado(false);
     const n = Number(minimo.replace(/[^0-9]/g, ""));
     if (!Number.isFinite(n) || n < 4) {
-      setErro("O mínimo é de 4 unidades no total do pedido, ou mais.");
+      setErro("O mínimo é de 5 unidades no total do pedido, ou mais.");
       return;
     }
 

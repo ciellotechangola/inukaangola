@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Ser revendedor INUKA · preço de grosso",
   description:
-    "Compre INUKA ao preço de grosso, a partir de 4 unidades, e revenda em Angola. Catálogo directo, Apoio Inuka Business dedicado na sua província e apoio nacional.",
+    "Compre INUKA ao preço de grosso, a partir de 5 unidades, e revenda em Angola. Catálogo directo, Apoio Inuka Business dedicado na sua província e apoio nacional.",
 };
 
 /**

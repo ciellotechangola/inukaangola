@@ -348,7 +348,7 @@ function FichaRevendedor({
       const { error } = await supabase.rpc("actualizar_revendedor", {
         p_id: revendedor.id,
         p_desconto: String(desconto).trim() === "" ? null : d / 100,
-        p_minimo: Number.isFinite(m) && m > 0 ? Math.max(4, Math.round(m)) : null,
+        p_minimo: Number.isFinite(m) && m > 0 ? Math.max(5, Math.round(m)) : null,
         p_status: estado ?? null,
         p_nota: null,
         // Campo vazio = «volta ao desconto da empresa». Sem esta bandeira,
