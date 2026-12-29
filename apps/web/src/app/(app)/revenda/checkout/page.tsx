@@ -69,6 +69,7 @@ export default async function CheckoutRevendaPage({
           activo: painel.revendedor.status === "activo",
         }}
         clienteNome={profile.full_name}
+        contaUserId={profile.id}
         semMigracao={semMigracao}
         sem0050={sem0050}
         kitSlug={kitSlug}

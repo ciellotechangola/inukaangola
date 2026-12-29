@@ -33,6 +33,7 @@ import {
   limparCarrinhoRevenda,
 } from "@/lib/revenda-carrinho";
 import { formatCurrency } from "@/lib/utils";
+import { lerPreferenciaPagamento } from "@/lib/preferencias-pagamento";
 
 interface RevendedorCheckout {
   id: string;
@@ -54,6 +55,8 @@ interface Props {
    * A proposta de referências está guardada no dispositivo, por revendedor.
    */
   kitSlug?: string | null;
+  /** Id da conta de acesso, para ler a preferência guardada no perfil. */
+  contaUserId?: string | null;
 }
 
 interface Sucesso {
@@ -85,6 +88,7 @@ export default function CheckoutRevenda({
   semMigracao,
   sem0050 = false,
   kitSlug = null,
+  contaUserId,
 }: Props) {
   const router = useRouter();
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
@@ -118,9 +122,20 @@ export default function CheckoutRevenda({
     setCarrinho(lerCarrinhoRevenda(revendedor.id));
     const pendente = lerKitPendente(revendedor.id);
     setKitPendente(pendente && kitSlug && pendente.kit_slug === kitSlug ? pendente : null);
+    // A preferência guardada no perfil (pagamento/levantamento/entrega) é só
+    // uma sugestão: não confirma pagamento nem substitui a validação do checkout.
+    const pref = contaUserId ? lerPreferenciaPagamento("revendedor", contaUserId) : null;
+    if (pref) {
+      if (pref.modalidade) setDeliveryMethod(pref.modalidade);
+      if (pref.destino?.provinciaId) setDestino(pref.destino);
+      if (pref.modalidade === "pickup" && pref.provincia_id) {
+        setPickupProvincia(pref.provincia_id);
+        setPickupLojaId(pref.loja_id ?? "");
+      }
+    }
     setKitLido(true);
     setReady(true);
-  }, [revendedor.id, kitSlug]);
+  }, [revendedor.id, kitSlug, contaUserId]);
 
   useEffect(() => {
     if (ready) gravarCarrinhoRevenda(revendedor.id, carrinho);
@@ -365,6 +380,8 @@ export default function CheckoutRevenda({
               <CartaoPagamentoEncomenda
                 estado={success.estado}
                 clienteNome={clienteNome}
+                conta="revendedor"
+                contaUserId={contaUserId}
                 aoActualizar={actualizarEstadoFinanceiro}
               />
             </div>

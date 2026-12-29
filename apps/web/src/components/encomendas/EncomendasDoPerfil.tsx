@@ -469,6 +469,8 @@ export default async function EncomendasDoPerfil({
                     <CartaoPagamentoEncomenda
                       estado={estadoFinanceiro}
                       clienteNome={profile.full_name}
+                      conta={tipoConta === "revendedor" ? "revendedor" : "cliente"}
+                      contaUserId={profile.id}
                     />
                   </div>
 

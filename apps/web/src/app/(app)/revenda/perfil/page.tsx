@@ -4,6 +4,8 @@ import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import { normalizarFicha } from "@/lib/rede";
 import FichaRevendedorProfissional from "@/components/revenda/FichaRevendedorProfissional";
+import PreferenciasPagamentoEntrega from "@/components/pagamentos/PreferenciasPagamentoEntrega";
+import { SELECT_PROVINCIA, type Provincia } from "@/lib/provincias";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +53,16 @@ export default async function PerfilRevendaPage() {
     );
   }
 
-  const { data, error } = await supabase.rpc("revendedor_ficha", { p_id: id as string });
+  const [{ data, error }, provinciasRes] = await Promise.all([
+    supabase.rpc("revendedor_ficha", { p_id: id as string }),
+    supabase
+      .from("provincias")
+      .select(SELECT_PROVINCIA)
+      .eq("is_active", true)
+      .order("nome", { ascending: true }),
+  ]);
   const ficha = normalizarFicha(data);
+  const provincias = (provinciasRes.data ?? []) as Provincia[];
 
   if (error || !ficha) {
     return (
@@ -72,11 +82,21 @@ export default async function PerfilRevendaPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
       <FichaRevendedorProfissional
         ficha={ficha}
         modo="proprio"
         voltar={{ href: "/revenda", label: "Área de revenda" }}
+      />
+
+      <PreferenciasPagamentoEntrega
+        conta="revendedor"
+        userId={perfil.id}
+        referencia={perfil.referencia}
+        telefone={ficha.revendedor.telefone}
+        provinciaInicial={perfil.provincia_id}
+        provincias={provincias}
+        continuarHref="/revenda/catalogo"
       />
     </main>
   );
