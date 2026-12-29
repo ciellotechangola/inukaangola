@@ -79,6 +79,7 @@ const PARTES = [
   { ficheiro: "migrations/0062_catalogo_integrado_referencias_kit.sql", titulo: "CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS" },
   { ficheiro: "migrations/0063_kits_revenda_nove_niveis.sql", titulo: "KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS" },
   { ficheiro: "migrations/0064_minimo_revenda_cinco_unidades.sql", titulo: "MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES" },
+  { ficheiro: "migrations/0065_preco_revenda_miniaturas_3500.sql", titulo: "AQUISIÇÃO REVENDEDOR: MINIATURAS 3 500 KZ" },
 ];
 
 const cabecalho = `-- =============================================================================

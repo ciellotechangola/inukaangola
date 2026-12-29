@@ -56,6 +56,7 @@ individuais idênticos às migrações:
 | `PATCH_CATALOGO_INTEGRADO.sql` | 0062 | Catálogo integrado: gatilho `trg_produtos_catalogo_revenda` põe cada produto novo no catálogo de revenda (preço automático pelo desconto da empresa, editável); `stock_produtos` e `revendedor_catalogo` passam a devolver o stock nacional somado; `revenda_kit_referencias(p_kit_id, p_categoria)` lista as referências activas com stock para substituir num kit |
 | `PATCH_KITS_9_NIVEIS.sql` | 0063 | Kits INUKA Business Partners 2027: escada de 9 níveis — acrescenta STARTER (7 un.), GROWTH (9 un.), ELITE ONLINE (50 un.) e PREMIUM ONLINE (60 un.), reordena os cinco existentes sem lhes alterar preços nem composição |
 | `PATCH_MINIMO_5_UNIDADES.sql` | 0064 | Mínimo do pedido de revenda passa de 4 para 5 unidades nos acordos antigos (catálogo a grosso, kits e checkout), sem baixar a regra global de 10 unidades |
+| `PATCH_MINIATURAS_3500.sql` | 0065 | Preço de aquisição do revendedor para «Miniaturas» actualizado de 3 000 Kz para 3 500 Kz, sem alterar preços de cliente nem os nove kits |
 
 ## Depois de executar
 
