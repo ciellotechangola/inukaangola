@@ -14,6 +14,8 @@ import {
 import { createClientServer } from "@/lib/supabase-server";
 import { getProfile } from "@/lib/auth";
 import CopiarReferencia from "@/components/CopiarReferencia";
+import PreferenciasPagamentoEntrega from "@/components/pagamentos/PreferenciasPagamentoEntrega";
+import { SELECT_PROVINCIA } from "@/lib/provincias";
 import type { Provincia } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -38,13 +40,18 @@ export default async function PerfilClientePage() {
 
   const supabase = await createClientServer();
 
-  const [provinciaRes, vinculoRes, encomendasRes, favoritosRes, conversasRes] =
+  const [provinciaRes, provinciasRes, vinculoRes, encomendasRes, favoritosRes, conversasRes] =
     await Promise.all([
       supabase
         .from("provincias")
         .select("id, nome, codigo, delegacao_nome, delegacao_telefone")
         .eq("id", profile.provincia_id ?? SEM_PROVINCIA)
         .maybeSingle(),
+      supabase
+        .from("provincias")
+        .select(SELECT_PROVINCIA)
+        .eq("is_active", true)
+        .order("nome", { ascending: true }),
       // O colaborador que acompanha este cliente. `customer_id` aponta para
       // `auth.users`, por isso o nome vem numa segunda consulta.
       supabase
@@ -69,6 +76,7 @@ export default async function PerfilClientePage() {
     ]);
 
   const provincia = (provinciaRes.data ?? null) as Provincia | null;
+  const provincias = (provinciasRes.data ?? []) as Provincia[];
 
   let colaborador: { full_name: string; phone: string | null } | null = null;
   if (vinculoRes.data) {
@@ -255,6 +263,20 @@ export default async function PerfilClientePage() {
           Para alterar o nome, o telefone ou a província, fale com a equipa — é a gestão que
           mantém os dados da conta.
         </p>
+      </section>
+
+      {/* Mesmas coordenadas bancárias, levantamento e entrega do perfil de
+          revendedor, ligadas a esta conta e sem obrigar escolha imediata. */}
+      <section className="mt-5 rounded-2xl border border-[#262626] bg-[#141414] p-4 sm:p-6">
+        <PreferenciasPagamentoEntrega
+          conta="cliente"
+          userId={profile.id}
+          referencia={profile.referencia}
+          telefone={profile.phone}
+          provinciaInicial={profile.provincia_id}
+          provincias={provincias}
+          continuarHref="/catalogo"
+        />
       </section>
 
       <p className="mt-6 text-center text-[10px] text-[#4F4F4F]">

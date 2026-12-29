@@ -16,6 +16,11 @@ import {
 import { NOTA_LUCRO_POTENCIAL, lerKitPendente, limparKitPendente, type KitPendente } from "@/lib/kits-revenda";
 import FotoProduto from "@/components/produto/FotoProduto";
 import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
+import AbasFinalizar, { type AbaFinalizar } from "@/components/pagamentos/AbasFinalizar";
+import CredenciaisPagamento from "@/components/pagamentos/CredenciaisPagamento";
+import PesquisaFinalizacao, {
+  type ResultadoPesquisaCompra,
+} from "@/components/pagamentos/PesquisaFinalizacao";
 import { createClientBrowser } from "@/lib/supabase-browser";
 import {
   estadoFinanceiroEncomenda,
@@ -91,6 +96,8 @@ export default function CheckoutRevenda({
   contaUserId,
 }: Props) {
   const router = useRouter();
+  const [aba, setAba] = useState<AbaFinalizar>("entrega");
+  const [referencia, setReferencia] = useState<string | null>(null);
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
   const [ready, setReady] = useState(false);
   // Obrigatório escolher: retirada na loja ou entrega ao cliente (0052).
@@ -169,11 +176,13 @@ export default function CheckoutRevenda({
       if (!user) return;
       const { data: perfil } = await supabase
         .from("profiles")
-        .select("provincia_id")
+        .select("provincia_id, referencia")
         .eq("id", user.id)
         .maybeSingle();
       if (!vivo || !perfil) return;
-      const pid = (perfil as { provincia_id?: string | null }).provincia_id;
+      const p = perfil as { provincia_id?: string | null; referencia?: string | null };
+      const pid = p.provincia_id;
+      if (p.referencia) setReferencia(p.referencia);
       if (pid) {
         setDestino((d) => (d.provinciaId ? d : { ...d, provinciaId: pid }));
         setPickupProvincia((actual) => actual || pid);
@@ -223,6 +232,14 @@ export default function CheckoutRevenda({
   // A taxa de entrega é sempre definida manualmente pela gestão (0056).
   const taxaPorDefinir = deliveryMethod === "delivery";
   const totalComEntrega = total;
+  const noCarrinho = Object.fromEntries(Object.entries(carrinho));
+  function adicionarDaPesquisa(p: ResultadoPesquisaCompra, quantidade = 1) {
+    if (kitModo) return;
+    setCarrinho((actual) => ({
+      ...actual,
+      [p.product_id]: (actual[p.product_id] ?? 0) + quantidade,
+    }));
+  }
 
   const codigoDestino = provincias.find((p) => p.id === destino.provinciaId)?.codigo ?? "";
   const pagamentoCombinado =
@@ -652,6 +669,30 @@ export default function CheckoutRevenda({
             <div className="mb-4 rounded-lg bg-red-950/50 p-3 text-sm text-red-200">{error}</div>
           )}
 
+          <AbasFinalizar aba={aba} onChange={setAba} />
+
+          {aba === "pagamento" && (
+            <CredenciaisPagamento
+              conta="revendedor"
+              userId={contaUserId ?? null}
+              referencia={referencia}
+              compacto
+            />
+          )}
+
+          {aba === "pesquisa" && (
+            <PesquisaFinalizacao
+              modo="revendedor"
+              produtosGrosso={produtos}
+              noCarrinho={noCarrinho}
+              onAdicionar={adicionarDaPesquisa}
+              kitModo={kitModo}
+              catalogoHref="/revenda/catalogo"
+            />
+          )}
+
+          {aba === "entrega" && (
+            <div>
           <div className="mb-4 space-y-2">
             <p className="text-[11px] uppercase tracking-wider text-[#8A8A8A]">
               Método de recebimento <span className="text-[#D4A017]">*</span>
@@ -780,6 +821,8 @@ export default function CheckoutRevenda({
             rows={2}
             className="mb-4 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
+            </div>
+          )}
 
           {kitModo ? (
             <div className="mb-4 rounded-lg border border-[#2F6B45] bg-[#0F2A18] px-3 py-2 text-[11px] text-[#4ADE80]">
@@ -886,10 +929,10 @@ export default function CheckoutRevenda({
 
           <p className="mt-3 text-xs leading-relaxed text-[#8A8A8A]">
             {!deliveryMethod
-              ? "Escolha o método de recebimento para ver as condições de pagamento."
+              ? "Escolha o método de recebimento na aba Entrega. As coordenadas bancárias e Express estão na aba Pagamento."
               : pagamentoCombinado
-                ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
-                : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida à sua conta."}
+                ? "Pagamento combinado com um representante INUKA. Consulte a aba Pagamento para as coordenadas existentes; nenhuma cobrança é feita nesta etapa."
+                : "Consulte a aba Pagamento para as coordenadas Express ou IBAN já configuradas pela INUKA. Salvo autorização comercial individual da gestão, o pagamento é antecipado."}
           </p>
         </div>
       </div>

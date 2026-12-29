@@ -14,6 +14,11 @@ import {
   type EstadoFinanceiro,
 } from "@/lib/api";
 import CartaoPagamentoEncomenda from "@/components/pagamentos/CartaoPagamentoEncomenda";
+import AbasFinalizar, { type AbaFinalizar } from "@/components/pagamentos/AbasFinalizar";
+import CredenciaisPagamento from "@/components/pagamentos/CredenciaisPagamento";
+import PesquisaFinalizacao, {
+  type ResultadoPesquisaCompra,
+} from "@/components/pagamentos/PesquisaFinalizacao";
 import { formatCurrency } from "@/lib/utils";
 import type { Provincia } from "@/lib/provincias";
 import SeletorLojaLevantamento from "@/components/encomendas/SeletorLojaLevantamento";
@@ -21,7 +26,10 @@ import { MENSAGEM_SEM_LOJA_LEVANTAMENTO } from "@/lib/api";
 
 export default function CartPage() {
   const router = useRouter();
-  const { items, total, setQuantity, remove, clear, ready } = useCart();
+  const { items, total, setQuantity, remove, clear, add, ready } = useCart();
+  const [aba, setAba] = useState<AbaFinalizar>("entrega");
+  const [contaUserId, setContaUserId] = useState<string | null>(null);
+  const [referencia, setReferencia] = useState<string | null>(null);
 
   // Obrigatório escolher: retirada na loja ou entrega ao cliente (0052).
   const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery" | null>(null);
@@ -86,13 +94,19 @@ export default function CartPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
+      if (vivo) setContaUserId(user.id);
       const { data: perfil } = await supabase
         .from("profiles")
-        .select("provincia_id, phone")
+        .select("provincia_id, phone, referencia")
         .eq("id", user.id)
         .maybeSingle();
       if (!vivo || !perfil) return;
-      const p = perfil as { provincia_id?: string | null; phone?: string | null };
+      const p = perfil as {
+        provincia_id?: string | null;
+        phone?: string | null;
+        referencia?: string | null;
+      };
+      if (p.referencia) setReferencia(p.referencia);
       if (p.provincia_id) {
         setDestino((d) => (d.provinciaId ? d : { ...d, provinciaId: p.provincia_id as string }));
         setPickupProvincia((actual) => actual || (p.provincia_id as string));
@@ -108,6 +122,13 @@ export default function CartPage() {
   // a gestão indicar o valor e a descrição. Nada de valores inventados.
   const taxaPorDefinir = deliveryMethod === "delivery";
   const totalComEntrega = total;
+  const noCarrinho = Object.fromEntries(items.map((i) => [i.product_id, i.quantity]));
+  function adicionarDaPesquisa(p: ResultadoPesquisaCompra, quantidade = 1) {
+    add(
+      { product_id: p.product_id, name: p.nome, price: p.preco, image: p.imagem },
+      quantidade
+    );
+  }
 
   // A política real é decidida pela base no momento da encomenda. Aqui só
   // antecipamos a regra territorial para avisar o cliente antes de confirmar.
@@ -393,6 +414,28 @@ export default function CartPage() {
             <div className="mb-4 rounded-lg bg-red-950/50 p-3 text-sm text-red-200">{error}</div>
           )}
 
+          <AbasFinalizar aba={aba} onChange={setAba} />
+
+          {aba === "pagamento" && (
+            <CredenciaisPagamento
+              conta="cliente"
+              userId={contaUserId}
+              referencia={referencia}
+              compacto
+            />
+          )}
+
+          {aba === "pesquisa" && (
+            <PesquisaFinalizacao
+              modo="cliente"
+              noCarrinho={noCarrinho}
+              onAdicionar={adicionarDaPesquisa}
+              catalogoHref="/catalogo"
+            />
+          )}
+
+          {aba === "entrega" && (
+            <div>
           <div className="mb-4 space-y-2">
             <p className="text-[11px] uppercase tracking-wider text-[#8A8A8A]">
               Método de recebimento <span className="text-[#D4A017]">*</span>
@@ -519,6 +562,8 @@ export default function CartPage() {
             rows={2}
             className="mb-4 w-full rounded-lg border border-[#404040] bg-[#111111] px-3 py-2 text-sm text-[#F5F5F5] placeholder:text-[#525252] focus:border-[#D4A017] focus:outline-none"
           />
+            </div>
+          )}
 
           <div className="mb-4 space-y-1.5 border-t border-[#262626] pt-4 text-sm">
             <div className="flex items-center justify-between text-[#A3A3A3]">
@@ -578,10 +623,10 @@ export default function CartPage() {
 
           <p className="mt-3 text-xs leading-relaxed text-[#8A8A8A]">
             {!deliveryMethod
-              ? "Escolha o método de recebimento para ver as condições de pagamento."
+              ? "Escolha o método de recebimento na aba Entrega. As coordenadas bancárias e Express estão na aba Pagamento."
               : pagamentoCombinado
-                ? "Pagamento combinado com um representante INUKA. Nenhuma cobrança é feita nesta etapa."
-                : "Nas restantes províncias o pagamento é antecipado por Express ou IBAN, salvo autorização comercial individual concedida pela gestão INUKA."}
+                ? "Pagamento combinado com um representante INUKA. Consulte a aba Pagamento para as coordenadas existentes; nenhuma cobrança é feita nesta etapa."
+                : "Consulte a aba Pagamento para as coordenadas Express ou IBAN já configuradas pela INUKA. Salvo autorização comercial individual da gestão, o pagamento é antecipado."}
           </p>
         </div>
       </div>
