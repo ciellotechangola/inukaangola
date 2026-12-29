@@ -22,6 +22,7 @@ import { gravarCarrinhoRevenda, lerCarrinhoRevenda } from "@/lib/revenda-carrinh
 import type { ProdutoGrosso } from "@/lib/revenda";
 import type { KitRevenda } from "@/lib/kits-revenda";
 import KitsRevenda from "./KitsRevenda";
+import PesquisaCatalogoGrosso from "./PesquisaCatalogoGrosso";
 
 interface LinhaCarrinho {
   produto: ProdutoGrosso;
@@ -72,6 +73,7 @@ export default function CatalogoGrosso({
   revendedor: { id: string; nome: string };
   semMigracao: boolean;
 }) {
+  const [abaCatalogo, setAbaCatalogo] = useState<"kits" | "produtos" | "pesquisa">("kits");
   const [procura, setProcura] = useState("");
   const [categoria, setCategoria] = useState("");
   const [carrinho, setCarrinho] = useState<Record<string, number>>({});
@@ -356,11 +358,56 @@ export default function CatalogoGrosso({
         </div>
       )}
 
+      {/* Abas do catálogo: «Pesquisa» procura kits e produtos no mesmo campo. */}
+      <div
+        role="tablist"
+        aria-label="Secções do catálogo de grosso"
+        className="mb-6 grid grid-cols-3 gap-1 rounded-xl border border-[#2A2A2A] bg-[#121212] p-1"
+      >
+        {(
+          [
+            ["kits", "Kits 2027"],
+            ["produtos", "Produtos"],
+            ["pesquisa", "Pesquisa"],
+          ] as const
+        ).map(([id, rotulo]) => {
+          const activo = abaCatalogo === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activo}
+              onClick={() => setAbaCatalogo(id)}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold tracking-wide transition sm:text-sm ${
+                activo
+                  ? "bg-[#D4A017] text-[#111111]"
+                  : "text-[#A3A3A3] hover:bg-[#1C1C1C] hover:text-[#F5F5F5]"
+              }`}
+            >
+              {id === "pesquisa" && <Search className="h-3.5 w-3.5 shrink-0" />}
+              {rotulo}
+            </button>
+          );
+        })}
+      </div>
+
+      {abaCatalogo === "pesquisa" && (
+        <PesquisaCatalogoGrosso
+          kits={kits}
+          produtos={produtos}
+          carrinho={carrinho}
+          onAdicionar={adicionar}
+        />
+      )}
+
       {/* ------------------------------------------- KITS DE REVENDA 2027 */}
       {/* Primeira secção do catálogo: os nove kits oficiais, pela ordem
           Small → Premium Online. Os produtos individuais ficam abaixo, intactos. */}
-      <KitsRevenda kits={kits} />
+      {abaCatalogo === "kits" && <KitsRevenda kits={kits} />}
 
+      {(abaCatalogo === "kits" || abaCatalogo === "produtos") && (
+      <div>
       {/* ------------------------------------------------------------ FILTROS */}
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <label className="relative flex-1 sm:max-w-xs">
@@ -640,6 +687,8 @@ export default function CatalogoGrosso({
             );
           })}
         </div>
+      )}
+      </div>
       )}
 
       {/* ------------------------------------------------- RESUMO DO PEDIDO */}
