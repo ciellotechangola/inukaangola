@@ -197,6 +197,24 @@ export default function PesquisaCatalogoGrosso({
                   <p className="text-base font-bold text-[#FFD76A]">
                     {formatCurrency(k.preco_revendedor)}
                   </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-[#242424] pt-2.5">
+                    <div className="min-w-0">
+                      <p className="text-[9.5px] uppercase tracking-wider text-[#8A8A8A]">
+                        Retorno bruto
+                      </p>
+                      <p className="mt-0.5 truncate text-[12px] font-semibold text-[#F5F5F5]">
+                        {formatCurrency(k.venda_final)}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9.5px] uppercase tracking-wider text-[#8A8A8A]">
+                        Retorno líquido
+                      </p>
+                      <p className="mt-0.5 truncate text-[12px] font-semibold text-[#4ADE80]">
+                        {formatCurrency(k.lucro_revendedor)}
+                      </p>
+                    </div>
+                  </div>
                 </div>
                 <Link
                   href={`/revenda/kits/${k.slug}`}

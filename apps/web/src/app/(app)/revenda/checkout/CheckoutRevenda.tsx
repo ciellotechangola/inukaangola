@@ -855,11 +855,17 @@ export default function CheckoutRevenda({
             {kitModo && kit && (
               <>
                 <div className="flex items-center justify-between text-[#A3A3A3]">
-                  <span>Venda final potencial</span>
+                  <span>
+                    Retorno bruto
+                    <span className="block text-[10px] text-[#6F6F6F]">Venda final potencial</span>
+                  </span>
                   <span className="text-[#E5E5E5]">{formatCurrency(kit.venda_final)}</span>
                 </div>
                 <div className="flex items-center justify-between text-[#A3A3A3]">
-                  <span>Lucro potencial</span>
+                  <span>
+                    Retorno líquido
+                    <span className="block text-[10px] text-[#6F6F6F]">Lucro potencial</span>
+                  </span>
                   <span className="font-semibold text-[#4ADE80]">
                     {formatCurrency(kit.lucro_revendedor)}
                   </span>

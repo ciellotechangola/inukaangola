@@ -485,7 +485,10 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-[#A3A3A3]">Venda final potencial</span>
+              <span className="text-sm text-[#A3A3A3]">
+                Retorno bruto
+                <span className="block text-[10px] text-[#6F6F6F]">Venda final potencial</span>
+              </span>
               <span className="text-sm font-semibold text-[#F5F5F5]">
                 {formatCurrency(kit.venda_final)}
               </span>
@@ -493,7 +496,10 @@ export default function SelecaoKit({ kit, revendedor }: Props) {
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm text-[#A3A3A3]">
                 <TrendingUp className="h-3.5 w-3.5 text-[#4ADE80]" />
-                Lucro potencial
+                <span>
+                  Retorno líquido
+                  <span className="block text-[10px] text-[#6F6F6F]">Lucro potencial</span>
+                </span>
               </span>
               <span className="text-base font-bold text-[#4ADE80]">
                 {formatCurrency(kit.lucro_revendedor)}

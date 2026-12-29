@@ -113,20 +113,22 @@ export default function KitsRevenda({ kits }: { kits: KitRevenda[] }) {
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#242424] pt-3">
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-[0.12em] text-[#8A8A8A]">
-                      Venda final potencial
+                      Retorno bruto
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#F5F5F5]">
                       {formatCurrency(kit.venda_final)}
                     </p>
+                    <p className="mt-0.5 text-[10px] text-[#6F6F6F]">Venda final potencial</p>
                   </div>
                   <div className="min-w-0">
                     <p className="flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-[#8A8A8A]">
                       <TrendingUp className="h-3 w-3 text-[#4ADE80]" />
-                      Lucro potencial
+                      Retorno líquido
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#4ADE80]">
                       {formatCurrency(kit.lucro_revendedor)}
                     </p>
+                    <p className="mt-0.5 text-[10px] text-[#6F6F6F]">Lucro potencial</p>
                   </div>
                 </div>
               </div>
