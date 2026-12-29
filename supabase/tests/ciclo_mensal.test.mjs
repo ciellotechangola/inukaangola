@@ -1,5 +1,5 @@
 /**
- * Ciclo mensal a partir do dia 8 + percentagem por venda (0043).
+ * Ciclo comercial 2027 (1 de Janeiro) e mensal (dia 1) + percentagem por venda (0043/0066).
  *
  * Aqui provamos duas coisas que não podem falhar em silêncio:
  *   1. o corte protege o passado — nada do que já estava muda;
@@ -101,23 +101,26 @@ const taxaVenda = (id, taxa, motivo = null) => rpc(MANAGER,
 const resumo = async (seller = SELLER) =>
   (await rpc(seller, `SELECT public.levantamento_resumo('${seller}') AS r`)).ok;
 
-/* ==================================================== 1. o corte no dia 8 */
-console.log("\n--- 1. o ciclo começa ao dia 8 e o corte é o ciclo seguinte ---");
+/* ================================================ 1. o corte a 1 de Janeiro */
+console.log("\n--- 1. o novo ano comercial começa a 1 de Janeiro de 2027 ---");
 const cfg = await um(`SELECT value FROM public.platform_settings WHERE key = 'ciclo_mensal'`);
 check("1. a configuração existe", !!cfg, JSON.stringify(cfg));
-check("1. o dia é 5 (o antigo, 8, fica guardado)", num(cfg.value.dia_inicio) === 5 && num(cfg.value.dia_inicio_antes) === 8, JSON.stringify(cfg.value));
+check("1. o dia é 1 (o antigo, 8, fica guardado)", num(cfg.value.dia_inicio) === 1 && num(cfg.value.dia_inicio_antes) === 8, JSON.stringify(cfg.value));
 check("1. a taxa padrão é 10%", num(cfg.value.taxa_padrao) === 0.10, String(cfg.value.taxa_padrao));
+check("1. o ano comercial começa a 2027-01-01 e arquiva 2026",
+  cfg.value.ano_comercial_inicio === "2027-01-01" && num(cfg.value.ano_comercial_base) === 2026,
+  JSON.stringify(cfg.value));
 
 const ini = (d) => um(`SELECT public.ciclo_inicio('${d}'::date)::text AS r`).then((x) => x.r);
 check("1. 7 de Dezembro pertence ao ciclo de 8 de Novembro", (await ini("2026-12-07")) === "2026-11-08", await ini("2026-12-07"));
-check("1. 8 de Dezembro abre o ciclo", (await ini("2026-12-08")) === "2026-12-08", await ini("2026-12-08"));
-check("1. 4 de Janeiro ainda é o ciclo de Dezembro", (await ini("2027-01-04")) === "2026-12-08", await ini("2027-01-04"));
-check("1. 5 de Janeiro abre o primeiro ciclo do dia 5", (await ini("2027-01-05")) === "2027-01-05", await ini("2027-01-05"));
-check("1. e o ciclo do dia 5 vai até 4 de Fevereiro", (await um(`SELECT public.ciclo_fim('2027-01-05'::date)::text AS r`)).r === "2027-02-04");
-check("1. o fim do ciclo é véspera do dia 8", (await um(`SELECT public.ciclo_fim('2026-12-08'::date)::text AS r`)).r === "2027-01-07");
+check("1. 8 de Dezembro abre o último ciclo do dia 8", (await ini("2026-12-08")) === "2026-12-08", await ini("2026-12-08"));
+check("1. 4 de Janeiro já pertence ao ciclo de 1 de Janeiro", (await ini("2027-01-04")) === "2027-01-01", await ini("2027-01-04"));
+check("1. 1 de Janeiro abre o primeiro ciclo de 2027", (await ini("2027-01-01")) === "2027-01-01", await ini("2027-01-01"));
+check("1. e o ciclo de Janeiro vai até 31 de Janeiro", (await um(`SELECT public.ciclo_fim('2027-01-01'::date)::text AS r`)).r === "2027-01-31");
+check("1. o último ciclo de 2026 fecha a 31 de Dezembro", (await um(`SELECT public.ciclo_fim('2026-12-08'::date)::text AS r`)).r === "2026-12-31");
 
 const corte = await um(`SELECT value->>'renovar_a_partir' AS r FROM public.platform_settings WHERE key='ciclo_mensal'`);
-check("1. o corte é 2027-01-08", corte.r === "2027-01-08", corte.r);
+check("1. o corte é 2027-01-01", corte.r === "2027-01-01", corte.r);
 check("1. hoje ainda não renovou", (await um(`SELECT public.ciclo_renovacao_ativa()::text AS r`)).r === "false");
 
 /* ================================== 2. nada muda antes do corte (o pedido) */
@@ -231,7 +234,7 @@ console.log("\n--- 7. a vista nova e os contadores ---");
 check("7. a vista vê a coluna manual", (await um(`SELECT taxa_comissao_manual FROM public.vendas_validadas LIMIT 1`)) !== undefined);
 const rFim = await resumo();
 check("7. o resumo traz o início do ciclo", rFim.ciclo_inicio === "2026-12-08", String(rFim.ciclo_inicio));
-check("7. e o fim", rFim.ciclo_fim === "2027-01-07", String(rFim.ciclo_fim));
+check("7. e o fim (31 de Dezembro, sem sobrepor 2027)", rFim.ciclo_fim === "2026-12-31", String(rFim.ciclo_fim));
 check("7. as vendas do ciclo não são as acumuladas", num(rFim.vendas_ciclo) < num(rFim.vendas_validas), `${rFim.vendas_ciclo} < ${rFim.vendas_validas}`);
 check("7. a gestão vê a taxa na fila", (await rpc(MANAGER, `SELECT public.vendas_gestao(NULL, '${SELLER}', 10) AS r`)).ok.linhas.some((l) => num(l.taxa) > 0));
 

@@ -23,6 +23,9 @@ import { normalizarSaldo } from "@/lib/vendas";
 import { normalizarMeusPremios, type MeusPremios } from "@/lib/premios";
 import { GraficoEvolucao, ProgressoMeta } from "@/components/Graficos";
 import ProdutividadeCiclo from "@/components/comissoes/ProdutividadeCiclo";
+import HistoricoComercialColaborador, {
+  type HistoricoColaboradorDados,
+} from "@/components/comissoes/HistoricoComercialColaborador";
 import { normalizarProdutividade } from "@/lib/produtividade";
 import DadosPessoais from "./DadosPessoais";
 
@@ -55,6 +58,7 @@ export default async function SellerDashboardPage() {
     saldoRes,
     premiosRes,
     produtividadeRes,
+    historicoRes,
   ] = await Promise.all([
     supabase.rpc("colaborador_painel"),
     supabase.rpc("taxa_comissao"),
@@ -81,6 +85,9 @@ export default async function SellerDashboardPage() {
     // Escalões do ciclo (0044). Sem a migração o cartão não aparece — e o
     // resto da página continua a abrir.
     supabase.rpc("minha_produtividade", { p_seller: profile.id }),
+    // Histórico anual comparativo e comissão acumulada (0066). Sem a patch
+    // aplicada o cartão desaparece e o painel continua a abrir normalmente.
+    supabase.rpc("historico_colaborador", { p_seller: profile.id }),
   ]);
 
   const taxa = normalizarTaxa(taxaBruta);
@@ -97,6 +104,9 @@ export default async function SellerDashboardPage() {
   const produtividade = produtividadeRes.error
     ? null
     : normalizarProdutividade(produtividadeRes.data);
+  const historicoComercial = historicoRes.error
+    ? null
+    : (historicoRes.data as HistoricoColaboradorDados | null);
 
   if (error) {
     return (
@@ -184,6 +194,12 @@ export default async function SellerDashboardPage() {
       {produtividade && (
         <div className="mb-4">
           <ProdutividadeCiclo dados={produtividade} />
+        </div>
+      )}
+
+      {historicoComercial && (
+        <div className="mb-4">
+          <HistoricoComercialColaborador dados={historicoComercial} />
         </div>
       )}
 

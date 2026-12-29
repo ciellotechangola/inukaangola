@@ -80,6 +80,7 @@ const PARTES = [
   { ficheiro: "migrations/0063_kits_revenda_nove_niveis.sql", titulo: "KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS" },
   { ficheiro: "migrations/0064_minimo_revenda_cinco_unidades.sql", titulo: "MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES" },
   { ficheiro: "migrations/0065_preco_revenda_miniaturas_3500.sql", titulo: "AQUISIÇÃO REVENDEDOR: MINIATURAS 3 500 KZ" },
+  { ficheiro: "migrations/0066_renovacao_ciclo_comercial_2027.sql", titulo: "RENOVAÇÃO DO CICLO COMERCIAL 2027 (1 DE JANEIRO) E MENSAL (DIA 1)" },
 ];
 
 const cabecalho = `-- =============================================================================

@@ -70,6 +70,7 @@ const ACOES_PAINEL: AcaoPainel[] = [
   { href: "/gerente/clientes", title: "Clientes" },
   { href: "/gerente/colaboradores", title: "Colaboradores" },
   { href: "/gerente/candidaturas", title: "Candidaturas a colaborador" },
+  { href: "/gerente/ciclo-comercial", title: "Ciclo comercial e histórico" },
   { href: "/gerente/revendedores", title: "Revendedores e grosso" },
   { href: "/gerente/kits", title: "Kits de revenda 2027" },
   { href: "/gerente/rede", title: "Rede de vendedores" },

@@ -82,19 +82,19 @@ await exec(`
     VALUES ('${PROD}', '${PROV}', 1000);
 `);
 
-/* ------------------------------------------------- 0. o corte do dia 5 */
-console.log("\n--- 0. o dia 5 só vale a partir do corte ---");
+/* --------------------------------------- 0. a renovação de 1 de Janeiro */
+console.log("\n--- 0. o novo ano comercial começa a 1 de Janeiro de 2027 ---");
 const cfg = await um(`SELECT value FROM public.platform_settings WHERE key = 'ciclo_mensal'`);
-check("0. o dia novo é 5", num(cfg.value.dia_inicio) === 5, JSON.stringify(cfg.value));
+check("0. o dia novo é 1", num(cfg.value.dia_inicio) === 1, JSON.stringify(cfg.value));
 check("0. o dia antigo fica guardado", num(cfg.value.dia_inicio_antes) === 8);
-check("0. o corte do dia é 2027-01-05", cfg.value.corte_dia_inicio === "2027-01-05", String(cfg.value.corte_dia_inicio));
-check("0. 4 de Janeiro ainda é dia 8", (await um(`SELECT public.ciclo_inicio('2027-01-04'::date)::text AS r`)).r === "2026-12-08");
-check("0. 5 de Janeiro já é dia 5", (await um(`SELECT public.ciclo_inicio('2027-01-05'::date)::text AS r`)).r === "2027-01-05");
+check("0. o corte do dia é 2027-01-01", cfg.value.corte_dia_inicio === "2027-01-01", String(cfg.value.corte_dia_inicio));
+check("0. 4 de Janeiro já é dia 1", (await um(`SELECT public.ciclo_inicio('2027-01-04'::date)::text AS r`)).r === "2027-01-01");
+check("0. 1 de Janeiro abre o ciclo", (await um(`SELECT public.ciclo_inicio('2027-01-01'::date)::text AS r`)).r === "2027-01-01");
 
-// A partir daqui o teste vive «depois» do corte: move as duas datas para o
-// passado para que as vendas de hoje já usem escalões.
+// A partir daqui o teste vive «depois» do corte: repõe o cenário histórico do
+// dia 5 com as datas no passado para que as vendas de hoje já usem escalões.
 await exec(`UPDATE public.platform_settings
-            SET value = value || '{"corte_dia_inicio":"2026-01-05","renovar_a_partir":"2026-01-05"}'::jsonb
+            SET value = value || '{"dia_inicio":5,"corte_dia_inicio":"2026-01-05","renovar_a_partir":"2026-01-05"}'::jsonb
             WHERE key = 'ciclo_mensal'`);
 const CICLO = (await um(`SELECT public.ciclo_inicio(CURRENT_DATE)::text AS r`)).r;
 check("0. o ciclo corrente passou a começar ao dia 5", CICLO.endsWith("-05"), CICLO);

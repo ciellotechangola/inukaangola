@@ -84,6 +84,7 @@
 --    PARTE 63  KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
 --    PARTE 64  MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
 --    PARTE 65  AQUISIÇÃO REVENDEDOR: MINIATURAS 3 500 KZ
+--    PARTE 66  RENOVAÇÃO DO CICLO COMERCIAL 2027 (1 DE JANEIRO) E MENSAL (DIA 1)
 --
 --  Gerado por supabase/build-setup.mjs — não editar à mão.
 --  A fonte são os ficheiros em supabase/migrations/.
@@ -91,7 +92,7 @@
 
 
 -- ###########################################################################
--- ##  PARTE 1 de 65 — ESQUEMA
+-- ##  PARTE 1 de 66 — ESQUEMA
 -- ###########################################################################
 
 -- =============================================================================
@@ -912,7 +913,7 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
 
 
 -- ###########################################################################
--- ##  PARTE 2 de 65 — ROW LEVEL SECURITY
+-- ##  PARTE 2 de 66 — ROW LEVEL SECURITY
 -- ###########################################################################
 
 -- =============================================================================
@@ -1719,7 +1720,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 3 de 65 — LÓGICA DE NEGÓCIO + REALTIME
+-- ##  PARTE 3 de 66 — LÓGICA DE NEGÓCIO + REALTIME
 -- ###########################################################################
 
 -- =============================================================================
@@ -3158,7 +3159,7 @@ REVOKE ALL ON FUNCTION public.promote_to_seller(text, text) FROM PUBLIC, anon, a
 
 
 -- ###########################################################################
--- ##  PARTE 4 de 65 — DESIGNER (ESTÚDIO DE DESIGN)
+-- ##  PARTE 4 de 66 — DESIGNER (ESTÚDIO DE DESIGN)
 -- ###########################################################################
 
 -- =============================================================================
@@ -3967,7 +3968,7 @@ CREATE TRIGGER design_projects_so_gestao
 
 
 -- ###########################################################################
--- ##  PARTE 5 de 65 — GESTÃO MULTIPROVINCIAL
+-- ##  PARTE 5 de 66 — GESTÃO MULTIPROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -5918,7 +5919,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 6 de 65 — IDENTIDADE E GESTÃO DE COLABORADORES
+-- ##  PARTE 6 de 66 — IDENTIDADE E GESTÃO DE COLABORADORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -7333,7 +7334,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 7 de 65 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
+-- ##  PARTE 7 de 66 — CONTEÚDOS PUBLICADOS E FORMAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -8416,7 +8417,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 
 -- ###########################################################################
--- ##  PARTE 8 de 65 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
+-- ##  PARTE 8 de 66 — TAXA DE COMISSÃO, PEDIDOS E REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -9056,7 +9057,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 9 de 65 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
+-- ##  PARTE 9 de 66 — RESERVA DE CLIENTES E COMPRAS DO CLIENTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -9427,7 +9428,7 @@ GRANT EXECUTE ON FUNCTION public.minhas_compras(int) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 10 de 65 — TAXA DE ENTREGA
+-- ##  PARTE 10 de 66 — TAXA DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -9733,7 +9734,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(jsonb, text, text, text, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 11 de 65 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
+-- ##  PARTE 11 de 66 — CHAT: CLIENTE FALA COM A GESTÃO, GRUPOS SÓ DA EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10068,7 +10069,7 @@ GRANT EXECUTE ON FUNCTION public.remover_membro_grupo(uuid, uuid)        TO auth
 
 
 -- ###########################################################################
--- ##  PARTE 12 de 65 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
+-- ##  PARTE 12 de 66 — DISPONIBILIDADE VISÍVEL A QUEM NÃO TEM CONTA
 -- ###########################################################################
 
 -- =============================================================================
@@ -10120,7 +10121,7 @@ GRANT EXECUTE ON FUNCTION public.stock_produtos(uuid[]) TO anon, authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 13 de 65 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
+-- ##  PARTE 13 de 66 — PERFIS: VENDEDOR DE LOJA, ELIMINAÇÃO DE PRODUTOS E FEED
 -- ###########################################################################
 
 -- =============================================================================
@@ -11177,7 +11178,7 @@ GRANT EXECUTE ON FUNCTION public.taxa_comissao_de(uuid)      TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 14 de 65 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
+-- ##  PARTE 14 de 66 — ELIMINAR PRODUTO COM O HISTÓRICO (MODO FORÇADO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -11458,7 +11459,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_produto(uuid, boolean) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 15 de 65 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
+-- ##  PARTE 15 de 66 — PROMOÇÕES POR PROVÍNCIA, COMISSÕES E LEVANTAMENTOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -12894,7 +12895,7 @@ COMMENT ON COLUMN public.seller_profiles.xpress_dados IS
 
 
 -- ###########################################################################
--- ##  PARTE 16 de 65 — ELIMINAR COLABORADOR E AS SUAS VENDAS
+-- ##  PARTE 16 de 66 — ELIMINAR COLABORADOR E AS SUAS VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13139,7 +13140,7 @@ GRANT EXECUTE ON FUNCTION public.eliminar_colaborador(uuid, text)  TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 17 de 65 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
+-- ##  PARTE 17 de 66 — O CLIENTE DA VENDA ENTRA SOZINHO NA CARTEIRA
 -- ###########################################################################
 
 -- =============================================================================
@@ -13566,7 +13567,7 @@ GRANT EXECUTE ON FUNCTION public.register_sale_by_phone(jsonb, text, text, publi
 
 
 -- ###########################################################################
--- ##  PARTE 18 de 65 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
+-- ##  PARTE 18 de 66 — TAREFAS, GESTOR RESPONSÁVEL E CORRECÇÃO DE VENDAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -13970,7 +13971,7 @@ FOR EACH ROW EXECUTE FUNCTION public.venda_com_comissao_paga_nao_muda();
 
 
 -- ###########################################################################
--- ##  PARTE 19 de 65 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
+-- ##  PARTE 19 de 66 — FEED CLIENTES: COMUNICADOS SÓ PARA A EQUIPA
 -- ###########################################################################
 
 -- =============================================================================
@@ -14284,7 +14285,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 20 de 65 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
+-- ##  PARTE 20 de 66 — A GESTÃO REGISTA VENDAS, COM OU SEM COLABORADOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -14670,7 +14671,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 21 de 65 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
+-- ##  PARTE 21 de 66 — DESPESAS E INVESTIMENTO: A COMISSÃO PAGA A EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -15853,7 +15854,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 22 de 65 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
+-- ##  PARTE 22 de 66 — ACTIVO DA PROVÍNCIA: O QUE SOBRA DEPOIS DAS DESPESAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -16066,7 +16067,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 23 de 65 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
+-- ##  PARTE 23 de 66 — SALDO CONTABILÍSTICO (META DO GESTOR) E VISÃO DA EMPRESA
 -- ###########################################################################
 
 -- =============================================================================
@@ -16608,7 +16609,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                         
 
 
 -- ###########################################################################
--- ##  PARTE 24 de 65 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
+-- ##  PARTE 24 de 66 — PAINEL FINANCEIRO: OS OITO INDICADORES NAS MÃOS DO GESTOR
 -- ###########################################################################
 
 -- =============================================================================
@@ -17638,7 +17639,7 @@ GRANT EXECUTE ON FUNCTION public.activo_provincia(uuid)                 TO authe
 
 
 -- ###########################################################################
--- ##  PARTE 25 de 65 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
+-- ##  PARTE 25 de 66 — LOJAS: CÓDIGO, NOME, PROVÍNCIA E GERENTE EM CADA FLUXO
 -- ###########################################################################
 
 -- =============================================================================
@@ -18766,7 +18767,7 @@ GRANT EXECUTE ON FUNCTION public.decide_stock_transfer(uuid, boolean)        TO 
 
 
 -- ###########################################################################
--- ##  PARTE 26 de 65 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
+-- ##  PARTE 26 de 66 — REVENDEDOR: PREÇO DE GROSSO, PEDIDOS E CANDIDATURAS
 -- ###########################################################################
 
 -- =============================================================================
@@ -19604,7 +19605,7 @@ GRANT EXECUTE ON FUNCTION public.limpar_preco_revenda(uuid)               TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 27 de 65 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
+-- ##  PARTE 27 de 66 — CANDIDATURA A REVENDEDOR: DETALHE, RESPOSTA E ANTI-DUPLICADO
 -- ###########################################################################
 
 -- =============================================================================
@@ -19711,7 +19712,7 @@ GRANT EXECUTE ON FUNCTION public.decidir_candidatura_revendedor(uuid, text, text
 
 
 -- ###########################################################################
--- ##  PARTE 28 de 65 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
+-- ##  PARTE 28 de 66 — 21 PROVÍNCIAS: ICOLO E BENGO, CUANDO E MOXICO LESTE
 -- ###########################################################################
 
 -- =============================================================================
@@ -19804,7 +19805,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 29 de 65 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
+-- ##  PARTE 29 de 66 — REDE DE VENDEDORES: VISÃO DA GESTÃO E FICHA PROFISSIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -20194,7 +20195,7 @@ GRANT EXECUTE ON FUNCTION public.actualizar_revendedor(uuid, numeric, int, text,
 
 
 -- ###########################################################################
--- ##  PARTE 30 de 65 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
+-- ##  PARTE 30 de 66 — REVENDEDORES: GRUPOS, MENSAGENS E O MESMO FEED INUKA
 -- ###########################################################################
 
 -- =============================================================================
@@ -20440,7 +20441,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 31 de 65 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
+-- ##  PARTE 31 de 66 — CATÁLOGO DE GROSSO PRÓPRIO E MÍNIMO DE PRODUTOS POR PEDIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21042,7 +21043,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 32 de 65 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
+-- ##  PARTE 32 de 66 — PREÇO DE GROSSO POR REDUÇÃO ABSOLUTA E TABELA DE LUCRO
 -- ###########################################################################
 
 -- =============================================================================
@@ -21562,7 +21563,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 33 de 65 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
+-- ##  PARTE 33 de 66 — PREÇO DE REVENDA OFICIAL (TABELA 2026)
 -- ###########################################################################
 
 -- =============================================================================
@@ -22040,7 +22041,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 34 de 65 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
+-- ##  PARTE 34 de 66 — SITUAÇÃO DA VENDA: PENDENTE → PAGO, HISTÓRICO E SALDOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -22694,7 +22695,7 @@ GRANT EXECUTE ON FUNCTION public.saldos_equipa(uuid)                      TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 35 de 65 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
+-- ##  PARTE 35 de 66 — GROSSO POR UNIDADES E CATÁLOGO PELO ÚLTIMO SUBMETIDO
 -- ###########################################################################
 
 -- =============================================================================
@@ -23290,7 +23291,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 36 de 65 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
+-- ##  PARTE 36 de 66 — CONVERSAS DE PEDIDO, CONTADORES E ESTADO DE LEITURA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23798,7 +23799,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 37 de 65 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
+-- ##  PARTE 37 de 66 — APOIO INUKA BUSINESS — O NOME DA GESTÃO POR PROVÍNCIA
 -- ###########################################################################
 
 -- =============================================================================
@@ -23889,7 +23890,7 @@ WHERE p.id = g.id
 
 
 -- ###########################################################################
--- ##  PARTE 38 de 65 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
+-- ##  PARTE 38 de 66 — ÁREA DO COLABORADOR: DINHEIRO À FRENTE, ELEGIBILIDADE E PRÉMIOS
 -- ###########################################################################
 
 -- =============================================================================
@@ -24846,7 +24847,7 @@ END $$;
 
 
 -- ###########################################################################
--- ##  PARTE 39 de 65 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
+-- ##  PARTE 39 de 66 — PRÉMIOS NO FEED: FEED INUKA E FEED CLIENTES
 -- ###########################################################################
 
 -- =============================================================================
@@ -25189,7 +25190,7 @@ EXECUTE FUNCTION public.trg_premio_arquiva_feed();
 
 
 -- ###########################################################################
--- ##  PARTE 40 de 65 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
+-- ##  PARTE 40 de 66 — PREÇO NEGOCIADO NA VENDA (SÓ A GESTÃO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -25482,7 +25483,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 41 de 65 — PREÇO EDITÁVEL POR QUEM VENDE
+-- ##  PARTE 41 de 66 — PREÇO EDITÁVEL POR QUEM VENDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -25742,7 +25743,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 42 de 65 — VALIDAÇÃO DA VENDA PELA GESTÃO
+-- ##  PARTE 42 de 66 — VALIDAÇÃO DA VENDA PELA GESTÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -29014,7 +29015,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 43 de 65 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
+-- ##  PARTE 43 de 66 — CICLO MENSAL DO DIA 8 E PERCENTAGEM POR VENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -30716,7 +30717,7 @@ GRANT EXECUTE ON FUNCTION public.definir_taxa_venda(uuid, numeric, text)  TO aut
 
 
 -- ###########################################################################
--- ##  PARTE 44 de 65 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
+-- ##  PARTE 44 de 66 — MODELO DE COMISSÕES: ESCALÕES, PARCERIAS E REVENDA
 -- ###########################################################################
 
 -- =============================================================================
@@ -32823,7 +32824,7 @@ GRANT EXECUTE ON FUNCTION public.pagar_comissoes(uuid, text, text)   TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 45 de 65 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
+-- ##  PARTE 45 de 66 — DIAGNÓSTICO DE VISIBILIDADE (RLS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -32928,7 +32929,7 @@ COMMENT ON FUNCTION public.diagnostico_rls() IS
 
 
 -- ###########################################################################
--- ##  PARTE 46 de 65 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
+-- ##  PARTE 46 de 66 — ESTADO DA VENDA: O COLABORADOR POR VALIDAR, A GESTÃO DECIDE
 -- ###########################################################################
 
 -- =============================================================================
@@ -33790,7 +33791,7 @@ GRANT EXECUTE ON FUNCTION public.registar_venda_loja(
 
 
 -- ###########################################################################
--- ##  PARTE 47 de 65 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
+-- ##  PARTE 47 de 66 — CONTROLO NACIONAL DO PROPRIETÁRIO E ISOLAMENTO PROVINCIAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -35057,7 +35058,7 @@ GRANT EXECUTE ON FUNCTION public.historico_gestor_provincial(uuid) TO authentica
 
 
 -- ###########################################################################
--- ##  PARTE 48 de 65 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
+-- ##  PARTE 48 de 66 — LOGÍSTICA NACIONAL: RASTREIO, TAXAS E DOIS FLUXOS DE ENTREGA
 -- ###########################################################################
 
 -- =============================================================================
@@ -35847,7 +35848,7 @@ CREATE POLICY order_status_history_insert ON public.order_status_history
 
 
 -- ###########################################################################
--- ##  PARTE 49 de 65 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
+-- ##  PARTE 49 de 66 — PAGAMENTOS, EXCEPÇÕES PROVINCIAIS E VALIDAÇÃO MANUAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -36989,7 +36990,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_total_encomenda(uuid) TO authenticate
 
 
 -- ###########################################################################
--- ##  PARTE 50 de 65 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
+-- ##  PARTE 50 de 66 — CHECKOUT, PAGAMENTO E RASTREIO TAMBÉM PARA REVENDEDORES
 -- ###########################################################################
 
 -- =============================================================================
@@ -37400,7 +37401,7 @@ GRANT EXECUTE ON FUNCTION public.autorizar_pagamento_combinado(
 
 
 -- ###########################################################################
--- ##  PARTE 51 de 65 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
+-- ##  PARTE 51 de 66 — CENTRAL DE PEDIDOS: POLÍTICAS EM FALTA E CONTAGENS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -37620,7 +37621,7 @@ CREATE INDEX IF NOT EXISTS idx_reseller_applications_status_created
 
 
 -- ###########################################################################
--- ##  PARTE 52 de 65 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
+-- ##  PARTE 52 de 66 — FLUXO ÚNICO DE ESTADOS DA ENCOMENDA E CONFIRMAÇÃO DE RECEBIMENTO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38050,7 +38051,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 53 de 65 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
+-- ##  PARTE 53 de 66 — TODOS OS ESTADOS FUNCIONAIS DO PEDIDO (AVANÇO PERMITIDO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -38509,7 +38510,7 @@ GRANT EXECUTE ON FUNCTION public.confirmar_recebimento_encomenda(uuid) TO authen
 
 
 -- ###########################################################################
--- ##  PARTE 54 de 65 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
+-- ##  PARTE 54 de 66 — RESPOSTA AO SOLICITANTE SEM MUDAR DE ESTADO E TEMPO REAL DO GROSSO
 -- ###########################################################################
 
 -- =============================================================================
@@ -38864,7 +38865,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 55 de 65 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
+-- ##  PARTE 55 de 66 — MÉTODOS DE PAGAMENTO DINÂMICOS E TAXA DE ENTREGA DESCRITIVA
 -- ###########################################################################
 
 -- =============================================================================
@@ -39495,7 +39496,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 56 de 65 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
+-- ##  PARTE 56 de 66 — LOJAS VALIDADAS, STOCK POR LOJA, CAIXA/SALDO E LEVANTAMENTO NACIONAL
 -- ###########################################################################
 
 -- =============================================================================
@@ -41013,7 +41014,7 @@ GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 57 de 65 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
+-- ##  PARTE 57 de 66 — LOJAS: STOCK NACIONAL PARTILHADO E ESTADO ACTUAL DE VALIDAÇÃO
 -- ###########################################################################
 
 -- =============================================================================
@@ -41997,7 +41998,7 @@ GRANT EXECUTE ON FUNCTION public.loja_detalhe(uuid) TO authenticated;
 
 
 -- ###########################################################################
--- ##  PARTE 58 de 65 — POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
+-- ##  PARTE 58 de 66 — POLÍTICAS DE STORAGE REPOSTAS (FOTOGRAFIAS, AVATARES, ANEXOS)
 -- ###########################################################################
 
 -- =============================================================================
@@ -42100,7 +42101,7 @@ CREATE POLICY "inuka_msg_attachments_write" ON storage.objects
 
 
 -- ###########################################################################
--- ##  PARTE 59 de 65 — ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
+-- ##  PARTE 59 de 66 — ESTATÍSTICAS E VISITAS DO SITE (ANALYTICS INTERNO ANÓNIMO)
 -- ###########################################################################
 
 -- =============================================================================
@@ -42596,7 +42597,7 @@ NOTIFY pgrst, 'reload schema';
 
 
 -- ###########################################################################
--- ##  PARTE 60 de 65 — KITS DE REVENDA INUKA BUSINESS PARTNERS 2027
+-- ##  PARTE 60 de 66 — KITS DE REVENDA INUKA BUSINESS PARTNERS 2027
 -- ###########################################################################
 
 -- =============================================================================
@@ -43720,7 +43721,7 @@ GRANT EXECUTE ON FUNCTION public.place_order(
 
 
 -- ###########################################################################
--- ##  PARTE 61 de 65 — SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
+-- ##  PARTE 61 de 66 — SIMULAÇÃO DE PERFIS: BLOQUEIO DE ESCRITAS REAIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -43852,7 +43853,7 @@ $$;
 
 
 -- ###########################################################################
--- ##  PARTE 62 de 65 — CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS
+-- ##  PARTE 62 de 66 — CATÁLOGO INTEGRADO: PRODUTOS, STOCK NACIONAL E REFERÊNCIAS DOS KITS
 -- ###########################################################################
 
 -- =============================================================================
@@ -44183,7 +44184,7 @@ GRANT EXECUTE ON FUNCTION public.revenda_kit_referencias(uuid, text) TO authenti
 
 
 -- ###########################################################################
--- ##  PARTE 63 de 65 — KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
+-- ##  PARTE 63 de 66 — KITS DE REVENDA INUKA 2027: ESCADA DE NOVE NÍVEIS
 -- ###########################################################################
 
 -- =============================================================================
@@ -44301,7 +44302,7 @@ JOIN public.revenda_kits k ON k.slug = c.slug;
 
 
 -- ###########################################################################
--- ##  PARTE 64 de 65 — MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
+-- ##  PARTE 64 de 66 — MÍNIMO DO PEDIDO DE REVENDA: 5 UNIDADES
 -- ###########################################################################
 
 -- =============================================================================
@@ -44322,7 +44323,7 @@ UPDATE public.revendedores
 
 
 -- ###########################################################################
--- ##  PARTE 65 de 65 — AQUISIÇÃO REVENDEDOR: MINIATURAS 3 500 KZ
+-- ##  PARTE 65 de 66 — AQUISIÇÃO REVENDEDOR: MINIATURAS 3 500 KZ
 -- ###########################################################################
 
 -- =============================================================================
@@ -44346,3 +44347,647 @@ ON CONFLICT (product_id) DO UPDATE
   SET preco = 3500,
       updated_at = now()
 WHERE public.precos_revenda.preco IS DISTINCT FROM 3500;
+
+
+-- ###########################################################################
+-- ##  PARTE 66 de 66 — RENOVAÇÃO DO CICLO COMERCIAL 2027 (1 DE JANEIRO) E MENSAL (DIA 1)
+-- ###########################################################################
+
+-- =============================================================================
+-- 0066 — RENOVAÇÃO DO CICLO COMERCIAL 2027 (1 DE JANEIRO) E MENSAL (DIA 1)
+-- =============================================================================
+--  O QUE MUDA
+--    1. O novo ano comercial começa a **2027-01-01** e o ciclo mensal passa a
+--       começar sempre ao **dia 1** de cada mês. Antes de 2027-01-01 mantém-se
+--       a regra antiga (dia 8), para que todo o histórico de 2026 continue a
+--       ser lido exactamente como foi registado.
+--    2. Níveis, escalões, percentagens, metas, rankings, produtividade e
+--       premiações são *derivados do ciclo corrente*: no dia 1 de cada mês a
+--       contagem recomeça no primeiro escalão sem apagar nem reescrever nada.
+--    3. Histórico anual e mensal consultável e comparável (2026 vs 2027 e
+--       meses anteriores), separado dos saldos financeiros acumulados.
+--
+--  PRESERVAÇÃO FINANCEIRA (GARANTIDA POR CONSTRUÇÃO)
+--    Esta migração **não faz DELETE, TRUNCATE nem UPDATE** em nenhuma tabela
+--    de vendas, comissões, metas, prémios, saldos, caixa, banco, stock,
+--    movimentos, pagamentos, levantamentos, encomendas ou histórico.
+--    A única escrita é a configuração do ciclo em `platform_settings`.
+--    Os saldos financeiros são acumulados e nunca são reiniciados.
+--
+--  Idempotente. Pode correr mais do que uma vez.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. A CONFIGURAÇÃO DO NOVO CICLO COMERCIAL
+-- -----------------------------------------------------------------------------
+DO $$
+DECLARE
+  v jsonb;
+BEGIN
+  SELECT value INTO v FROM public.platform_settings WHERE key = 'ciclo_mensal';
+  IF v IS NULL THEN
+    v := '{}'::jsonb;
+  END IF;
+
+  -- Mantém a taxa padrão e qualquer outra chave já configurada pela gestão.
+  v := v || jsonb_build_object(
+    'dia_inicio',            1,
+    'dia_inicio_antes',      COALESCE(NULLIF(v ->> 'dia_inicio_antes', ''), '8')::int,
+    'corte_dia_inicio',      '2027-01-01',
+    'renovar_a_partir',      '2027-01-01',
+    'renovacao_mensal_dia',  1,
+    'ano_comercial_inicio',  '2027-01-01',
+    'ano_comercial_base',    2026,
+    'taxa_padrao',           COALESCE((v ->> 'taxa_padrao')::numeric, 0.10)
+  );
+
+  INSERT INTO public.platform_settings (key, value)
+  VALUES ('ciclo_mensal', v)
+  ON CONFLICT (key) DO UPDATE
+    SET value = EXCLUDED.value,
+        updated_at = now();
+END $$;
+
+-- -----------------------------------------------------------------------------
+-- 2. FIM DO CICLO: O ÚLTIMO CICLO DE 2026 FECHA A 31 DE DEZEMBRO
+-- -----------------------------------------------------------------------------
+-- Antes, `ciclo_fim('2026-12-08')` devolvia 2027-01-07 e sobrepunha-se ao
+-- primeiro ciclo de 2027. Com o corte de 2027-01-01, o ciclo antigo fecha a
+-- 2026-12-31 e o novo abre a 2027-01-01, sem sobreposição nem perda.
+CREATE OR REPLACE FUNCTION public.ciclo_fim(p_inicio date)
+RETURNS date
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT LEAST(
+    (p_inicio + interval '1 month')::date - 1,
+    CASE
+      WHEN p_inicio < COALESCE(
+        (SELECT (value ->> 'corte_dia_inicio')::date
+           FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+        DATE '9999-12-31'
+      )
+        THEN COALESCE(
+          (SELECT (value ->> 'corte_dia_inicio')::date
+             FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+          DATE '9999-12-31'
+        ) - 1
+      ELSE DATE '9999-12-31'
+    END
+  );
+$$;
+
+COMMENT ON FUNCTION public.ciclo_fim(date) IS
+  'Fim do ciclo: antes do corte de 2027-01-01 fecha a 31/12/2026; depois, último dia do mês.';
+
+-- -----------------------------------------------------------------------------
+-- 3. ANO COMERCIAL
+-- -----------------------------------------------------------------------------
+/** Ano comercial da data indicada (2027 começa a 1 de Janeiro de 2027). */
+CREATE OR REPLACE FUNCTION public.ano_comercial(
+  p_data date DEFAULT CURRENT_DATE
+)
+RETURNS int
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT extract(year FROM p_data)::int;
+$$;
+
+/** Primeiro dia do ano comercial indicado (ou do ano corrente). */
+CREATE OR REPLACE FUNCTION public.ano_comercial_inicio(
+  p_ano int DEFAULT NULL
+)
+RETURNS date
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT make_date(COALESCE(p_ano, public.ano_comercial()), 1, 1);
+$$;
+
+/** Último dia do ano comercial indicado (ou do ano corrente). */
+CREATE OR REPLACE FUNCTION public.ano_comercial_fim(
+  p_ano int DEFAULT NULL
+)
+RETURNS date
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT make_date(COALESCE(p_ano, public.ano_comercial()), 12, 31);
+$$;
+
+/** Configuração do ciclo, agora com o ano comercial e a renovação mensal. */
+CREATE OR REPLACE FUNCTION public.ciclo_atual()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+  SELECT jsonb_build_object(
+    'dia_inicio',           public.ciclo_dia_inicio(CURRENT_DATE),
+    'dia_anterior',         (SELECT (value ->> 'dia_inicio_antes')::int
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'inicio',               public.ciclo_inicio(CURRENT_DATE),
+    'fim',                  public.ciclo_fim(public.ciclo_inicio(CURRENT_DATE)),
+    'taxa_padrao',          public.taxa_ciclo_padrao(),
+    'corte_dia_inicio',     (SELECT value ->> 'corte_dia_inicio'
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'renovar_a_partir',     (SELECT value ->> 'renovar_a_partir'
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'renovada',             public.ciclo_renovacao_ativa(CURRENT_DATE),
+    'renovacao_mensal_dia', (SELECT COALESCE((value ->> 'renovacao_mensal_dia')::int, 1)
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'ano_comercial',        public.ano_comercial(),
+    'ano_inicio',           public.ano_comercial_inicio(),
+    'ano_fim',              public.ano_comercial_fim(),
+    'ano_comercial_inicio', (SELECT value ->> 'ano_comercial_inicio'
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal'),
+    'ano_comercial_base',   (SELECT (value ->> 'ano_comercial_base')::int
+                              FROM public.platform_settings WHERE key = 'ciclo_mensal')
+  );
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 4. HISTÓRICO COMERCIAL (APENAS LEITURA)
+-- -----------------------------------------------------------------------------
+-- Totais comerciais de um ano, sem tocar em nenhum saldo financeiro.
+CREATE OR REPLACE FUNCTION public.comercial_totais_ano(
+  p_ano       int DEFAULT NULL,
+  p_provincia uuid DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_ano   int  := COALESCE(p_ano, public.ano_comercial());
+  v_ini   date := make_date(v_ano, 1, 1);
+  v_fim   date := make_date(v_ano, 12, 31);
+  v_prov  uuid := CASE
+                    WHEN public.is_national() THEN p_provincia
+                    ELSE public.my_province()
+                  END;
+  v_vendas_valor  numeric(14,2) := 0;
+  v_vendas_count  int := 0;
+  v_unidades      int := 0;
+  v_com_valor     numeric(14,2) := 0;
+  v_com_paga      numeric(14,2) := 0;
+  v_premios       int := 0;
+  v_premios_valor numeric(14,2) := 0;
+  v_metas         int := 0;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão pode consultar o histórico comercial' USING ERRCODE = '42501';
+  END IF;
+  IF v_prov IS NOT NULL AND NOT public.can_manage_province(v_prov) THEN
+    RAISE EXCEPTION 'Sem permissão para esta província' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT COALESCE(SUM(s.total_amount), 0), COUNT(*)::int,
+         COALESCE(SUM(COALESCE(si.unidades, 1)), 0)::int
+    INTO v_vendas_valor, v_vendas_count, v_unidades
+  FROM public.sales s
+  LEFT JOIN (
+    SELECT sale_id, SUM(GREATEST(COALESCE(quantity, 0), 0))::int AS unidades
+    FROM public.sale_items GROUP BY sale_id
+  ) si ON si.sale_id = s.id
+  WHERE s.status <> 'cancelled'
+    AND s.created_at >= v_ini::timestamptz
+    AND s.created_at < (v_fim + 1)::timestamptz
+    AND (v_prov IS NULL OR s.provincia_id = v_prov);
+
+  SELECT COALESCE(SUM(c.amount), 0),
+         COALESCE(SUM(c.amount) FILTER (WHERE c.status = 'paid'), 0)
+    INTO v_com_valor, v_com_paga
+  FROM public.sale_commissions c
+  JOIN public.sales s ON s.id = c.sale_id
+  WHERE c.status <> 'cancelled'
+    AND c.created_at >= v_ini::timestamptz
+    AND c.created_at < (v_fim + 1)::timestamptz
+    AND (v_prov IS NULL OR s.provincia_id = v_prov);
+
+  SELECT COUNT(*)::int, COALESCE(SUM(p.valor), 0)
+    INTO v_premios, v_premios_valor
+  FROM public.colaborador_premios p
+  WHERE p.mes >= v_ini AND p.mes < (v_fim + 1)
+    AND (v_prov IS NULL OR p.provincia_id = v_prov);
+
+  SELECT COUNT(*)::int INTO v_metas
+  FROM public.sales_goals g
+  WHERE g.period_start >= v_ini AND g.period_start <= v_fim
+    AND (v_prov IS NULL OR g.provincia_id = v_prov);
+
+  RETURN jsonb_build_object(
+    'ano', v_ano,
+    'vendas_valor', v_vendas_valor,
+    'vendas_count', v_vendas_count,
+    'unidades', v_unidades,
+    'comissao_valor', v_com_valor,
+    'comissao_paga', v_com_paga,
+    'premios', v_premios,
+    'premios_valor', v_premios_valor,
+    'metas', v_metas
+  );
+END;
+$$;
+
+-- Série mensal de um ano comercial (12 meses, incluindo os sem movimento).
+CREATE OR REPLACE FUNCTION public.comercial_mensal_ano(
+  p_ano       int DEFAULT NULL,
+  p_provincia uuid DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_ano  int  := COALESCE(p_ano, public.ano_comercial());
+  v_ini  date := make_date(v_ano, 1, 1);
+  v_fim  date := make_date(v_ano, 12, 31);
+  v_prov uuid := CASE
+                   WHEN public.is_national() THEN p_provincia
+                   ELSE public.my_province()
+                 END;
+  v_mensal jsonb;
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão pode consultar o histórico comercial' USING ERRCODE = '42501';
+  END IF;
+  IF v_prov IS NOT NULL AND NOT public.can_manage_province(v_prov) THEN
+    RAISE EXCEPTION 'Sem permissão para esta província' USING ERRCODE = '42501';
+  END IF;
+
+  WITH meses AS (
+    SELECT (v_ini + (i || ' month')::interval)::date AS m
+    FROM generate_series(0, 11) i
+  ),
+  vendas AS (
+    SELECT date_trunc('month', s.created_at)::date AS m,
+           COUNT(*)::int AS vendas_count,
+           COALESCE(SUM(s.total_amount), 0) AS vendas_valor,
+           COALESCE(SUM(COALESCE(si.unidades, 1)), 0)::int AS unidades
+    FROM public.sales s
+    LEFT JOIN (
+      SELECT sale_id, SUM(GREATEST(COALESCE(quantity, 0), 0))::int AS unidades
+      FROM public.sale_items GROUP BY sale_id
+    ) si ON si.sale_id = s.id
+    WHERE s.status <> 'cancelled'
+      AND s.created_at >= v_ini::timestamptz
+      AND s.created_at < (v_fim + 1)::timestamptz
+      AND (v_prov IS NULL OR s.provincia_id = v_prov)
+    GROUP BY 1
+  ),
+  comissoes AS (
+    SELECT date_trunc('month', c.created_at)::date AS m,
+           COALESCE(SUM(c.amount), 0) AS comissao_valor,
+           COALESCE(SUM(c.amount) FILTER (WHERE c.status = 'paid'), 0) AS comissao_paga
+    FROM public.sale_commissions c
+    JOIN public.sales s ON s.id = c.sale_id
+    WHERE c.status <> 'cancelled'
+      AND c.created_at >= v_ini::timestamptz
+      AND c.created_at < (v_fim + 1)::timestamptz
+      AND (v_prov IS NULL OR s.provincia_id = v_prov)
+    GROUP BY 1
+  ),
+  premios AS (
+    SELECT date_trunc('month', p.mes)::date AS m,
+           COUNT(*)::int AS premios,
+           COALESCE(SUM(p.valor), 0) AS premios_valor
+    FROM public.colaborador_premios p
+    WHERE p.mes >= v_ini AND p.mes < (v_fim + 1)
+      AND (v_prov IS NULL OR p.provincia_id = v_prov)
+    GROUP BY 1
+  ),
+  metas AS (
+    SELECT date_trunc('month', g.period_start)::date AS m,
+           COUNT(*)::int AS metas,
+           COALESCE(SUM(g.target_amount), 0) AS meta_valor
+    FROM public.sales_goals g
+    WHERE g.period_start >= v_ini AND g.period_start <= v_fim
+      AND (v_prov IS NULL OR g.provincia_id = v_prov)
+    GROUP BY 1
+  )
+  SELECT COALESCE(jsonb_agg(jsonb_build_object(
+           'mes', to_char(meses.m, 'YYYY-MM'),
+           'vendas_valor', COALESCE(vendas.vendas_valor, 0),
+           'vendas_count', COALESCE(vendas.vendas_count, 0),
+           'unidades', COALESCE(vendas.unidades, 0),
+           'comissao_valor', COALESCE(comissoes.comissao_valor, 0),
+           'comissao_paga', COALESCE(comissoes.comissao_paga, 0),
+           'premios', COALESCE(premios.premios, 0),
+           'premios_valor', COALESCE(premios.premios_valor, 0),
+           'metas', COALESCE(metas.metas, 0),
+           'meta_valor', COALESCE(metas.meta_valor, 0)
+         ) ORDER BY meses.m), '[]'::jsonb)
+    INTO v_mensal
+  FROM meses
+  LEFT JOIN vendas    ON vendas.m = meses.m
+  LEFT JOIN comissoes ON comissoes.m = meses.m
+  LEFT JOIN premios   ON premios.m = meses.m
+  LEFT JOIN metas     ON metas.m = meses.m;
+
+  RETURN v_mensal;
+END;
+$$;
+
+/** Pct de variação entre dois valores, NULL quando a base é zero. */
+CREATE OR REPLACE FUNCTION public._pct_variacao(p_novo numeric, p_antigo numeric)
+RETURNS numeric
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT CASE
+           WHEN COALESCE(p_antigo, 0) = 0 THEN NULL
+           ELSE round(((COALESCE(p_novo, 0) - p_antigo) / p_antigo) * 100, 1)
+         END;
+$$;
+
+/**
+ * Histórico anual comparativo da gestão: desempenho comercial de 2026, 2027 e
+ * meses anteriores, com um retrato separado (e apenas de leitura) dos saldos
+ * financeiros acumulados, que nunca são reiniciados.
+ */
+CREATE OR REPLACE FUNCTION public.historico_comercial(
+  p_ano       int DEFAULT NULL,
+  p_provincia uuid DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_ano   int  := COALESCE(p_ano, public.ano_comercial());
+  v_ini   date := make_date(v_ano, 1, 1);
+  v_fim   date := make_date(v_ano, 12, 31);
+  v_prov  uuid := CASE
+                    WHEN public.is_national() THEN p_provincia
+                    ELSE public.my_province()
+                  END;
+  v_atual jsonb;
+  v_ant   jsonb;
+  v_saldo numeric(14,2);
+  v_activo_total numeric(14,2);
+  v_activo_liquido numeric(14,2);
+BEGIN
+  IF NOT public.is_manager() THEN
+    RAISE EXCEPTION 'Apenas a gestão pode consultar o histórico comercial' USING ERRCODE = '42501';
+  END IF;
+  IF v_prov IS NOT NULL AND NOT public.can_manage_province(v_prov) THEN
+    RAISE EXCEPTION 'Sem permissão para esta província' USING ERRCODE = '42501';
+  END IF;
+
+  v_atual := public.comercial_totais_ano(v_ano, v_prov);
+  v_ant   := public.comercial_totais_ano(v_ano - 1, v_prov);
+
+  IF v_prov IS NULL THEN
+    SELECT valor INTO v_saldo FROM public.saldos_contabilisticos
+     WHERE provincia_id IS NULL LIMIT 1;
+    SELECT activo_total, activo_liquido INTO v_activo_total, v_activo_liquido
+      FROM public.indicadores_financeiros
+     WHERE provincia_id IS NULL LIMIT 1;
+  ELSE
+    SELECT valor INTO v_saldo FROM public.saldos_contabilisticos
+     WHERE provincia_id = v_prov LIMIT 1;
+    SELECT activo_total, activo_liquido INTO v_activo_total, v_activo_liquido
+      FROM public.indicadores_financeiros
+     WHERE provincia_id = v_prov LIMIT 1;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'ano', v_ano,
+    'ano_anterior', v_ano - 1,
+    'ano_inicio', v_ini,
+    'ano_fim', v_fim,
+    'provincia_id', v_prov,
+    'ciclo', public.ciclo_atual(),
+    'mensal', public.comercial_mensal_ano(v_ano, v_prov),
+    'totais', v_atual,
+    'totais_ano_anterior', v_ant,
+    'comparacao', jsonb_build_object(
+      'vendas_valor_delta',  (v_atual ->> 'vendas_valor')::numeric - (v_ant ->> 'vendas_valor')::numeric,
+      'vendas_valor_pct',    public._pct_variacao((v_atual ->> 'vendas_valor')::numeric, (v_ant ->> 'vendas_valor')::numeric),
+      'vendas_count_delta',  (v_atual ->> 'vendas_count')::int - (v_ant ->> 'vendas_count')::int,
+      'unidades_delta',      (v_atual ->> 'unidades')::int - (v_ant ->> 'unidades')::int,
+      'unidades_pct',        public._pct_variacao((v_atual ->> 'unidades')::numeric, (v_ant ->> 'unidades')::numeric),
+      'comissao_valor_delta',(v_atual ->> 'comissao_valor')::numeric - (v_ant ->> 'comissao_valor')::numeric,
+      'comissao_valor_pct',  public._pct_variacao((v_atual ->> 'comissao_valor')::numeric, (v_ant ->> 'comissao_valor')::numeric)
+    ),
+    -- Saldos acumulados: nunca reiniciados nem alterados pela renovação.
+    'financeiro_preservado', jsonb_build_object(
+      'saldo_contabilistico', COALESCE(v_saldo, 0),
+      'activo_total', COALESCE(v_activo_total, 0),
+      'activo_liquido', COALESCE(v_activo_liquido, 0),
+      'stock_unidades', (
+        SELECT COALESCE(SUM(quantity), 0) FROM public.inventory
+         WHERE v_prov IS NULL OR provincia_id = v_prov
+      ),
+      'despesas_acumuladas', (
+        SELECT COALESCE(SUM(valor), 0) FROM public.despesas
+         WHERE estado <> 'anulada' AND (v_prov IS NULL OR provincia_id = v_prov)
+      ),
+      'levantamentos_acumulados', (
+        SELECT COALESCE(SUM(valor), 0) FROM public.levantamentos
+         WHERE v_prov IS NULL OR provincia_id = v_prov
+      ),
+      'encomendas_acumuladas', (
+        SELECT COUNT(*) FROM public.orders
+         WHERE v_prov IS NULL OR provincia_id = v_prov
+      ),
+      'reiniciado', false
+    )
+  );
+END;
+$$;
+
+/**
+ * Histórico individual de um colaborador, por ano comercial, com comparação
+ * ao ano anterior e saldo de comissões acumulado (não reiniciado).
+ */
+CREATE OR REPLACE FUNCTION public.historico_colaborador(
+  p_seller uuid DEFAULT auth.uid(),
+  p_ano    int DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, auth, pg_temp
+AS $$
+DECLARE
+  v_id     uuid := COALESCE(p_seller, auth.uid());
+  v_ano    int  := COALESCE(p_ano, public.ano_comercial());
+  v_ini    date := make_date(v_ano, 1, 1);
+  v_fim    date := make_date(v_ano, 12, 31);
+  v_atual  jsonb;
+  v_ant    jsonb;
+  v_com_acum numeric(14,2) := 0;
+  v_lev_acum numeric(14,2) := 0;
+BEGIN
+  IF v_id IS NULL OR NOT public.can_view_collaborator(v_id) THEN
+    RAISE EXCEPTION 'Sem permissão para ver este histórico' USING ERRCODE = '42501';
+  END IF;
+
+  -- Totais do ano corrente e do ano anterior, calculados directamente.
+  SELECT jsonb_build_object(
+           'ano', v_ano,
+           'vendas_count', (SELECT COUNT(*)::int FROM public.sales s
+                             WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                               AND s.created_at >= v_ini::timestamptz
+                               AND s.created_at < (v_fim + 1)::timestamptz),
+           'vendas_valor', (SELECT COALESCE(SUM(s.total_amount), 0) FROM public.sales s
+                             WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                               AND s.created_at >= v_ini::timestamptz
+                               AND s.created_at < (v_fim + 1)::timestamptz),
+           'unidades', (SELECT COALESCE(SUM(COALESCE(si.unidades, 1)), 0)::int
+                          FROM public.sales s
+                          LEFT JOIN (
+                            SELECT sale_id, SUM(GREATEST(COALESCE(quantity, 0), 0))::int AS unidades
+                            FROM public.sale_items GROUP BY sale_id
+                          ) si ON si.sale_id = s.id
+                          WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                            AND s.created_at >= v_ini::timestamptz
+                            AND s.created_at < (v_fim + 1)::timestamptz),
+           'comissao_valor', (SELECT COALESCE(SUM(c.amount), 0)
+                                FROM public.sale_commissions c
+                                WHERE c.seller_id = v_id AND c.status <> 'cancelled'
+                                  AND c.created_at >= v_ini::timestamptz
+                                  AND c.created_at < (v_fim + 1)::timestamptz),
+           'comissao_paga', (SELECT COALESCE(SUM(c.amount), 0)
+                               FROM public.sale_commissions c
+                               WHERE c.seller_id = v_id AND c.status = 'paid'
+                                 AND c.created_at >= v_ini::timestamptz
+                                 AND c.created_at < (v_fim + 1)::timestamptz),
+           'premios', (SELECT COUNT(*)::int FROM public.colaborador_premios p
+                         WHERE p.seller_id = v_id AND p.mes >= v_ini AND p.mes < (v_fim + 1)),
+           'premios_valor', (SELECT COALESCE(SUM(p.valor), 0) FROM public.colaborador_premios p
+                               WHERE p.seller_id = v_id AND p.mes >= v_ini AND p.mes < (v_fim + 1))
+         ) INTO v_atual;
+
+  SELECT jsonb_build_object(
+           'ano', v_ano - 1,
+           'vendas_count', (SELECT COUNT(*)::int FROM public.sales s
+                             WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                               AND s.created_at >= make_date(v_ano - 1, 1, 1)::timestamptz
+                               AND s.created_at < make_date(v_ano, 1, 1)::timestamptz),
+           'vendas_valor', (SELECT COALESCE(SUM(s.total_amount), 0) FROM public.sales s
+                             WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                               AND s.created_at >= make_date(v_ano - 1, 1, 1)::timestamptz
+                               AND s.created_at < make_date(v_ano, 1, 1)::timestamptz),
+           'unidades', (SELECT COALESCE(SUM(COALESCE(si.unidades, 1)), 0)::int
+                          FROM public.sales s
+                          LEFT JOIN (
+                            SELECT sale_id, SUM(GREATEST(COALESCE(quantity, 0), 0))::int AS unidades
+                            FROM public.sale_items GROUP BY sale_id
+                          ) si ON si.sale_id = s.id
+                          WHERE s.seller_id = v_id AND s.status <> 'cancelled'
+                            AND s.created_at >= make_date(v_ano - 1, 1, 1)::timestamptz
+                            AND s.created_at < make_date(v_ano, 1, 1)::timestamptz),
+           'comissao_valor', (SELECT COALESCE(SUM(c.amount), 0)
+                                FROM public.sale_commissions c
+                                WHERE c.seller_id = v_id AND c.status <> 'cancelled'
+                                  AND c.created_at >= make_date(v_ano - 1, 1, 1)::timestamptz
+                                  AND c.created_at < make_date(v_ano, 1, 1)::timestamptz),
+           'comissao_paga', (SELECT COALESCE(SUM(c.amount), 0)
+                               FROM public.sale_commissions c
+                               WHERE c.seller_id = v_id AND c.status = 'paid'
+                                 AND c.created_at >= make_date(v_ano - 1, 1, 1)::timestamptz
+                                 AND c.created_at < make_date(v_ano, 1, 1)::timestamptz),
+           'premios', (SELECT COUNT(*)::int FROM public.colaborador_premios p
+                         WHERE p.seller_id = v_id AND p.mes >= make_date(v_ano - 1, 1, 1)
+                           AND p.mes < make_date(v_ano, 1, 1)),
+           'premios_valor', (SELECT COALESCE(SUM(p.valor), 0) FROM public.colaborador_premios p
+                               WHERE p.seller_id = v_id AND p.mes >= make_date(v_ano - 1, 1, 1)
+                                 AND p.mes < make_date(v_ano, 1, 1))
+         ) INTO v_ant;
+
+  SELECT COALESCE(SUM(amount), 0) INTO v_com_acum
+    FROM public.sale_commissions WHERE seller_id = v_id AND status <> 'cancelled';
+  SELECT COALESCE(SUM(valor), 0) INTO v_lev_acum
+    FROM public.levantamentos WHERE seller_id = v_id;
+
+  RETURN jsonb_build_object(
+    'seller_id', v_id,
+    'ano', v_ano,
+    'ano_anterior', v_ano - 1,
+    'ano_inicio', v_ini,
+    'ano_fim', v_fim,
+    'ciclo', public.ciclo_atual(),
+    'mensal', (
+      SELECT COALESCE(jsonb_agg(jsonb_build_object(
+               'mes', to_char(mm.m, 'YYYY-MM'),
+               'vendas_valor', COALESCE(s.vendas_valor, 0),
+               'vendas_count', COALESCE(s.vendas_count, 0),
+               'unidades', COALESCE(s.unidades, 0),
+               'comissao_valor', COALESCE(c.comissao_valor, 0),
+               'comissao_paga', COALESCE(c.comissao_paga, 0),
+               'premios', COALESCE(p.premios, 0)
+             ) ORDER BY mm.m), '[]'::jsonb)
+      FROM generate_series(0, 11) i
+      CROSS JOIN LATERAL (SELECT (v_ini + (i || ' month')::interval)::date AS m) mm
+      LEFT JOIN LATERAL (
+        SELECT COALESCE(SUM(s2.total_amount), 0) AS vendas_valor,
+               COUNT(s2.id)::int AS vendas_count,
+               COALESCE(SUM(COALESCE(si2.unidades, 1)), 0)::int AS unidades
+        FROM public.sales s2
+        LEFT JOIN (
+          SELECT sale_id, SUM(GREATEST(COALESCE(quantity, 0), 0))::int AS unidades
+          FROM public.sale_items GROUP BY sale_id
+        ) si2 ON si2.sale_id = s2.id
+        WHERE s2.seller_id = v_id AND s2.status <> 'cancelled'
+          AND s2.created_at >= mm.m::timestamptz
+          AND s2.created_at < (mm.m + interval '1 month')::timestamptz
+      ) s ON true
+      LEFT JOIN LATERAL (
+        SELECT COALESCE(SUM(c.amount), 0) AS comissao_valor,
+               COALESCE(SUM(c.amount) FILTER (WHERE c.status = 'paid'), 0) AS comissao_paga
+        FROM public.sale_commissions c
+        WHERE c.seller_id = v_id AND c.status <> 'cancelled'
+          AND c.created_at >= mm.m::timestamptz
+          AND c.created_at < (mm.m + interval '1 month')::timestamptz
+      ) c ON true
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*)::int AS premios
+        FROM public.colaborador_premios p
+        WHERE p.seller_id = v_id AND p.mes >= mm.m
+          AND p.mes < (mm.m + interval '1 month')
+      ) p ON true
+    ),
+    'totais', COALESCE(v_atual, jsonb_build_object(
+      'ano', v_ano, 'vendas_count', 0, 'vendas_valor', 0, 'unidades', 0,
+      'comissao_valor', 0, 'comissao_paga', 0, 'premios', 0, 'premios_valor', 0)),
+    'totais_ano_anterior', COALESCE(v_ant, jsonb_build_object(
+      'ano', v_ano - 1, 'vendas_count', 0, 'vendas_valor', 0, 'unidades', 0,
+      'comissao_valor', 0, 'comissao_paga', 0, 'premios', 0, 'premios_valor', 0)),
+    'financeiro_preservado', jsonb_build_object(
+      'comissao_acumulada', v_com_acum,
+      'levantamentos_acumulados', v_lev_acum,
+      'reiniciado', false
+    )
+  );
+END;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 5. PERMISSÕES
+-- -----------------------------------------------------------------------------
+GRANT EXECUTE ON FUNCTION public.ano_comercial(date)                 TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.ano_comercial_inicio(int)           TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.ano_comercial_fim(int)              TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.ciclo_atual()                       TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.ciclo_fim(date)                     TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.comercial_totais_ano(int, uuid)     TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_mensal_ano(int, uuid)     TO authenticated;
+GRANT EXECUTE ON FUNCTION public.historico_comercial(int, uuid)      TO authenticated;
+GRANT EXECUTE ON FUNCTION public.historico_colaborador(uuid, int)    TO authenticated;

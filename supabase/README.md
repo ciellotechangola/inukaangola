@@ -57,6 +57,7 @@ individuais idênticos às migrações:
 | `PATCH_KITS_9_NIVEIS.sql` | 0063 | Kits INUKA Business Partners 2027: escada de 9 níveis — acrescenta STARTER (7 un.), GROWTH (9 un.), ELITE ONLINE (50 un.) e PREMIUM ONLINE (60 un.), reordena os cinco existentes sem lhes alterar preços nem composição |
 | `PATCH_MINIMO_5_UNIDADES.sql` | 0064 | Mínimo do pedido de revenda passa de 4 para 5 unidades nos acordos antigos (catálogo a grosso, kits e checkout), sem baixar a regra global de 10 unidades |
 | `PATCH_MINIATURAS_3500.sql` | 0065 | Preço de aquisição do revendedor para «Miniaturas» actualizado de 3 000 Kz para 3 500 Kz, sem alterar preços de cliente nem os nove kits |
+| `PATCH_CICLO_COMERCIAL_2027.sql` | 0066 | Renovação do ano comercial a 1 de Janeiro de 2027 e dos indicadores mensais ao dia 1; arquivo/comparação 2026 vs 2027; saldos financeiros intactos |
 
 ## Depois de executar
 

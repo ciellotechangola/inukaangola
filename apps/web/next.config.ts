@@ -3,6 +3,7 @@ import path from "node:path";
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
     // O optimizador de imagens da Vercel (/ _next/image) passou a responder
     // 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED quando a quota do plano
